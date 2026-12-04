@@ -36,9 +36,12 @@ const ETIQUETA_ROL: Record<RecursoRole, string> = {
 export function RecursosTemaInteractivos({recursos}: {recursos: RecursoVista[]}) {
   const [rolActivo, setRolActivo] = useState<'todos' | RecursoRole>('todos');
 
-  const rolesDisponibles = useMemo(() => {
+  const rolesQueFiltran = useMemo(() => {
     const orden: RecursoRole[] = ['summary', 'practice', 'depth'];
-    return orden.filter((r) => recursos.some((rec) => rec.roles.includes(r)));
+    return orden.filter((r) => {
+      const n = recursos.filter((rec) => rec.roles.includes(r)).length;
+      return n > 0 && n < recursos.length;
+    });
   }, [recursos]);
 
   const visibles = useMemo(() => {
@@ -48,7 +51,7 @@ export function RecursosTemaInteractivos({recursos}: {recursos: RecursoVista[]})
 
   return (
     <VStack gap={3}>
-      {rolesDisponibles.length >= 2 && (
+      {rolesQueFiltran.length >= 1 && (
         <TabList
           value={rolActivo}
           onChange={(v) => setRolActivo(v as 'todos' | RecursoRole)}
@@ -56,7 +59,7 @@ export function RecursosTemaInteractivos({recursos}: {recursos: RecursoVista[]})
           hasDivider
         >
           <Tab value="todos" label={`Todos (${recursos.length})`} />
-          {rolesDisponibles.map((rol) => (
+          {rolesQueFiltran.map((rol) => (
             <Tab
               key={rol}
               value={rol}

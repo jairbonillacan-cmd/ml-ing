@@ -148,7 +148,22 @@ export interface PracticaDesglosada {
   criterios: string[];
 }
 
-const REGEX_ENCABEZADO_CRITERIOS = /\n+\s*(?:\*\*|#{3,4}\s+)Criterios de logro(?:\*\*)?\s*:?\s*\n+/i;
+const REGEX_ENCABEZADO_CRITERIOS =
+  /(?:^|\n+)\s*(?:(?:\*\*|#{3,4}\s+)Criterios de logro(?::)?(?:\*\*)?\s*:?|Criterios de logro\s*:)\s*\n+/i;
+
+/**
+ * Limpia formato Markdown en línea (`código`, **negrita**, *cursiva*) para
+ * textos planos en controles como CheckboxInput, preservando snake_case.
+ */
+export function limpiarInlineMarkdown(texto: string): string {
+  return texto
+    .replace(/«`([^`]+)`»/g, '«$1»')
+    .replace(/`([^`]+)`/g, '«$1»')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s.,;:!?)]|$)/g, '$1$2')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
 /**
  * Separa el bloque "**Criterios de logro**" y sus viñetas `- ...` del

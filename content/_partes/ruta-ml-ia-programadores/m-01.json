@@ -11,7 +11,7 @@
     {
       "id": "modulo-mlia-01-entorno-y-herramienta",
       "nombre": "Entorno y herramienta",
-      "descripcion": "Trabajas sin fricción con la shell, Git y notebooks: montas un entorno de Python reproducible, versionas y publicas tu código con CI, depuras y perfila con método, y usas asistentes de IA con criterio.",
+      "descripcion": "Trabajas sin fricción con la shell, Git y notebooks: montas un entorno de Python reproducible, versionas y publicas tu código con CI, depuras y perfilas con método, y usas asistentes de IA con criterio.",
       "temas": [
         {
           "id": "tema-mlia-01-01-shell-y-entorno-de-trabajo",
@@ -25,6 +25,44 @@
             "Tab completa y flecha-arriba recupera: menos tipeo, menos errores de tipeo.",
             "Entiende cada comando antes de pegarlo: rm -rf no pregunta.",
             "Lo que hiciste a mano dos veces, conviértelo en script la tercera."
+          ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Te asignan un servidor Linux remoto con cuatro GPUs para entrenar un modelo y solo recibes una IP y acceso por SSH. ¿Qué cambia frente a trabajar en tu laptop con ventanas y qué tareas clave tendrás que resolver desde texto?",
+              "abogadoDelDiablo": "¿Seguro que necesitas dominar la shell? ¿No bastaría con abrir JupyterHub en el navegador sobre ese servidor y olvidarte de la línea de comandos por completo?",
+              "pista": "Piensa en qué haces cuando el servicio web cae, necesitas inspeccionar procesos en GPU o automatizar corridas nocturnas.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Al ejecutar `grep ERROR entrenamiento.log | sort | uniq -c`, ¿qué recibe exactamente `uniq -c` y cómo cambiaría el conteo si quitaras `sort` de en medio?",
+              "abogadoDelDiablo": "Un compañero afirma que una tubería escribe primero un archivo temporal en disco entre cada comando y que por eso no sirve con archivos de varios gigabytes. ¿Cómo refutarías esa afirmación?",
+              "pista": "Recuerda cómo fluyen stdin y stdout entre procesos y qué supone `uniq` sobre las líneas duplicadas.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "Tienes un CSV de 2 millones de filas y solo quieres confirmar cuántas líneas contienen `NaN` y ver las cinco primeras coincidencias. ¿Por qué conviene resolverlo en la shell antes de abrir pandas?",
+              "abogadoDelDiablo": "¿En qué caso una tubería con `grep`, `sort` y `head` te daría un resultado engañoso sobre un CSV real donde un script en Python sería más seguro?",
+              "pista": "Compara cargar todo el archivo en RAM contra procesar línea por línea, y piensa en celdas con comas o saltos de línea entrecomillados.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Escribes `rm datos_` y presionas Tab dos veces: no se completa el nombre, pero se muestran dos archivos parecidos. ¿Qué te está indicando la shell y cómo te ayuda eso a evitar errores?",
+              "abogadoDelDiablo": "Si recuperas un comando antiguo con la flecha hacia arriba porque «ayer funcionó perfecto», ¿qué condición del entorno puede hacer que hoy modifique o borre los archivos equivocados?",
+              "pista": "Fíjate en el prefijo compartido por ambos archivos y en qué ocurre si cambió tu directorio de trabajo actual.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Encuentras en un foro `chmod -R 777 ./proyecto` para «arreglar» un error de permisos al correr un script. ¿Por qué pegarlo sin entenderlo es mala práctica y qué revisarías primero?",
+              "abogadoDelDiablo": "Imagina un script que ejecuta `rm -rf $CARPETA/*`, pero por un error tipográfico `$CARPETA` queda vacía. ¿Qué termina intentando borrar la shell y cómo lo prevendrías?",
+              "pista": "Sustituye la variable vacía literalmente en el comando y distingue permisos para dueño, grupo y otros.",
+              "subhabilidad": 4
+            },
+            {
+              "pregunta": "Llevas tres días limpiando un log y sacando el mismo resumen con cuatro comandos a mano. ¿Qué ganas realmente al pasarlos a `analisis.sh`, más allá de ahorrar tecleo?",
+              "abogadoDelDiablo": "En un script Bash normal, si el segundo comando falla, ¿qué hace la shell con el tercer comando por defecto y qué riesgo implica para los resultados finales?",
+              "pista": "Piensa en reproducibilidad, versionado y en cómo maneja Bash los códigos de salida distintos de cero si no activas `set -e`.",
+              "subhabilidad": 5
+            }
           ],
           "practica": {
             "enunciado": "Analiza un archivo de texto real usando solo la terminal, sin editor gráfico ni mouse, y deja el trabajo en un script reutilizable. Consigue un archivo con al menos mil líneas: un log propio, un CSV pequeño de Kaggle o un libro de Project Gutenberg. Responde tres preguntas con tuberías —cuántas líneas tiene, cuáles son los cinco valores más frecuentes de una columna y cuántas líneas coinciden con un patrón—, guarda los comandos en `analisis.sh` y ejecútalo con `bash analisis.sh`.\n\n**Criterios de logro**\n\n- El script corre de principio a fin con `bash analisis.sh` sin errores.\n- Obtuviste las tres respuestas sin abrir un editor gráfico.\n- Al menos una respuesta usa una tubería con dos o más programas encadenados.\n- Puedes explicar en una frase qué hace cada comando del script.\n- Al borrar la salida y volver a correr el script, el resultado se regenera igual.",
@@ -79,6 +117,38 @@
             "GitHub pone la historia en la nube: ahí se colabora, se revisa y se publica.",
             "El .gitignore evita subir datasets pesados y credenciales; una clave filtrada queda expuesta."
           ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Editaste tres archivos en un experimento, la métrica cayó y ya no recuerdas cómo estaba el proyecto hace dos horas. ¿Qué ventaja concreta te da haber guardado commits en Git frente a duplicar carpetas como `proyecto_v2_final`?",
+              "abogadoDelDiablo": "Alguien afirma que Git solo guarda diffs entre versiones y que recuperar un archivo antiguo obliga a aplicar cada cambio desde el primer commit. ¿Qué tan fiel es esa idea a cómo modela Git cada instantánea?",
+              "pista": "Piensa en que cada commit registra el estado completo del árbol en ese punto y permite comparar o restaurar con precisión.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "En la misma sesión arreglaste un bug de lectura de CSV y además probaste un gráfico exploratorio en otro archivo. ¿Para qué existe el paso `git add` antes de `git commit` en vez de guardar todo automáticamente?",
+              "abogadoDelDiablo": "Corres `git add analisis.py`, luego haces otra edición en `analisis.py` sin repetir `git add`, y ejecutas `git commit`. ¿Qué versión del archivo quedó guardada en ese commit?",
+              "pista": "Recuerda qué fotografía exactamente el área de preparación (staging) al ejecutar `git add`.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "Quieres probar un cambio fuerte en el preprocesamiento mientras `main` ya produce resultados estables. ¿Cómo cambia tu seguridad al trabajar en una rama aparte antes de fusionar?",
+              "abogadoDelDiablo": "Al fusionar tu rama con `main` surge un conflicto porque ambas tocaron la misma función. ¿Por qué Git te detiene en lugar de elegir la versión más reciente, y qué riesgo tiene aceptar ciegamente «todo lo mío»?",
+              "pista": "Piensa en que Git compara líneas, no intención lógica, cuando dos líneas de trabajo divergen sobre el mismo bloque.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Trabajas cinco horas sin conexión a internet durante un viaje. ¿Qué comandos de Git siguen funcionando normalmente en tu laptop y cuáles necesitan llegar a GitHub?",
+              "abogadoDelDiablo": "Un colega hizo `git commit` en su máquina y asume que su trabajo ya está respaldado en la nube y visible para el equipo. ¿Qué confusión entre Git y GitHub le está jugando una mala pasada?",
+              "pista": "Separa la historia local en tu disco del repositorio remoto alojado en el servidor.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Subiste por error un archivo `.env` con una clave de API a un repo público; luego lo agregaste al `.gitignore` y lo borraste en el siguiente commit. ¿Por qué la clave sigue expuesta?",
+              "abogadoDelDiablo": "¿Basta con reescribir la historia de Git y hacer push forzado para considerar que una credencial que estuvo diez minutos en un repositorio público sigue siendo segura?",
+              "pista": "Recuerda que los commits previos conservan el archivo y que existen bots que escanean repositorios públicos en segundos.",
+              "subhabilidad": 4
+            }
+          ],
           "practica": {
             "enunciado": "Publica un proyecto pequeño en GitHub con una historia de commits que se entienda. Crea un repositorio local para un mini proyecto (puede ser el script del tema anterior), escribe primero el README y el .gitignore, y trabaja con commits pequeños: al menos cinco, uno por cambio con sentido. Crea una rama para una mejora (por ejemplo, agregar un parámetro por línea de comandos), fusiónala a la rama principal y publica todo en GitHub. Cierra el ciclo clonando tu repo en otra carpeta y ejecutando el proyecto desde esa copia.\n\n**Criterios de logro**\n\n- El repo público tiene cinco o más commits con mensajes que describen cada cambio.\n- El .gitignore excluye lo que declaraste y no hay archivos pesados ni secretos en la historia.\n- La rama de mejora se fusionó y git log muestra la fusión.\n- git clone desde GitHub funciona y el proyecto corre en la copia clonada.",
             "pasos": [
@@ -131,6 +201,44 @@
             "Colab da notebooks con GPU en su capa gratuita (a 2026): para probar sin instalar nada.",
             "Notebook para explorar; cuando funciona y se reutiliza, migra a script.",
             "Fija la semilla aleatoria si el resultado debe repetirse."
+          ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Tu proyecto anterior requiere `numpy==1.26` y el nuevo necesita `numpy==2.1` con cambios incompatibles. ¿Qué falla si instalas ambos en el Python global y cómo aísla el problema `.venv`?",
+              "abogadoDelDiablo": "Creaste `.venv` en tu carpeta, corriste `pip install pandas`, pero el paquete terminó en el Python global del sistema. ¿Qué paso faltó y cómo comprobarías qué `pip` está respondiendo?",
+              "pista": "Revisa si activaste el entorno antes de instalar y qué ruta muestra `which python` o `where python`.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Tu `requirements.txt` solo lista `numpy`, `pandas` y `matplotlib` sin números de versión. Seis meses después un compañero lo instala y tu notebook truena. ¿Por qué falló ese contrato?",
+              "abogadoDelDiablo": "En el extremo opuesto, ejecutas `pip freeze > requirements.txt` con el entorno global lleno de 90 paquetes del sistema. ¿Qué problemas le provocas a quien intente instalarlo en otro sistema operativo?",
+              "pista": "Contrasta versiones sin fijar frente a congelar dependencias ajenas al proyecto o exclusivas de tu máquina.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "Borraste la celda que creaba `df_limpio`, pero las celdas siguientes siguen corriendo sin error en tu navegador. ¿Por qué no falla ahora y qué le pasará a quien abra el notebook mañana?",
+              "abogadoDelDiablo": "Un compañero ejecuta manualmente las celdas de arriba abajo sin reiniciar el kernel y declara el notebook verificado. ¿Por qué eso todavía no equivale a «Restart & Run All»?",
+              "pista": "Piensa en variables o imports que permanecen vivos en la memoria del kernel desde ejecuciones anteriores.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Necesitas probar un modelo pequeño con GPU sin instalar CUDA en tu laptop. ¿Qué resuelve Colab en ese escenario y qué limitación debes anticipar sobre los archivos locales de la sesión?",
+              "abogadoDelDiablo": "Tu entrenamiento en Colab se desconecta por inactividad tras dos horas y desaparecen los datos descargados en `/content`. ¿Cómo diseñarías tu flujo para no perder avances en entornos efímeros?",
+              "pista": "Recuerda que la máquina virtual asignada es temporal y se reinicia al cerrarse la sesión.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Una función de limpieza que nació en un notebook ahora se copia y pega en tres análisis distintos y en un proceso diario. ¿Qué señales indican que ya toca moverla a un módulo `.py`?",
+              "abogadoDelDiablo": "¿En qué etapa de un proyecto abandonar el notebook demasiado pronto puede hacerte perder velocidad innecesariamente?",
+              "pista": "Compara iterar rápido con visualizaciones y datos ya cargados en memoria frente a versionar, probar y reutilizar lógica estable.",
+              "subhabilidad": 4
+            },
+            {
+              "pregunta": "Ejecutas el mismo notebook dos veces sin cambiar una línea y la división de entrenamiento/validación arroja métricas diferentes. ¿Qué omitiste al principio del archivo?",
+              "abogadoDelDiablo": "Fijaste `random.seed(42)` de la biblioteca estándar de Python, pero `np.random.randn(5)` sigue dando números distintos en cada corrida. ¿Por qué no bastó una sola semilla?",
+              "pista": "Piensa en cuántos generadores aleatorios independientes existen entre Python, NumPy y librerías de ML.",
+              "subhabilidad": 5
+            }
           ],
           "practica": {
             "enunciado": "Deja un análisis pequeño en estado reproducible: una carpeta de proyecto con entorno virtual propio, dependencias congeladas y un notebook que corre de cero. El notebook debe cargar un dataset público (uno de los que traen las librerías o uno de Kaggle), fijar la semilla aleatoria al inicio, mostrar un resumen estadístico de dos columnas y graficar una de ellas. Al final, escribe en el README los comandos exactos que otra persona necesita para reconstruir tu entorno y correr el notebook.\n\n**Criterios de logro**\n\n- Existe un entorno virtual propio del proyecto y un requirements.txt con las versiones congeladas.\n- Tras «Restart & Run All», el notebook corre de principio a fin sin errores.\n- Ejecutar el notebook dos veces produce los mismos números (semilla fijada).\n- El README indica, con los comandos exactos, cómo recrear el entorno y correr el notebook.",
@@ -210,6 +318,38 @@
             "Perfilar mide; la intuición sobre lo que es lento suele equivocarse.",
             "En código de datos, el cuello de botella suele estar en mover datos, no en el cálculo."
           ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Tu script lanza un traceback de 40 líneas que atraviesa pandas, NumPy y tu archivo `limpiar.py`. ¿En qué orden lo recorres para encontrar rápido qué falló y en qué línea de tu código nació el problema?",
+              "abogadoDelDiablo": "La última línea del traceback señala código interno dentro de `site-packages/pandas`. ¿Significa eso que descubriste un bug de pandas? ¿Qué marco de la pila revisas a continuación?",
+              "pista": "Lee el tipo de error al final y sube hasta el marco más reciente que pertenece a tu propio repositorio.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Un pipeline tarda 15 minutos en cargar un millón de filas y luego falla con `KeyError`. ¿Por qué te ahorra tiempo reducir primero el bug a 5 filas antes de editar código?",
+              "abogadoDelDiablo": "Recortas la entrada a 5 filas y el bug desaparece, aunque vuelve a ocurrir con el archivo completo. ¿Qué pista valiosa te da esa diferencia sobre la causa raíz?",
+              "pista": "Piensa en qué casos raros —nulos, tipos mezclados o límites de memoria— aparecen en el resto del archivo.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "Una transformación dentro de un bucle produce `NaN` en una iteración puntual. ¿Qué ventaja te da pausar con un breakpoint o `pdb` frente a llenar el script de `print`?",
+              "abogadoDelDiablo": "¿En qué situación un log bien diseñado resulta más práctico que detener la ejecución con un debugger interactivo?",
+              "pista": "Contrasta inspeccionar el estado completo sin re-ejecutar frente a procesos paralelos o corridas largas en un servidor remoto.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Sospechas que una función matemática es la culpable de que tu entrenamiento tarde 20 minutos; la reescribes durante dos horas y el tiempo total baja a 19 minutos y 50 segundos. ¿Qué paso previo evitaba ese desperdicio?",
+              "abogadoDelDiablo": "Con `%timeit` demuestras que tu función nueva es 10 veces más rápida de forma aislada, pero el programa entero tarda casi lo mismo. ¿Cómo es posible?",
+              "pista": "Distingue la velocidad de una función aislada del porcentaje real del tiempo total que representa en `cProfile`.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Al perfilar un script de datos descubres que 80 % del tiempo se va en leer CSVs repetidamente y copiar arreglos en un bucle, y solo 15 % en entrenar el modelo. ¿Dónde enfocas tus optimizaciones?",
+              "abogadoDelDiablo": "Un compañero pide alquilar una GPU más cara porque «el entrenamiento va lentísimo», sin haber perfilado. Si el cuello de botella está en lectura de disco y parseo en CPU, ¿qué ocurrirá tras cambiar de GPU?",
+              "pista": "Piensa en qué hace la GPU mientras espera a que la CPU termine de leer y armar el siguiente lote.",
+              "subhabilidad": 4
+            }
+          ],
           "practica": {
             "enunciado": "Depura y perfila sobre tu propio código, con informe. Toma un script funcional tuyo (o escribe uno de unas cincuenta líneas que procese un archivo), rómpelo a propósito con tres fallas sutiles —un nombre mal escrito que solo truena en cierta rama, un índice desplazado, una variable reutilizada— y déjalo reposar un día o pásalo a otra persona. Luego depúralo usando el debugger, no print, y registra en un informe breve cada falla: síntoma, hipótesis, causa raíz y arreglo. Para cerrar, perfila la función más pesada con cProfile o %timeit y anota qué parte del tiempo domina.\n\n**Criterios de logro**\n\n- El informe documenta las tres fallas con síntoma, hipótesis, causa y arreglo.\n- Usaste el debugger (breakpoint o pdb) en al menos una de las fallas.\n- Mediste el tiempo con cProfile o %timeit y anotaste la función dominante.\n- El script final corre limpio de principio a fin.",
             "pasos": [
@@ -260,6 +400,38 @@
             "La CI crea un entorno limpio y corre las pruebas en cada push.",
             "Un check verde en GitHub vale más que un «en mi máquina funciona».",
             "Los secretos van en los secrets del repositorio, nunca en el código."
+          ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Alguien clona tu repositorio y encuentra un `pyproject.toml` y tu paquete bajo `src/`. ¿Qué puede hacer de inmediato sin adivinar rutas ni leer tu código para instalarlo?",
+              "abogadoDelDiablo": "Un colega sostiene que ya tiene `requirements.txt` y que `pyproject.toml` sobra. ¿Qué problema enfrenta cuando otro proyecto o suite de pruebas necesita importar su código como paquete instalable?",
+              "pista": "Separa listar dependencias para un entorno de declarar metadatos y estructura instalable de tu propio paquete.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Tus pruebas viven en `tests/` y tu código en `src/mi_paquete/`. ¿Qué resuelve `pip install -e .` frente a parchear `sys.path` a mano en cada archivo?",
+              "abogadoDelDiablo": "Con `pip install -e .`, tus cambios en `src/` se reflejan al instante al correr `pytest`; pero si agregas una dependencia nueva en `pyproject.toml`, ¿se instala sola o qué debes volver a correr?",
+              "pista": "Distingue el enlace editable al código fuente de la resolución e instalación de dependencias nuevas.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "¿Por qué correr `pytest` en GitHub Actions detecta bugs que no aparecieron al correr exactamente el mismo comando en tu computadora?",
+              "abogadoDelDiablo": "Tu CI marca verde en todos los commits, pero igual se cuela un fallo grave en producción porque esa ruta del código no tenía pruebas. ¿Qué prueba realmente un check verde y qué NO garantiza?",
+              "pista": "Piensa en archivos o paquetes presentes solo en tu máquina, y en que la CI solo valida lo que tus pruebas verifican.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Al configurar tu CI, rompes una prueba a propósito para ver el check rojo antes de darla por lista. ¿Qué te confirma ese experimento que el primer check verde por sí solo no prueba?",
+              "abogadoDelDiablo": "Un workflow instala `pip install pandas pytest` sin fijar versiones; hoy pasa verde, pero dentro de un mes falla sin ningún cambio en tu código. ¿Por qué pasó y cómo lo evitas?",
+              "pista": "Piensa en workflows que nunca ejecutan pruebas (falso verde) y en dependencias flotantes que cambian entre corridas.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Tu workflow de GitHub Actions necesita un token privado para llamar a un servicio externo durante una tarea. ¿Dónde guardas ese valor para que no aparezca en el archivo YAML ni en el historial de Git?",
+              "abogadoDelDiablo": "Configuraste el token en GitHub Secrets, pero agregas un paso temporal de depuración que imprime todas las variables de entorno o el comando `curl` completo. ¿Por qué sigue siendo un riesgo serio?",
+              "pista": "Considera quién puede leer los logs de ejecución y qué ocurre si un secreto se vuelca en texto plano.",
+              "subhabilidad": 4
+            }
           ],
           "practica": {
             "enunciado": "Convierte el proyecto reproducible del tema de entornos en un paquete instalable con CI. Reorganízalo con el paquete en `src/`, añade `pyproject.toml` con nombre y dependencias, y verifica que `pip install -e .` permite importar tu módulo desde otra carpeta. Escribe al menos dos pruebas con pytest sobre las funciones de procesamiento y sube todo a GitHub con un workflow de Actions que instale el proyecto y corra pytest en cada push. Termina rompiendo una prueba a propósito para ver el check rojo y arréglala para recuperar el verde.\n\n**Criterios de logro**\n\n- pip install -e . funciona en un entorno nuevo y el módulo se importa desde otra carpeta.\n- pytest pasa en local con al menos dos pruebas.\n- El push a GitHub dispara el workflow y muestra un check verde.\n- Provocaste un check rojo con una prueba rota a propósito y lo recuperaste con el arreglo.",
@@ -312,6 +484,44 @@
             "Un test que pasa vale más que una explicación convincente.",
             "Credenciales y datos de usuarios no van a servicios externos, nunca.",
             "Úsalo para entender más rápido, no para saltarte el entender."
+          ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Aceptas 80 líneas propuestas por un agente porque el script «corrió sin error», pero dos semanas después falla silenciosamente en un caso límite. ¿Por qué la responsabilidad técnica sigue siendo tuya?",
+              "abogadoDelDiablo": "Un programador afirma: «si el propio agente escribió el código y las pruebas, y las pruebas pasan, ya no necesito revisar la lógica». ¿Qué defecto grave puede pasar desapercibido?",
+              "pista": "Pregúntate quién verifica que las pruebas comprueben el requisito real y no solo el comportamiento del código recién generado.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Compara pedir «mi script de CSV falla, arréglalo» con entregar el traceback completo, la función exacta y el caso mínimo que dispara el error. ¿Por qué el primer prompt suele producir cambios innecesarios?",
+              "abogadoDelDiablo": "Si pegas diez archivos irrelevantes y miles de líneas de logs antiguos «por si acaso», ¿por qué la calidad de la propuesta del asistente también puede bajar?",
+              "pista": "Piensa en la proporción entre información relevante y ruido dentro de la ventana de contexto.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "El asistente recomienda pasar un argumento `strict_mode=True` a una función de pandas con una explicación muy convincente, pero nunca lo habías visto. ¿Cuál es tu siguiente paso antes de usarlo?",
+              "abogadoDelDiablo": "Le preguntas al mismo chat «¿estás seguro de que ese parámetro existe?» y te responde con total seguridad que sí. ¿Por qué eso no cuenta como verificación?",
+              "pista": "Recuerda que un modelo genera texto plausible, no consulta automáticamente la fuente oficial salvo que use herramientas externas verificables.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Un asistente te propone un parche para un bug de bordes en fechas acompañado de una explicación impecable. ¿Qué artefacto debes construir tú para validar la propuesta con objetividad?",
+              "abogadoDelDiablo": "Escribiste un test después de aplicar el parche y pasó en verde, pero nunca comprobaste que fallara antes del cambio. ¿Por qué esa prueba puede darte una falsa tranquilidad?",
+              "pista": "Piensa en cómo sabes que tu prueba realmente reproduce el bug original y no pasa trivialmente siempre.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Un error solo ocurre con un registro real de cliente (nombre, correo y saldo) en una función que usa una API key. ¿Cómo pides ayuda a un asistente externo sin filtrar información confidencial?",
+              "abogadoDelDiablo": "Alguien dice que pegar datos reales en un chat gratuito no importa porque «nadie leerá justo mi conversación». ¿Qué riesgos de privacidad, cumplimiento y retención ignora?",
+              "pista": "Piensa en construir un ejemplo sintético con la misma forma que dispare el bug y en los términos de retención de terceros.",
+              "subhabilidad": 4
+            },
+            {
+              "pregunta": "Estás aprendiendo un concepto nuevo y el agente te resuelve el ejercicio completo en segundos. ¿Cómo reformulas tu forma de interactuar para salir entendiendo más y no menos?",
+              "abogadoDelDiablo": "Si siempre puedes volver a pedirle a un agente que arregle lo que se rompa, ¿qué costo concreto aparece cuando el proyecto crece y el agente empieza a dar vueltas sobre un bug entre varios módulos?",
+              "pista": "Piensa en tu capacidad para diagnosticar la arquitectura, detectar premisas falsas y dirigir al agente cuando se atasca.",
+              "subhabilidad": 5
+            }
           ],
           "practica": {
             "enunciado": "Resuelve un bug o tarea pequeña de tu propio código con un asistente de IA y documenta el proceso. Escribe primero el prompt con buen contexto —síntoma, traceback, qué intentaste— y pide una explicación de la causa antes que el código. Verifica la propuesta con una prueba que escribas tú y, si el asistente cita APIs o parámetros, confírmalos en la documentación oficial. Cierra con una bitácora en Markdown: cada intercambio, qué aceptaste tal cual, qué modificaste y por qué.\n\n**Criterios de logro**\n\n- La bitácora muestra al menos tres intercambios con tu razonamiento de aceptación o rechazo.\n- Existe y pasa una prueba que verifica el arreglo (la escribiste tú).\n- Los datos sensibles no aparecen en ningún prompt.\n- Puedes explicar la solución final sin leer la respuesta del asistente.",

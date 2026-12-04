@@ -25,6 +25,38 @@
             "Los dotfiles versionados convierten la configuración de tu entorno en algo reproducible en cualquier máquina.",
             "Copiar comandos sin entenderlos —en especial los que borran o sobrescriben— es la receta del desastre."
           ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Tienes un log de 2 GB y necesitas las 10 direcciones IP que más errores 500 generan. ¿Por qué encadenar `grep`, `awk`, `sort`, `uniq -c` y `head` funciona sin abrir el archivo en un editor y por qué el orden `sort | uniq -c` es obligatorio?",
+              "abogadoDelDiablo": "Un colega propone quitar `sort` antes de `uniq -c` para ahorrar tiempo en archivos enormes. ¿Por qué `uniq -c` da cuentas equivocadas sin ordenar primero, y en qué clase de datos estructurados (como JSON multilínea) se quedan cortas las tuberías clásicas de texto?",
+              "pista": "Recuerda qué líneas compara `uniq` al leer un flujo y qué asumen las herramientas clásicas sobre saltos de línea y columnas.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Instalas una versión nueva de `python` en `/usr/local/bin`, pero al escribir `python --version` sigue respondiendo la versión vieja de `/usr/bin`. ¿Cómo resuelve el shell qué ejecutable invocar y cómo averiguas cuál está encontrando primero?",
+              "abogadoDelDiablo": "Un compañero agrega el directorio actual `.` al inicio de su `PATH` (`PATH=.:$PATH`) para no teclear `./script.sh`. ¿Qué vulnerabilidad de seguridad abre al moverse por carpetas compartidas o repositorios clonados?",
+              "pista": "Piensa qué pasa si ejecutas un comando cotidiano como `ls` dentro de una carpeta ajena que contiene un ejecutable malicioso llamado `ls`.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "Lanzaste un proceso largo en primer plano y necesitas recuperar el prompt para revisar un archivo sin matar el proceso. ¿Qué comandos de control de trabajos usas y en qué estado queda el proceso justo después de pulsar `Ctrl+Z`?",
+              "abogadoDelDiablo": "Un colega corre `Ctrl+Z` y `bg` sobre un script de entrenamiento en un servidor remoto por SSH y cierra su laptop pensando que seguirá corriendo toda la noche. ¿Qué señal puede matar el proceso al caer la sesión y qué herramienta evita ese corte?",
+              "pista": "Distingue entre un trabajo en segundo plano atado a tu sesión de terminal y un proceso desacoplado de `SIGHUP` (como dentro de `tmux` o con `nohup`).",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Estrenas laptop o entras a un servidor nuevo y pierdes tus alias, variables y configuración de SSH. ¿Por qué versionar tus dotfiles en Git resuelve esto y qué tipo de información nunca debe entrar a ese repositorio?",
+              "abogadoDelDiablo": "Un desarrollador sube todo su `~/.ssh` y su `.bashrc` con `export API_KEY=...` a un repositorio privado en GitHub diciendo «es privado, no pasa nada». ¿Qué dos riesgos serios corre aunque el repositorio sea privado?",
+              "pista": "Piensa en guardar claves privadas y secretos en un historial distribuido frente a separarlos en un archivo local ignorado por Git.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Encuentras en internet el comando `rm -rf $BUILD_DIR/*` para limpiar artefactos de compilación. Predice qué desastre ocurre si ejecutas esa línea cuando `$BUILD_DIR` está vacía o sin definir.",
+              "abogadoDelDiablo": "Alguien dice: «Si pruebo el comando sin `sudo`, lo peor que puede pasar es un error de permiso». ¿Qué archivos críticos e irrecuperables puede borrar un comando destructivo aunque corra sin privilegios de administrador?",
+              "pista": "Evalúa en qué cadena exacta se convierte `$BUILD_DIR/*` si la variable vale vacío, y recuerda sobre qué archivos tiene permiso de escritura tu propio usuario.",
+              "subhabilidad": 4
+            }
+          ],
           "practica": {
             "enunciado": "Responde tres preguntas sobre un repositorio de código real usando solo el shell, con una tubería por pregunta y sin abrir el explorador de archivos. Trabaja en tu terminal (macOS, Linux o WSL en Windows) o en un entorno gratuito con nivel libre como GitHub Codespaces.\n\nCriterios de logro:\n- Cada respuesta sale de una sola línea de comando con tuberías, no de inspección manual.\n- Guardas las tres líneas en un archivo `respuestas.sh` con un comentario por pregunta.\n- Explicas en un comentario qué hace cada etapa de cada tubería.\n- Ninguna línea usa sudo ni borra o sobrescribe nada.",
             "pasos": [
@@ -92,6 +124,38 @@
             "Las comillas alrededor de las variables no son opcional: los espacios en los nombres son la trampa clásica.",
             "El shell escala hasta cierto punto: si la lógica se complica, el siguiente paso es un lenguaje real como Python."
           ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Cada viernes ejecutas a mano 6 comandos para limpiar CSVs, generar un informe y subirlo, y de vez en cuando olvidas uno. ¿Qué ventajas concretas aporta volver esa rutina un script versionado más allá de ahorrar tecleo?",
+              "abogadoDelDiablo": "Un colega sostiene que una página de documentación con los 6 comandos para copiar y pegar es mejor que un script porque «así cualquiera entiende y adapta cada paso». ¿En qué falla un instructivo manual frente a un script ejecutable y revisable?",
+              "pista": "Piensa en la deriva silenciosa entre un documento estático y el proceso real cuando cambian rutas, banderas o dependencias.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Un script descarga un archivo con `curl` y en la línea siguiente corre un análisis sobre ese archivo sin comprobar el resultado de `curl`. Si se cae la red, ¿qué pasa con el resto del script y qué convención de códigos de salida usan las herramientas Unix?",
+              "abogadoDelDiablo": "Un colega pone `grep \"ERROR\" app.log` en un script con `set -e`, y el script aborta justo cuando NO hubo ningún error en el log. ¿Por qué `grep` devolvió un código distinto de cero y cómo distingues «sin coincidencias» de un fallo real?",
+              "pista": "Compara el código de salida 1 de `grep` (no encontró coincidencias) con el código 2 (error de lectura o sintaxis).",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "En un script con `set -e` pero sin `pipefail`, corres `generar_datos | gzip > salida.gz`. Si `generar_datos` falla a la mitad pero `gzip` termina limpio, ¿qué código devuelve la tubería y qué problema silencioso queda guardado?",
+              "abogadoDelDiablo": "Un ingeniero agrega `set -euo pipefail` al principio y asume que ahora ningún error puede pasar sin abortar el script. ¿En qué construcciones concretas de Bash (como `if cmd; then` o `local x=$(cmd_fallido)`) `set -e` NO detiene la ejecución?",
+              "pista": "Recuerda qué comando decide el estado de salida de una tubería por defecto y qué comando domina el código de salida en `local x=$(...)`.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Tu script ejecuta `rm $archivo` y recibe un archivo llamado `reporte final.csv`. ¿Qué argumentos exactos recibe `rm` al omitir las comillas dobles y qué consecuencia puede provocar?",
+              "abogadoDelDiablo": "Un colega cambia `\"$archivo\"` por comillas simples `'$archivo'` para «protegerlo todavía más». ¿Qué hace el shell con las comillas simples y por qué un valor con `*` sin comillas es aún más peligroso que un espacio?",
+              "pista": "Contrasta expansión de variables, división por espacios y expansión de comodines (globbing) entre sin comillas, dobles y simples.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Un script de Bash que empezó con 15 líneas ya supera las 220, simula diccionarios con arreglos, parsea JSON con `sed` y reintenta llamadas HTTP. ¿Qué señales claras indican que debes migrar esa lógica a Python?",
+              "abogadoDelDiablo": "Alguien concluye: «Entonces nunca escribas scripts de shell; haz hasta las tareas de 5 líneas en Python para unificar el stack». ¿En qué tipo de automatizaciones sigue siendo el shell más simple, claro y adecuado que Python?",
+              "pista": "Compara pegar comandos del sistema y archivos simples frente a estructuras de datos ricas, manejo fino de errores y pruebas unitarias.",
+              "subhabilidad": 4
+            }
+          ],
           "practica": {
             "enunciado": "Escribe un script `resumen.sh` que reciba una carpeta como argumento y produzca un resumen del proyecto en texto plano: cuántos archivos y cuántas líneas hay por tipo, y la fecha de generación.\n\nCriterios de logro:\n- El script falla con un mensaje claro si no recibe argumento o la carpeta no existe.\n- Usa al menos una tubería de tres etapas y un ciclo.\n- Con `set -euo pipefail`, sobrevive a nombres de archivo con espacios.\n- El resumen es reproducible: correrlo dos veces da el mismo contenido, salvo la fecha.",
             "pasos": [
@@ -157,6 +221,38 @@
             "Una rama es un puntero móvil a un commit, no una copia del código: crearla cuesta nada.",
             "Lee la historia con log, diff y show antes de tocar: entender qué pasó es la mitad del trabajo.",
             "Casi todo se recupera con reflog; lo que no se recupera es lo que nunca hiciste commit."
+          ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Un compañero cree que Git guarda únicamente parches (diffs) por commit y que reconstruir la versión actual exige aplicar miles de parches desde el origen. ¿Cómo representa realmente un commit el proyecto y por qué no desperdicia disco cuando un archivo no cambia?",
+              "abogadoDelDiablo": "Alguien insiste: «Si cada commit guarda una fotografía completa del árbol de archivos, ¿por qué un repositorio con 2000 commits pesa una fracción de 2000 copias del proyecto?». Explica cómo cooperan los hashes de contenido (blobs/trees) y la compresión en packfiles.",
+              "pista": "Piensa en apuntar al mismo objeto inmutable por hash siempre que el contenido de un archivo no haya cambiado.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Mientras programas una funcionalidad en `auth.py`, corriges de paso un bug en `utils.py` y un error en `README.md`. ¿Cómo usas el staging (`git add` y `git add -p`) para registrar commits coherentes en lugar de uno solo mezclado?",
+              "abogadoDelDiablo": "Un colega opina: «El área de staging es burocracia pura; yo siempre corro `git commit -am` y ahorro un comando». ¿Qué dos casos comunes rompen o impiden trabajar bien con `git commit -am`?",
+              "pista": "Comprueba qué pasa con archivos nuevos sin rastrear (untracked) y con dos cambios independientes dentro del mismo archivo.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "Un compañero duda en abrir una rama para un experimento en un proyecto de 2 GB porque teme duplicar 2 GB en disco. ¿Qué crea realmente `git branch experimento` y qué se mueve al hacer un commit nuevo sobre esa rama?",
+              "abogadoDelDiablo": "Haces `git checkout a1b2c3d` (un hash de commit) en lugar de cambiar a una rama, quedas en estado «detached HEAD», haces dos commits ahí y luego vuelves a `main`. ¿Se borraron de inmediato esos commits o qué les ocurre al quedar sin ninguna rama apuntándolos?",
+              "pista": "Distingue entre `HEAD` apuntando a una referencia de rama frente a `HEAD` apuntando directo al hash de un commit.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Encuentras una condición rara en código heredado que parece innecesaria y quieres borrarla. ¿Qué comandos de inspección histórica (`git log`, `git show`, `git diff`) te muestran el motivo original antes de arriesgar una regresión?",
+              "abogadoDelDiablo": "Un compañero corre `git diff` antes de commitear, no ve ninguna línea de salida y cree que sus cambios se perdieron. ¿Qué bandera le faltó si ya había ejecutado `git add`?",
+              "pista": "Recuerda qué dos áreas compara `git diff` por defecto frente a `git diff --staged`.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Ejecutaste `git reset --hard HEAD~3` por error y tus últimos tres commits desaparecieron de `git log`. ¿Cómo los recuperas y por qué esa misma salida NO habría salvado cambios que editaste tres días sin hacer commit?",
+              "abogadoDelDiablo": "Un colega dice: «Con `git reflog` nada se pierde jamás y hasta puedo recuperar un commit que perdió otro miembro del equipo en su laptop». ¿Qué dos límites clave tiene `reflog`?",
+              "pista": "Verifica si `reflog` se sincroniza con el remoto y cuánto tiempo conserva Git los commits huérfanos antes de recolectar basura.",
+              "subhabilidad": 4
+            }
           ],
           "practica": {
             "enunciado": "Reconstruye la historia de un proyecto pequeño con commits limpios. Toma cualquier código tuyo o de un tutorial y genera una historia nueva que explique cómo el proyecto podría haberse construido paso a paso.\n\nCriterios de logro:\n- Entre 5 y 8 commits, cada uno con un mensaje de una línea que diga qué cambia y por qué.\n- Ningún commit mezcla cambios de dos ideas distintas.\n- `git log --oneline --graph` muestra una historia legible.\n- El `git show` de cada commit muestra cambios que coinciden con su mensaje.",
@@ -227,6 +323,44 @@
             "Rebase solo en ramas propias: nunca reescribas la historia de una rama que el equipo ya usa.",
             "Ramas cortas, commits chicos y pull frecuente evitan los conflictos grandes."
           ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Se cae GitHub durante todo el día mientras viajas sin conexión a internet. ¿Qué operaciones de Git puedes seguir haciendo localmente sin problema y cuáles sí requieren hablar con un remoto?",
+              "abogadoDelDiablo": "Un colega señala: «Si cada clon descarga toda la historia, un monorepo de diez años sería imposible en laptops chicas». ¿Cómo resuelven eso los clones superficiales (`--depth`) o parciales y qué capacidades locales sacrifican?",
+              "pista": "Separa las operaciones que solo consultan o escriben en tu carpeta `.git` local de las que sincronizan objetos por red.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Llevas dos días editando en local y quieres revisar qué commits nuevos entraron a `origin/main` sin alterar aún tu directorio de trabajo ni disparar un conflicto. ¿Eliges `git fetch` o `git pull` y por qué?",
+              "abogadoDelDiablo": "Un compañero corre `git status` sin haber hecho `fetch` en toda la semana, lee «Your branch is up to date with `origin/main`» y asegura que nadie subió cambios. ¿Por qué ese mensaje no refleja el estado actual del servidor?",
+              "pista": "Recuerda que `origin/main` es una referencia almacenada en tu propia máquina desde la última sincronización.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "Dos ramas editan la misma línea de una función: una cambia el formato de salida y otra valida un valor nulo. Al fusionar, Git se detiene y marca ambas versiones. ¿Por qué Git no resuelve esto automáticamente y qué riesgo corres al elegir a ciegas «accept theirs»?",
+              "abogadoDelDiablo": "Un compañero celebra: «El `merge` terminó sin conflictos, así que el código combinado funciona seguro y no hace falta correr pruebas». Construye un caso concreto de conflicto semántico donde Git fusiona en limpio pero deja un bug grave.",
+              "pista": "Imagina una rama cambiando la firma o unidades de una función mientras otra añade una llamada nueva en otro archivo.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Tu rama `feature` salió de un commit viejo de `main` y quieres traer los últimos avances de `main`. Compara el grafo resultante y los hashes de tus commits al usar `git merge main` frente a `git rebase main`.",
+              "abogadoDelDiablo": "Un ingeniero insiste en que `rebase` siempre es superior a `merge` por dejar historia lineal. ¿En qué escenario concreto (por ejemplo, auditoría exacta de ramas o una rama larga con muchos commits chocando contra el mismo archivo) puede ser `merge` más práctico o seguro?",
+              "pista": "Piensa cuántas veces debes resolver conflictos cuando varios commits tuyos tocan la misma zona durante un `rebase` frente a un solo `merge`.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Dos compañeros trabajan sobre la misma rama compartida `release-v2`. Uno hace `git rebase main` y sube con `git push --force`. Predice qué problema enfrenta el segundo compañero la próxima vez que hace `git pull`.",
+              "abogadoDelDiablo": "Un colega responde: «Yo siempre uso `git push --force-with-lease`, así que puedo reescribir ramas compartidas sin peligro». ¿Qué protege `--force-with-lease` en una rama propia y por qué igual rompe el trabajo ajeno si otros basaron commits en esa rama?",
+              "pista": "Analiza qué pasa con los commits duplicados con distinto hash cuando cambia la historia debajo de las ramas de otras personas.",
+              "subhabilidad": 4
+            },
+            {
+              "pregunta": "Una rama lleva seis semanas abierta sin sincronizarse con `main` y ya tocó 80 archivos. ¿Por qué el costo de integrar crece mucho más rápido que linealmente con el tiempo de vida de la rama?",
+              "abogadoDelDiablo": "Un equipo argumenta: «Esta funcionalidad tarda un mes completo en estar lista para clientes, así que no podemos integrar a `main` cada dos días». ¿Qué técnica de ingeniería permite integrar ramas cortas sin exponer una función incompleta a los usuarios?",
+              "pista": "Distingue entre integrar código a `main` y activar una funcionalidad visible (por ejemplo, mediante feature flags).",
+              "subhabilidad": 5
+            }
+          ],
           "practica": {
             "enunciado": "Simula un trabajo en equipo en un repositorio propio, sin necesitar a nadie más: dos ramas que modifican el mismo archivo y un conflicto que resolverás a propósito.\n\nCriterios de logro:\n- Creas una rama `feature` desde `main`, haces cambios y los integras con merge.\n- Luego creas otra rama que modifica la misma línea del mismo archivo e intentas integrarla: el conflicto aparece.\n- Resuelves el conflicto a mano, conservando lo valioso de las dos versiones.\n- El historial final con `git log --graph` muestra claramente qué pasó.\n- Escribes tres líneas sobre cuándo usarías rebase y cuándo merge.",
             "pasos": [
@@ -293,6 +427,38 @@
             "El depurador inspecciona el estado en el momento del fallo; los logs cuentan la historia completa.",
             "Los mensajes de error que hoy ignoras son la pista que vas a necesitar mañana.",
             "Perfilar antes de optimizar: la intuición sobre qué es lento casi siempre está equivocada."
+          ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Un servicio falla de forma intermitente al procesar archivos grandes y un colega empieza a subir timeouts y agregar reintentos al azar hasta que deja de verlo en local. ¿Qué pasos del método de depuración se saltó y por qué ese cambio puede empeorar el diagnóstico?",
+              "abogadoDelDiablo": "Alguien objeta: «En bugs de concurrencia o carreras (heisenbugs) no existe reproducción determinista, así que el ciclo reproducir-hipótesis-experimento no sirve». ¿Cómo aplicas el método científico cuando un bug depende del orden temporal de hilos o eventos?",
+              "pista": "Piensa en recolectar trazas ordenadas, fijar semillas o construir una prueba de estrés que amplifique la condición sospechosa.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Un script de 1500 líneas lanza un `KeyError` tras correr 12 minutos sobre un dataset de 500 MB. Antes de recorrerlo paso a paso con el depurador, ¿por qué conviene reducirlo a un ejemplo mínimo de pocas líneas y unas cuantas filas?",
+              "abogadoDelDiablo": "Un colega opina que recortar el caso quita tiempo y prefiere depurar directo sobre los 500 MB. ¿En qué tipo de fallos (como agotamiento de memoria o desbordamiento de buffers) sí puede desaparecer el bug al encoger los datos, y cómo lo notas?",
+              "pista": "Compara la velocidad de iteración por hipótesis y revisa si la falla depende del volumen o de un registro específico.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "Un cálculo entrega un saldo corrupto tres funciones después de donde se dañó el estado, y el fallo solo ocurre en producción donde no puedes pausar el proceso. ¿Qué aporta un depurador interactivo frente a logs estructurados con niveles?",
+              "abogadoDelDiablo": "Un desarrollador activa `log.debug` volcando el cuerpo completo de cada petición en producción «para tener siempre toda la historia». ¿Qué dos problemas graves genera esa decisión?",
+              "pista": "Evalúa el costo de escritura bajo tráfico real y la posible exposición de contraseñas, tokens o datos personales en los logs.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Al leer un módulo encuentras `except Exception: pass` alrededor de una lectura de configuración porque «a veces fallaba y ensuciaba la salida». ¿Por qué silenciar errores así vuelve mucho más caro encontrar bugs meses después?",
+              "abogadoDelDiablo": "Un compañero responde: «Entonces devolvamos el stack trace técnico completo en la respuesta HTTP al usuario para no ocultar nunca un error». ¿Cómo conservas el diagnóstico completo sin exponer detalles internos hacia afuera?",
+              "pista": "Separa el registro interno detallado (atado a un ID de correlación) del mensaje claro y seguro que ve el usuario.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Tu programa tarda 45 segundos; sospechas de una función matemática compleja, pasas dos días optimizándola y el tiempo total baja apenas a 43 segundos. ¿Qué debiste medir antes y en qué se diferencian un profiler de muestreo y uno de instrumentación?",
+              "abogadoDelDiablo": "Un ingeniero perfila con un profiler de instrumentación sobre un archivo de prueba de 10 filas y optimiza la función que consumió el 60 % del tiempo. ¿Por qué esa medición puede engañarlo respecto a la carga real de producción?",
+              "pista": "Considera el sesgo del profiler sobre funciones pequeñas llamadas muchas veces y cómo cambian los cuellos de botella al escalar el tamaño de entrada.",
+              "subhabilidad": 4
+            }
           ],
           "practica": {
             "enunciado": "Caza un bug real con el método completo. Toma un programa pequeño con un error a propósito (de un tutorial o escrito por ti: planta uno en código funcionando) y depúralo documentando el proceso como quien escribe un informe de laboratorio.\n\nCriterios de logro:\n- El bug se reproduce con un comando o secuencia exacta que quedó anotada.\n- Reduciste el caso a un ejemplo mínimo (un archivo, pocas líneas).\n- Documentas al menos tres hipótesis con el experimento que las confirmó o refutó.\n- La corrección final llega con una prueba que antes fallaba y ahora pasa.",
@@ -381,6 +547,38 @@
             "Los hooks de Git ejecutan el chequeo en cada commit: lo que entra a la historia ya pasó el filtro.",
             "Una regla se desactiva con criterio y con un comentario, no con un archivo lleno de excepciones.",
             "Los chequeos locales no bastan: la integración continua los aplica a todos, sin depender de la memoria."
+          ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "En las revisiones de código de un equipo, la mitad de los comentarios debaten comillas, espacios y saltos de línea. ¿Por qué imponer un formateador automático y opinado mejora la calidad técnica de las revisiones más allá de la estética?",
+              "abogadoDelDiablo": "Un colega reformatea todo un repositorio heredado dentro del mismo PR donde corrige un bug urgente «para aprovechar el viaje». ¿Por qué mezclar formato masivo con lógica arruina la revisión y `git blame`, y cómo debe hacerse?",
+              "pista": "Imagina revisar un diff de 400 líneas alteradas para encontrar 2 líneas que realmente cambian el comportamiento.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Tu código pasa el linter y el chequeo de tipos sin ninguna advertencia. Menciona dos clases de defectos graves que el análisis estático no puede detectar y dos clases de errores mecánicos que sí atrapa con fiabilidad.",
+              "abogadoDelDiablo": "Un compañero opina: «Si el linter no detecta fallos de diseño ni de negocio y a veces molesta con falsos positivos, mejor quitarlo». ¿Qué fallos reales en producción (como argumentos mutables por defecto o recursos sin cerrar) te evita sin siquiera correr el programa?",
+              "pista": "Contrasta propiedades verificables a partir de la sintaxis y el flujo de control con los requisitos de negocio y arquitectura.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "Instalas un hook `pre-commit` con formateador, linter y pruebas unitarias rápidas. ¿Por qué detectar un fallo antes del commit ahorra mucho tiempo frente a verlo en CI, y qué pasa si metes ahí pruebas de integración que tardan 15 minutos?",
+              "abogadoDelDiablo": "Un colega descubre `git commit --no-verify` y pregunta si `pre-commit` garantiza de verdad que nadie meta código sucio al repositorio. ¿Por qué los hooks locales son una ayuda de ergonomía y nunca un control definitivo del equipo?",
+              "pista": "Recuerda que los hooks viven solo en la máquina local, no se instalan solos al clonar y cualquiera puede saltarlos.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "El linter señala una advertencia en una sola línea donde haces algo intencional y seguro (como una importación diferida). ¿Por qué conviene suprimir esa regla solo en esa línea con un comentario en vez de apagar la regla para todo el proyecto?",
+              "abogadoDelDiablo": "Un desarrollador ve 25 reglas desactivadas en la configuración del proyecto y acusa al equipo de ser descuidado. ¿En qué casos legítimos sí corresponde desactivar o ajustar una regla a nivel global del repositorio?",
+              "pista": "Distingue entre una regla que contradice sistemáticamente una convención deliberada del proyecto y silenciar avisos para esconder deuda técnica.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Todos en el equipo acordaron usar el formateador y `pre-commit`, pero cada semana llegan PRs con estilo roto y advertencias del linter. ¿Por qué falla depender de la disciplina local y cómo trabajan juntos `pre-commit` y la integración continua (CI)?",
+              "abogadoDelDiablo": "Un colega propone borrar `pre-commit` y dejar solo la CI en GitHub: «Así nadie configura su máquina y el servidor valida igual». ¿Qué costo concreto en velocidad de iteración y ruido en la historia de commits introduce depender solo de la CI?",
+              "pista": "Compara recibir retroalimentación en un segundo antes del commit frente a empujar varios commits «fix lint» esperando al servidor remoto.",
+              "subhabilidad": 4
+            }
           ],
           "practica": {
             "enunciado": "Instala el trío de calidad en un proyecto propio o de un tutorial: formateador, linter y hook de pre-commit, y deja el proyecto pasando en limpio.\n\nCriterios de logro:\n- Un solo comando formatea y chequea todo el proyecto sin errores.\n- El hook corre en cada commit y bloquea si el chequeo falla (verifícalo provocando un error).\n- Corregiste al menos tres advertencias del linter y entiendes cada una.\n- Toda excepción que dejaste lleva un comentario que explica por qué.",

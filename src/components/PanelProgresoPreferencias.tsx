@@ -1,10 +1,18 @@
-// Diálogo de progreso local y preferencias:
+// Diálogo de progreso local y preferencias montado a nivel raíz (fuera del
+// SideNav para que no se desmonte al cambiar el tamaño de la ventana):
 // - Selector en vivo de tema visual oficial de Astryx (Stone, Matcha, Butter, Neutral)
 // - Selector de esquema de color (Sistema / Claro / Oscuro)
 // - Exportación, importación combinable (FileInput) y reinicio con AlertDialog
 'use client';
 
-import {useState} from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Dialog, DialogHeader} from '@astryxdesign/core/Dialog';
 import {AlertDialog} from '@astryxdesign/core/AlertDialog';
@@ -34,27 +42,44 @@ interface EstadoImportacion {
   descripcion: string;
 }
 
-export function PanelProgresoPreferencias({
-  variant = 'ghost',
-  size = 'sm',
-  width,
-}: {
-  variant?: 'primary' | 'secondary' | 'ghost';
-  size?: 'sm' | 'md' | 'lg';
-  width?: number | string;
-}) {
+interface ValorPreferenciasDialog {
+  abrir(): void;
+}
+
+const SIMBOLO_PREFS = Symbol.for('ml-ing.PreferenciasDialog.v1');
+const globalPrefs = globalThis as Record<
+  symbol,
+  ReturnType<typeof createContext<ValorPreferenciasDialog | null>> | undefined
+>;
+const ContextoPreferencias =
+  globalPrefs[SIMBOLO_PREFS] ??
+  (globalPrefs[SIMBOLO_PREFS] = createContext<ValorPreferenciasDialog | null>(null));
+
+export function PreferenciasDialogProvider({children}: {children: ReactNode}) {
   const [abierto, setAbierto] = useState(false);
   const [confirmandoReinicio, setConfirmandoReinicio] = useState(false);
   const [archivoImportado, setArchivoImportado] = useState<File | null>(null);
   const [aviso, setAviso] = useState<EstadoImportacion | null>(null);
 
   const {progress, importarProgreso, reiniciarProgreso} = useProgreso();
-  const {reiniciarEstudio} = useEstudio();
-  const {reiniciarSocratico} = useSocratico();
+  const {study, reiniciarEstudio} = useEstudio();
+  const {socratic, reiniciarSocratico} = useSocratico();
   const {modo, sistemaActual, tema, cambiarModo, cambiarTema} = useModoColor();
   const toast = useToast();
 
   const completadosCount = Object.keys(progress?.completados ?? {}).length;
+  const hayDatosLocales =
+    completadosCount > 0 ||
+    Object.keys(study.notas).length > 0 ||
+    Object.keys(study.pasosMarcados).length > 0 ||
+    Object.keys(socratic.temas).length > 0;
+
+  const abrir = useCallback(() => {
+    setAviso(null);
+    setAbierto(true);
+  }, []);
+
+  const valor = useMemo<ValorPreferenciasDialog>(() => ({abrir}), [abrir]);
 
   const exportarJson = () => {
     const estado = progress ?? progresoVacio();
@@ -117,18 +142,8 @@ export function PanelProgresoPreferencias({
   };
 
   return (
-    <>
-      <Button
-        label="Progreso y ajustes"
-        variant={variant}
-        size={size}
-        width={width}
-        icon={<Icon icon="wrench" size="sm" />}
-        onClick={() => {
-          setAviso(null);
-          setAbierto(true);
-        }}
-      />
+    <ContextoPreferencias.Provider value={valor}>
+      {children}
 
       <Dialog
         isOpen={abierto}
@@ -142,11 +157,11 @@ export function PanelProgresoPreferencias({
         purpose="form"
         width={520}
         maxHeight="85dvh"
-        padding={4}
+        padding={5}
       >
         <VStack gap={4}>
           <DialogHeader
-            title="Progreso y preferencias"
+            title="Progreso y ajustes"
             subtitle="Todo se guarda solo en este navegador; nada sale de tu dispositivo."
             onOpenChange={setAbierto}
           />
@@ -168,8 +183,8 @@ export function PanelProgresoPreferencias({
               label="Tema visual"
               description="Cambia la paleta y tipografía al instante en toda la app."
               value={tema}
-              onChange={(valor) => {
-                const slug = valor as ThemeSlug;
+              onChange={(valorTema) => {
+                const slug = valorTema as ThemeSlug;
                 cambiarTema(slug);
                 const opcion = OPCIONES_TEMA_VISUAL.find((o) => o.slug === slug);
                 if (opcion) {
@@ -191,7 +206,7 @@ export function PanelProgresoPreferencias({
               label="Esquema de color"
               orientation="horizontal"
               value={modo}
-              onChange={(valor) => cambiarModo(valor as ModoColor)}
+              onChange={(valorModo) => cambiarModo(valorModo as ModoColor)}
             >
               <RadioListItem
                 value="system"
@@ -223,7 +238,7 @@ export function PanelProgresoPreferencias({
                 label="Reiniciar progreso"
                 variant="destructive"
                 size="sm"
-                isDisabled={completadosCount === 0}
+                isDisabled={!hayDatosLocales}
                 onClick={() => setConfirmandoReinicio(true)}
               />
             </HStack>
@@ -247,7 +262,7 @@ export function PanelProgresoPreferencias({
         isOpen={confirmandoReinicio}
         onOpenChange={setConfirmandoReinicio}
         title="¿Reiniciar todo tu progreso local?"
-        description={`Se desmarcarán ${pluralizar(completadosCount, 'tema completado', 'temas completados')}, además de las casillas de práctica y notas locales. Si quieres conservar tu avance, exporta un respaldo antes.`}
+        description={`Se borrarán ${pluralizar(completadosCount, 'tema completado', 'temas completados')}, los mapas de dominio socrático, las casillas de práctica y tus notas locales. Si quieres conservar tu avance, exporta un respaldo antes.`}
         cancelLabel="Cancelar"
         actionLabel="Sí, reiniciar"
         actionVariant="destructive"
@@ -259,11 +274,33 @@ export function PanelProgresoPreferencias({
           setAviso({
             tipo: 'success',
             titulo: 'Progreso reiniciado',
-            descripcion: 'Todos los temas volvieron a estado pendiente.',
+            descripcion: 'Todos los temas, prácticas y mapas volvieron a estado inicial.',
           });
           toast({body: 'Progreso local reiniciado', uniqueID: 'reinicio-progreso'});
         }}
       />
-    </>
+    </ContextoPreferencias.Provider>
+  );
+}
+
+export function PanelProgresoPreferencias({
+  variant = 'ghost',
+  size = 'sm',
+  width,
+}: {
+  variant?: 'primary' | 'secondary' | 'ghost';
+  size?: 'sm' | 'md' | 'lg';
+  width?: number | string;
+}) {
+  const ctx = useContext(ContextoPreferencias);
+  return (
+    <Button
+      label="Progreso y ajustes"
+      variant={variant}
+      size={size}
+      width={width}
+      icon={<Icon icon="wrench" size="sm" />}
+      onClick={() => ctx?.abrir()}
+    />
   );
 }

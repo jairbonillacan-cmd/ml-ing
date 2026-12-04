@@ -7,6 +7,7 @@ import {
   evaluarRespuestaSocratica,
   generarPromptTutorSocratico,
   importarMapaAsciiATema,
+  obtenerPreguntaSocratica,
   parsearSocratico,
   registrarDiagnosticoTema,
   renderizarMapaAscii,
@@ -148,5 +149,50 @@ describe('mapa ASCII, puente resume from: y serialización', () => {
     const restaurado = parsearSocratico(JSON.parse(serializarSocratico(importado)));
     expect(restaurado).toEqual(importado);
     expect(restaurado?.version).toBe(SOCRATICO_VERSION);
+  });
+});
+
+describe('obtenerPreguntaSocratica', () => {
+  it('prioriza preguntas autorales y abogado del diablo cuando existen', () => {
+    const preguntas = [
+      {
+        subhabilidad: 0,
+        pregunta: '¿Por qué un pipe evita archivos temporales al procesar logs grandes?',
+        abogadoDelDiablo: '¿En qué caso sí conviene materializar un archivo intermedio en disco?',
+        pista: 'Piensa en memoria y reintentos.',
+      },
+    ];
+
+    const normal = obtenerPreguntaSocratica({
+      temaTitulo: 'Shell',
+      ideasClave: ['Los pipes conectan stdout con stdin sin pasar por disco.'],
+      indiceSub: 0,
+      tipo: 'prediccion',
+      preguntasSocraticas: preguntas,
+    });
+    expect(normal.esAutoral).toBe(true);
+    expect(normal.consigna).toContain('pipe evita archivos temporales');
+    expect(normal.pista).toContain('memoria');
+
+    const diablo = obtenerPreguntaSocratica({
+      temaTitulo: 'Shell',
+      ideasClave: ['Los pipes conectan stdout con stdin sin pasar por disco.'],
+      indiceSub: 0,
+      tipo: 'abogado-diablo',
+      preguntasSocraticas: preguntas,
+    });
+    expect(diablo.consigna).toContain('archivo intermedio');
+  });
+
+  it('usa ancla sin spoiler cuando no hay pregunta autoral', () => {
+    const fallback = obtenerPreguntaSocratica({
+      temaTitulo: 'Vectores',
+      ideasClave: ['Broadcasting: alinea dimensiones desde la derecha sin copiar memoria.'],
+      indiceSub: 0,
+      tipo: 'explicacion',
+    });
+    expect(fallback.esAutoral).toBe(false);
+    expect(fallback.consigna).toContain('«Broadcasting»');
+    expect(fallback.consigna).not.toContain('alinea dimensiones');
   });
 });

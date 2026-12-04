@@ -208,7 +208,7 @@ export function BuscadorCatalogo({
                           </HStack>
                         ) : (
                           <Text type="supporting" color="secondary">
-                            Abrir tema
+                            {doc.tipo === 'tema' ? 'Abrir tema' : 'Ver en tema'}
                           </Text>
                         )
                       }

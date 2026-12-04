@@ -77,12 +77,20 @@ export const practicaSchema = z.object({
   pasos: z.array(z.string().min(1)).min(1).optional(),
 });
 
+export const preguntaSocraticaSchema = z.object({
+  pregunta: z.string().min(10),
+  abogadoDelDiablo: z.string().min(10),
+  pista: z.string().min(5).optional(),
+  subhabilidad: z.number().int().min(0).optional(),
+});
+
 export const temaSchema = z.object({
   id: temaIdSchema,
   titulo: z.string().min(1),
   minutosEstimados: z.number().int().positive().optional(),
   resumen: z.string().min(1),
   ideasClave: z.array(z.string().min(1)).min(2),
+  preguntasSocraticas: z.array(preguntaSocraticaSchema).min(1).optional(),
   practica: practicaSchema,
   recursos: z.array(recursoSchema).min(1),
 });
@@ -133,6 +141,7 @@ export const verificacionRegistroSchema = z.object({
 export type Licencia = z.infer<typeof licenciaSchema>;
 export type Verificacion = z.infer<typeof verificacionSchema>;
 export type Recurso = z.infer<typeof recursoSchema>;
+export type PreguntaSocratica = z.infer<typeof preguntaSocraticaSchema>;
 export type Tema = z.infer<typeof temaSchema>;
 export type Modulo = z.infer<typeof moduloSchema>;
 export type Ruta = z.infer<typeof rutaSchema>;

@@ -1,10 +1,8 @@
-// Espacio de estudio socrático por tema basado en `socratic-tutor` (Jane Street):
-// - Diagnóstico inicial y mapa de dominio 0–5 por subhabilidad (cada idea clave)
-// - Bucle socrático: una pregunta a la vez, respuesta propia antes de revelar,
-//   evaluación estricta, abogado del diablo ("más difícil") y "solo dímelo"
+// Espacio de estudio socrático por tema (escala estricta 0–5):
+// - Diagnóstico inicial con RadioList y mapa de dominio por subhabilidad
+// - Preguntas autorales del tema (o contextuales sin spoiler) + Abogado del diablo
 // - Evaluación final mixta al alcanzar el objetivo (4/5 o 5/5) en todas
-// - Mapa ASCII (█/░) y puente bidireccional `save state` / `resume from:` para
-//   continuar con un agente usando la skill `socratic-tutor`
+// - Mapa ASCII (█/░) y puente bidireccional `save state` / `resume from:`
 'use client';
 
 import {useMemo, useState} from 'react';
@@ -12,6 +10,7 @@ import {TabList, Tab} from '@astryxdesign/core/TabList';
 import {Card} from '@astryxdesign/core/Card';
 import {Button} from '@astryxdesign/core/Button';
 import {ToggleButton} from '@astryxdesign/core/ToggleButton';
+import {RadioList, RadioListItem} from '@astryxdesign/core/RadioList';
 import {List, ListItem} from '@astryxdesign/core/List';
 import {ProgressBar} from '@astryxdesign/core/ProgressBar';
 import {Badge} from '@astryxdesign/core/Badge';
@@ -25,13 +24,14 @@ import {Icon} from '@astryxdesign/core/Icon';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {HStack, VStack} from '@astryxdesign/core/Layout';
 import {useToast} from '@astryxdesign/core/Toast';
+import type {PreguntaSocratica} from '@/content/schema';
 import {useSocratico} from '@/progress/SocraticContext';
 import {useProgreso} from '@/progress/ProgressContext';
 import {useEstudio} from '@/progress/StudyContext';
 import {
   NIVEL_ETIQUETAS,
-  TIPO_PREGUNTA_META,
   generarPromptTutorSocratico,
+  obtenerPreguntaSocratica,
   renderizarMapaAscii,
   resumenDominioTema,
   seleccionarSiguientePregunta,
@@ -41,7 +41,7 @@ import {
   type TipoPreguntaSocratica,
 } from '@/progress/socratico';
 
-type VistaSocratica = 'sesion' | 'mapa' | 'puente' | 'lectura';
+type VistaSocratica = 'sesion' | 'mapa' | 'puente';
 
 const NIVELES_DIAGNOSTICO: readonly {nivel: NivelDominio; corto: string}[] = [
   {nivel: 0, corto: '0 · Nuevo'},
@@ -58,25 +58,20 @@ function varianteDotNivel(nivel: NivelDominio): 'neutral' | 'warning' | 'accent'
   return 'neutral';
 }
 
-function pistaTemaSubhabilidad(idea: string): string {
-  // Oculta la respuesta completa pero ofrece el eje conceptual (primeras palabras clave)
-  const palabras = idea.split(/\s+/);
-  if (palabras.length <= 5) return 'este concepto clave del tema';
-  return `${palabras.slice(0, 5).join(' ')}…`;
-}
-
 export function TutorSocraticoTema({
   temaId,
   temaTitulo,
   rutaNombre,
   moduloNombre,
   ideas,
+  preguntasSocraticas,
 }: {
   temaId: string;
   temaTitulo: string;
   rutaNombre: string;
   moduloNombre: string;
   ideas: string[];
+  preguntasSocraticas?: PreguntaSocratica[];
 }) {
   const {
     socratic,
@@ -185,7 +180,6 @@ export function TutorSocraticoTema({
   const confirmarDiagnostico = () => {
     guardarDiagnostico(temaId, diagnosticoDraft);
     setMostrandoDiagnostico(false);
-    // Elegir la primera subhabilidad de menor nivel tras el diagnóstico
     const menor = diagnosticoDraft.reduce<number>(
       (mejorIdx, nivel, idx, arr) => (nivel < arr[mejorIdx] ? idx : mejorIdx),
       0,
@@ -197,7 +191,9 @@ export function TutorSocraticoTema({
     );
     setRespuestaTexto('');
     setRevelada(false);
-    setUltimoFeedback('Mapa inicial creado. Recuerda: los niveles 4 y 5 se ganan demostrando dominio sin mirar.');
+    setUltimoFeedback(
+      'Mapa inicial creado. Recuerda: los niveles 4 y 5 se ganan demostrando dominio sin mirar.',
+    );
     toast({body: 'Diagnóstico guardado: mapa de dominio 0–5 listo', uniqueID: `diag-${temaId}`});
   };
 
@@ -239,7 +235,6 @@ export function TutorSocraticoTema({
       return;
     }
 
-    // Evaluar si ya alcanzó el objetivo en todas las subhabilidades
     const nuevoResumen = resumenDominioTema(
       salida.estado.temas[temaId],
       ideas.length,
@@ -253,7 +248,6 @@ export function TutorSocraticoTema({
       });
     }
 
-    // Pasar a la siguiente pregunta socrática (intercalando)
     const siguiente = seleccionarSiguientePregunta(
       salida.estado.temas[temaId],
       ideas.length,
@@ -304,11 +298,21 @@ export function TutorSocraticoTema({
     });
   };
 
-  const metaPregunta = TIPO_PREGUNTA_META[tipoActivo];
   const subActiva =
     indiceActivo !== null
       ? (temaEstado?.subhabilidades[String(indiceActivo)] ?? subhabilidadInicial())
       : subhabilidadInicial();
+
+  const preguntaResuelta =
+    indiceActivo !== null
+      ? obtenerPreguntaSocratica({
+          temaTitulo,
+          ideasClave: ideas,
+          indiceSub: indiceActivo,
+          tipo: tipoActivo,
+          preguntasSocraticas,
+        })
+      : null;
 
   return (
     <VStack gap={4}>
@@ -329,7 +333,6 @@ export function TutorSocraticoTema({
           <Tab value="mapa" label={`Mapa 0–5 (${resumen.porcentaje}%)`} />
           <Tab value="sesion" label="Sesión socrática" />
           <Tab value="puente" label="Tutor IA (save state)" />
-          <Tab value="lectura" label="Lista rápida" />
         </TabList>
 
         <HStack gap={1.5} vAlign="center">
@@ -480,7 +483,7 @@ export function TutorSocraticoTema({
 
           <Collapsible
             defaultIsOpen={false}
-            trigger={<Text weight="medium">Ver mapa ASCII (formato socratic-tutor)</Text>}
+            trigger={<Text weight="medium">Ver mapa ASCII (exportable)</Text>}
           >
             <CodeBlock
               code={mapaAscii}
@@ -495,39 +498,33 @@ export function TutorSocraticoTema({
       )}
 
       {vista === 'sesion' && mostrandoDiagnostico && (
-        <Card variant="muted" padding={5} elevation="low">
+        <Card variant="default" padding={5} elevation="low">
           <VStack gap={4}>
             <VStack gap={1}>
               <Heading level={3}>Diagnóstico inicial (0–4)</Heading>
               <Text color="secondary" textWrap="pretty">
                 Marca honestamente en qué punto partes en cada subhabilidad. Los niveles 4 y 5 no se
-                regalan: si eliges «4 · Por confirmar», el tutor te ubicará en 3/5 y te pedirá
-                demostrarlo en una pregunta real.
+                regalan: si eliges «4 · Por confirmar», empezarás en 3/5 hasta demostrarlo en una
+                comprobación real.
               </Text>
             </VStack>
 
-            <VStack gap={3}>
+            <VStack gap={4}>
               {ideas.map((idea, idx) => (
-                <VStack key={idx} gap={1.5}>
-                  <Text weight="medium" textWrap="pretty">
-                    {idx + 1}. {idea}
-                  </Text>
-                  <HStack gap={1.5} wrap="wrap">
-                    {NIVELES_DIAGNOSTICO.map((op) => (
-                      <ToggleButton
-                        key={op.nivel}
-                        size="sm"
-                        label={op.corto}
-                        isPressed={diagnosticoDraft[idx] === op.nivel}
-                        onPressedChange={() =>
-                          setDiagnosticoDraft((prev) =>
-                            prev.map((val, i) => (i === idx ? op.nivel : val)),
-                          )
-                        }
-                      />
-                    ))}
-                  </HStack>
-                </VStack>
+                <RadioList
+                  key={idx}
+                  label={`${idx + 1}. ${idea}`}
+                  orientation="horizontal"
+                  value={String(diagnosticoDraft[idx])}
+                  onChange={(valor) => {
+                    const nivel = Number(valor) as NivelDominio;
+                    setDiagnosticoDraft((prev) => prev.map((v, i) => (i === idx ? nivel : v)));
+                  }}
+                >
+                  {NIVELES_DIAGNOSTICO.map((op) => (
+                    <RadioListItem key={op.nivel} value={String(op.nivel)} label={op.corto} />
+                  ))}
+                </RadioList>
               ))}
             </VStack>
 
@@ -550,7 +547,7 @@ export function TutorSocraticoTema({
         </Card>
       )}
 
-      {vista === 'sesion' && !mostrandoDiagnostico && indiceActivo !== null && (
+      {vista === 'sesion' && !mostrandoDiagnostico && indiceActivo !== null && preguntaResuelta && (
         <VStack gap={3}>
           {ultimoFeedback && (
             <Banner
@@ -563,29 +560,34 @@ export function TutorSocraticoTema({
             />
           )}
 
-          <Card variant="muted" padding={5} elevation="low">
+          <Card variant="default" padding={5} elevation="low">
             <VStack gap={4}>
               <HStack hAlign="between" vAlign="center" wrap="wrap" gap={2}>
                 <HStack gap={2} vAlign="center" wrap="wrap">
-                  <Badge
+                  <StatusDot
                     variant={
                       enEvaluacionFinal
                         ? 'warning'
                         : tipoActivo === 'abogado-diablo'
-                          ? 'purple'
+                          ? 'error'
                           : tipoActivo === 'repaso-espaciado'
-                            ? 'info'
+                            ? 'accent'
                             : 'neutral'
                     }
                     label={
                       enEvaluacionFinal
                         ? `Evaluación final (${pasoFinal + 1}/${ordenFinal.length})`
-                        : metaPregunta.titulo
+                        : preguntaResuelta.titulo
                     }
                   />
+                  <Text type="supporting" weight="medium">
+                    {enEvaluacionFinal
+                      ? `Evaluación final (${pasoFinal + 1}/${ordenFinal.length})`
+                      : preguntaResuelta.titulo}
+                  </Text>
                   <Text type="supporting" color="secondary" hasTabularNumbers>
-                    Subhabilidad {indiceActivo + 1} de {ideas.length} · Nivel actual{' '}
-                    {subActiva.nivel}/5 ({NIVEL_ETIQUETAS[subActiva.nivel]})
+                    · Subhabilidad {indiceActivo + 1}/{ideas.length} · Nivel {subActiva.nivel}/5 (
+                    {NIVEL_ETIQUETAS[subActiva.nivel]})
                   </Text>
                 </HStack>
 
@@ -627,16 +629,28 @@ export function TutorSocraticoTema({
 
               <VStack gap={2}>
                 <Heading level={3} textWrap="pretty">
-                  {metaPregunta.consigna}
+                  {preguntaResuelta.consigna}
                 </Heading>
-                <Text type="supporting" color="secondary">
-                  Foco de la pregunta: {pistaTemaSubhabilidad(ideas[indiceActivo])}
-                </Text>
+                {preguntaResuelta.pista && !revelada && (
+                  <Collapsible
+                    key={`${indiceActivo}-${tipoActivo}`}
+                    defaultIsOpen={false}
+                    trigger={
+                      <Text type="supporting" color="secondary">
+                        Necesito una pista
+                      </Text>
+                    }
+                  >
+                    <Text type="supporting" color="secondary" textWrap="pretty">
+                      {preguntaResuelta.pista}
+                    </Text>
+                  </Collapsible>
+                )}
               </VStack>
 
               <TextArea
                 label="Tu respuesta o razonamiento (antes de revelar la referencia)"
-                description={metaPregunta.ayuda}
+                description={preguntaResuelta.ayuda}
                 placeholder="Escribe tu explicación, predicción o contraejemplo con tus propias palabras…"
                 rows={4}
                 value={respuestaTexto}
@@ -712,9 +726,8 @@ export function TutorSocraticoTema({
       {vista === 'puente' && (
         <VStack gap={4}>
           <Text color="secondary" textWrap="pretty">
-            Este proyecto incluye instalada la skill <strong>socratic-tutor</strong> (de Jane
-            Street). Copia este bloque y pégalo en Antigravity, Claude o cualquier chat de IA para
-            tener una tutoría socrática viva partiendo de tu mapa 0–5 exacto. Al terminar, pide{' '}
+            Copia este bloque y pégalo en tu asistente de IA favorito para tener una tutoría
+            socrática viva partiendo de tu mapa 0–5 exacto. Al terminar, pide{' '}
             <strong>«save state»</strong> y pega el mapa de vuelta abajo para sincronizar tus
             niveles aquí.
           </Text>
@@ -752,34 +765,6 @@ export function TutorSocraticoTema({
             </HStack>
           </VStack>
         </VStack>
-      )}
-
-      {vista === 'lectura' && (
-        <List listStyle="disc">
-          {ideas.map((idea, i) => {
-            const sub = temaEstado?.subhabilidades[String(i)] ?? subhabilidadInicial();
-            return (
-              <ListItem
-                key={i}
-                align="first-line"
-                label={<Text textWrap="pretty">{idea}</Text>}
-                endContent={
-                  sub.nivel > 0 ? (
-                    <HStack gap={1.5} vAlign="center">
-                      <StatusDot
-                        variant={varianteDotNivel(sub.nivel)}
-                        label={`Nivel ${sub.nivel} de 5`}
-                      />
-                      <Text type="supporting" color="secondary" hasTabularNumbers>
-                        {sub.nivel}/5
-                      </Text>
-                    </HStack>
-                  ) : undefined
-                }
-              />
-            );
-          })}
-        </List>
       )}
     </VStack>
   );

@@ -8,11 +8,12 @@ import {CheckboxInput} from '@astryxdesign/core/CheckboxInput';
 import {ProgressBar} from '@astryxdesign/core/ProgressBar';
 import {Banner} from '@astryxdesign/core/Banner';
 import {Button} from '@astryxdesign/core/Button';
-import {Heading, Text} from '@astryxdesign/core/Text';
+import {Heading} from '@astryxdesign/core/Text';
 import {VStack, HStack} from '@astryxdesign/core/Layout';
 import {useToast} from '@astryxdesign/core/Toast';
 import {useEstudio} from '@/progress/StudyContext';
 import {useProgreso} from '@/progress/ProgressContext';
+import {limpiarInlineMarkdown} from '@/progress/estudio';
 
 export function PracticaInteractiva({
   temaId,
@@ -52,19 +53,14 @@ export function PracticaInteractiva({
       {children}
 
       {total > 0 && (
-        <VStack gap={1}>
-          <ProgressBar
-            label="Avance de la práctica"
-            value={marcados}
-            max={total}
-            hasValueLabel
-            formatValueLabel={(v, m) => `${v}/${m}`}
-            variant={todoListo ? 'success' : 'accent'}
-          />
-          <Text type="supporting" color="secondary" hasTabularNumbers>
-            {marcados} de {total} comprobaciones marcadas (se guardan automáticamente)
-          </Text>
-        </VStack>
+        <ProgressBar
+          label="Avance de la práctica (se guarda automáticamente)"
+          value={marcados}
+          max={total}
+          hasValueLabel
+          formatValueLabel={(v, m) => `${v}/${m}`}
+          variant={todoListo ? 'success' : 'accent'}
+        />
       )}
 
       {pasos.length > 0 && (
@@ -77,7 +73,7 @@ export function PracticaInteractiva({
               return (
                 <CheckboxInput
                   key={clave}
-                  label={`${i + 1}. ${paso}`}
+                  label={`${i + 1}. ${limpiarInlineMarkdown(paso)}`}
                   value={checked}
                   onChange={(nuevo) => alMarcar(clave, nuevo)}
                 />
@@ -97,7 +93,7 @@ export function PracticaInteractiva({
               return (
                 <CheckboxInput
                   key={clave}
-                  label={criterio}
+                  label={limpiarInlineMarkdown(criterio)}
                   value={checked}
                   onChange={(nuevo) => alMarcar(clave, nuevo)}
                 />

@@ -28,6 +28,7 @@ export default function PaginaEstudiar() {
     rutaNombre: ruta.nombre,
     moduloNombre: modulo.nombre,
     ideasClave: tema.ideasClave,
+    preguntasSocraticas: tema.preguntasSocraticas,
   }));
 
   const rutas: RutaEstudioResumen[] = catalogo.rutas.map((ruta) => {
@@ -55,9 +56,9 @@ export default function PaginaEstudiar() {
             Centro de estudio socrático
           </Heading>
           <Text color="secondary" textWrap="pretty">
-            Basado en la skill <strong>socratic-tutor</strong> de Jane Street: en vez de releer
-            pasivamente, pon a prueba tu comprensión con diagnóstico inicial, escala estricta 0–5,
-            abogado del diablo, repaso espaciado y evaluación final mixta.
+            En vez de releer pasivamente, pon a prueba tu comprensión con diagnóstico inicial,
+            escala estricta 0–5, preguntas de abogado del diablo, repaso espaciado y evaluación
+            final mixta.
           </Text>
         </VStack>
 

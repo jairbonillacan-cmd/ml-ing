@@ -68,33 +68,25 @@ export function ListaTemasModulo({temas}: {temas: TemaResumen[]}) {
               />
             }
             label={
-              <HStack gap={2} vAlign="center" wrap="wrap">
-                <Link href={`/temas/${tema.id}`}>
-                  <Text
-                    weight="medium"
-                    hasStrikethrough={completado}
-                    color={completado ? 'secondary' : 'primary'}
-                  >
-                    {tema.titulo}
-                  </Text>
-                </Link>
-                {tieneNotas && <Badge variant="info" label="Notas" />}
-              </HStack>
-            }
-            description={
-              <Text type="supporting" color="secondary">
-                {tema.minutosEstimados
-                  ? `≈ ${formatearDuracion(tema.minutosEstimados)} de estudio`
-                  : 'Tema de estudio'}
-              </Text>
+              <Link href={`/temas/${tema.id}`}>
+                <Text
+                  weight="medium"
+                  hasStrikethrough={completado}
+                  color={completado ? 'secondary' : 'primary'}
+                >
+                  {tema.titulo}
+                </Text>
+              </Link>
             }
             endContent={
-              <Button
-                label={completado ? 'Repasar' : 'Estudiar'}
-                variant={completado ? 'ghost' : 'secondary'}
-                size="sm"
-                href={`/temas/${tema.id}`}
-              />
+              <HStack gap={2} vAlign="center">
+                {tieneNotas && <Badge variant="info" label="Notas" />}
+                {tema.minutosEstimados ? (
+                  <Text type="supporting" color="secondary" hasTabularNumbers>
+                    ≈ {formatearDuracion(tema.minutosEstimados)}
+                  </Text>
+                ) : null}
+              </HStack>
             }
           />
         );

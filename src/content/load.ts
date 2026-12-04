@@ -139,6 +139,22 @@ function construirCatalogo(): Catalogo {
     throw new ContenidoInvalidoError('Hay rutas duplicadas (mismo id en dos archivos).');
   }
 
+  // Orden canónico de currículo: respetar el orden declarado en content/areas.json
+  // (en lugar del orden alfabético de nombres de archivo).
+  const ordenCanonica = new Map<string, number>();
+  areas.forEach((area) => {
+    area.pathIds.forEach((pathId) => {
+      if (!ordenCanonica.has(pathId)) {
+        ordenCanonica.set(pathId, ordenCanonica.size);
+      }
+    });
+  });
+  rutas.sort(
+    (a, b) =>
+      (ordenCanonica.get(a.id) ?? Number.MAX_SAFE_INTEGER) -
+      (ordenCanonica.get(b.id) ?? Number.MAX_SAFE_INTEGER),
+  );
+
   const areaDeRuta = new Map<string, Area>();
   for (const area of areas) {
     for (const pathId of area.pathIds) {

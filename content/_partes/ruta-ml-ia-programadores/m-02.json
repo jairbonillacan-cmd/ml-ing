@@ -25,6 +25,38 @@
             "La pérdida convierte «va mal» en un número; sin número no hay optimización automática.",
             "Ajustar parámetros no es entender: un modelo puede memorizar el entrenamiento y fallar con datos nuevos."
           ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Tienes dos problemas: calcular el impuesto exacto de una factura y detectar si una foto tomada con celular muestra una grieta en un muro. ¿En cuál escribirías reglas explícitas y en cuál usarías ML, y por qué?",
+              "abogadoDelDiablo": "¿Quiere decir esto que en ML desaparecen las decisiones de ingeniería porque «el modelo descubre todo solo»? ¿Qué decisiones críticas siguen dependiendo de ti?",
+              "pista": "Contrasta reglas deterministas bien especificadas frente a patrones visuales variables, y piensa en quién elige datos, modelo y pérdida.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Entrenas un modelo para predecir tiempos de entrega, pero tus etiquetas mezclan entregas canceladas con tiempos en cero. ¿Qué pieza del triángulo datos-pérdida-optimización está fallando y cómo afecta al resto?",
+              "abogadoDelDiablo": "Supón que tienes datos limpios y el mejor optimizador moderno, pero tu función de pérdida castiga igual fallar por 1 minuto que por 2 horas. ¿Qué modelo terminará produciendo el optimizador?",
+              "pista": "Recuerda que el optimizador solo persigue bajar el número que le entrega la función de pérdida sobre los datos recibidos.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "En el bucle `pred = w * x + b`, `error = pred - y`, `w -= tasa * np.mean(2 * error * x)`, si en un paso todas las predicciones quedan por debajo de `y` (con `x` positivo), ¿sube o baja `w` tras la actualización?",
+              "abogadoDelDiablo": "¿Qué ocurriría con la curva de pérdida en ese mismo código si pusieras `+=` en vez de `-=` al actualizar `w` y `b`?",
+              "pista": "Revisa el signo de `error = pred - y` y recuerda si restar el gradiente baja o sube el error.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Un cliente pide que el modelo «responda con mejor criterio». ¿Por qué esa meta no sirve tal cual para entrenar automáticamente y qué debe aportar la función de pérdida?",
+              "abogadoDelDiablo": "Si defines la pérdida como `0` cuando la predicción acierta al centavo exacto y `1` en cualquier otro caso, ¿por qué el descenso de gradiente queda ciego aunque la pérdida sea un número?",
+              "pista": "Piensa en si esa función te indica qué dirección mejora un poco el error o si es completamente plana casi en todas partes.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Tu modelo alcanza pérdida casi cero sobre los 1,000 ejemplos de entrenamiento. ¿Por qué eso todavía no demuestra que capturó la relación real del problema?",
+              "abogadoDelDiablo": "Un compañero afirma: «si el error de entrenamiento bajó a cero, el modelo necesariamente entendió la regla verdadera». ¿Qué contraejemplo simple con 10 puntos ruidosos lo desmiente?",
+              "pista": "Imagina una función muy flexible que pasa exacto por cada punto con ruido pero se dispara entre ellos.",
+              "subhabilidad": 4
+            }
+          ],
           "practica": {
             "enunciado": "Entrena a mano un modelo de una línea (precio = w × área + b) sobre diez puntos que inventes con tendencia creciente y algo de ruido, usando solo NumPy. Implementa el ciclo predecir-medir-ajustar con error cuadrático, guarda la pérdida cada cien iteraciones y grafícala. Luego juega con la tasa de aprendizaje (0.001, 0.1 y 1.0) y anota qué pasa en cada caso. Cierra graficando tu recta final sobre los puntos.\n\n**Criterios de logro**\n\n- La gráfica de pérdida empieza alto y termina cerca de cero con la tasa media.\n- Con tasa 0.001 la pérdida apenas baja en mil pasos (lo anotaste).\n- Con tasa 1.0 el error explota u oscila (lo anotaste y puedes decir por qué).\n- La recta final se dibuja sobre los puntos y se ve razonable.\n- Puedes explicar qué representa cada variable del código sin releerlo.",
             "pasos": [
@@ -75,6 +107,38 @@
             "El umbral de decisión es una perilla del problema, no del modelo.",
             "Con clases desbalanceadas el accuracy engaña: mira precisión y recall.",
             "Cada tarea tiene su pérdida: cuadrática para números, log-loss para clases."
+          ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Para una tienda en línea quieres (a) estimar cuánto gastará un cliente el próximo mes y (b) decidir si abandonará la suscripción. ¿Qué tarea es cada una y qué tipo de salida entrega?",
+              "abogadoDelDiablo": "Si debes predecir calificaciones de 1 a 5 estrellas, ¿qué ganas y qué pierdes al modelarlo como regresión frente a clasificación de cinco clases?",
+              "pista": "Evalúa si importa la distancia ordenada entre 1 y 5 o solo acertar la etiqueta exacta.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Alguien entrena `LinearRegression` para predecir fraude (0 o 1) y obtiene salidas como `-0.25` y `1.38`. ¿Qué cambia al pasar esa combinación lineal por la función logística en `LogisticRegression`?",
+              "abogadoDelDiablo": "Si `LogisticRegression` devuelve `0.85` para una entrada muy distinta a todo lo visto en entrenamiento, ¿puedes confiar automáticamente en que la probabilidad real es del 85 %?",
+              "pista": "Recuerda que la función logística acota la salida a `(0, 1)`, pero la calibración depende de cuán bien representados estén los datos.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "En un sistema que alerta sobre fallas críticas en frenos de trenes, ¿moverías el umbral de decisión por debajo o por encima de `0.5`, y qué tipo de error buscas minimizar?",
+              "abogadoDelDiablo": "Si bajas el umbral hasta `0.05` para no dejar escapar ninguna falla real, ¿qué consecuencia inmediata sufre la precisión y el equipo que inspecciona las alertas?",
+              "pista": "Conecta el umbral con el equilibrio entre falsos negativos (fallas omitidas) y falsos positivos (falsas alarmas).",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "En un sistema antifraude solo 0.2 % de las transacciones son fraudulentas. Un modelo trivial que siempre responde «legítima» logra 99.8 % de accuracy. ¿Cuánto valen su recall y su precisión para la clase fraude?",
+              "abogadoDelDiablo": "Ahora otro modelo logra 100 % de recall detectando todos los fraudes. ¿Por qué celebrar ese número solo, sin mirar la precisión, sería igual de engañoso?",
+              "pista": "Piensa en qué pasa si marcas todas las transacciones del banco como fraude: no escapa ninguno, pero ¿cuántas alertas son falsas?",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "En clasificación binaria, ¿por qué log-loss castiga muchísimo más predecir probabilidad `0.01` cuando la clase real es `1` que predecir `0.45`?",
+              "abogadoDelDiablo": "En regresión, ¿qué le ocurre a un modelo entrenado con error cuadrático (MSE) frente a uno entrenado con error absoluto (MAE) cuando el dataset contiene unos pocos valores atípicos extremos?",
+              "pista": "Compara el crecimiento explosivo de `-log(p)` cerca de cero y el peso cuadrático de un residuo grande.",
+              "subhabilidad": 4
+            }
           ],
           "practica": {
             "enunciado": "Responde las dos preguntas sobre el mismo dataset con dos modelos simples: usa los datos del Titanic (incluidos en seaborn con load_dataset, o descargables de Kaggle con cuenta gratuita). Para la pregunta numérica, predice la tarifa del boleto con una regresión lineal y reporta el error absoluto promedio sobre un conjunto apartado de prueba. Para la pregunta de clasificación, predice la supervivencia con una regresión logística y reporta precisión y recall con umbrales de 0.3, 0.5 y 0.7. Cierra con tres líneas: qué umbral elegirías si el sistema sugiriera a quién evacuar primero, y por qué.\n\n**Criterios de logro**\n\n- El notebook corre de principio a fin y carga los datos desde su fuente.\n- Reportas el MAE de la regresión lineal sobre la parte de prueba.\n- Reportas precisión y recall para los tres umbrales, en tabla o texto.\n- El cierre justifica el umbral elegido en términos de qué error se prefiere evitar.",
@@ -128,6 +192,44 @@
             "La validación cruzada k-fold promedia k repartos: números más estables con pocos datos.",
             "Más complejidad siempre baja el error de entrenamiento, no el de validación."
           ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Un clasificador obtiene 99 % de acierto en entrenamiento y 61 % en datos nuevos. ¿Está subajustando o sobreajustando, y qué evidencia te lo confirma?",
+              "abogadoDelDiablo": "En el caso contrario, tu modelo obtiene 64 % en entrenamiento y 63 % en validación. ¿Tiene sentido agregar regularización fuerte para mejorarlo? Explica por qué sí o por qué no.",
+              "pista": "Distingue entre brecha grande (varianza/sobreajuste) y desempeño pobre incluso en entrenamiento (sesgo/subajuste).",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Pruebas 25 combinaciones de modelos e hiperparámetros y eliges la que mejor puntaje obtuvo sobre el conjunto de prueba. ¿Por qué necesitas un conjunto de validación separado del de prueba?",
+              "abogadoDelDiablo": "Si los pesos del modelo nunca se ajustaron con los datos de prueba, ¿cómo puede quedar sesgada tu estimación en prueba solo por haber elegido el ganador mirándola?",
+              "pista": "Al seleccionar entre muchos candidatos usando la prueba, tu decisión humana se sobreajusta al ruido particular de ese conjunto.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "Conforme aumentas la complejidad del modelo desde una recta hasta un polinomio muy alto, ¿qué trayectoria siguen el error de entrenamiento y el de validación, y dónde quieres detenerte?",
+              "abogadoDelDiablo": "¿Qué causas legítimas o errores silenciosos podrían explicar que tu error de validación salga consistentemente más bajo que tu error de entrenamiento?",
+              "pista": "Piensa en regularización que actúa solo durante el entrenamiento, particiones muy pequeñas con suerte o diferencias de distribución entre splits.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Calculas la media y desviación estándar sobre todo el dataset para escalar las columnas antes de llamar a `train_test_split`. ¿Por qué eso constituye filtración de datos (leakage)?",
+              "abogadoDelDiablo": "En una serie temporal de ventas de enero a diciembre haces un `train_test_split` aleatorio 80/20 y logras métricas altísimas. ¿Qué filtración introdujiste aunque las filas de prueba no estén en entrenamiento?",
+              "pista": "Verifica si tu entrenamiento o tu escalado recibieron información del conjunto de prueba o de fechas futuras.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Solo tienes 160 ejemplos; con una partición 80/20, cambiar `random_state` mueve tu validación en 9 puntos porcentuales. ¿Cómo te ayuda la validación cruzada k-fold aquí?",
+              "abogadoDelDiablo": "¿En qué dataset sería un error aplicar k-fold aleatorio estándar (por ejemplo, cinco radiografías distintas de cada mismo paciente)?",
+              "pista": "Piensa en qué pasa si ejemplos del mismo paciente o grupo caen tanto en entrenamiento como en validación.",
+              "subhabilidad": 4
+            },
+            {
+              "pregunta": "Cambias un polinomio de grado 3 por uno de grado 15 sobre 40 puntos con ruido. Predice cómo cambia el error en entrenamiento y en validación, y por qué.",
+              "abogadoDelDiablo": "Si conservas exactamente ese mismo polinomio complejo pero multiplicas por 50 la cantidad de datos de entrenamiento, ¿seguirá sobreajustando de la misma manera? Justifica.",
+              "pista": "Compara los grados de libertad del modelo con la cantidad de evidencia que debe explicar a la vez.",
+              "subhabilidad": 5
+            }
+          ],
           "practica": {
             "enunciado": "Provoca sobreajuste a propósito y detecta la brecha. Genera datos con ruido —puntos de una curva suave a los que agregas perturbación aleatoria con semilla fija— y ajusta dos modelos con scikit-learn sobre la misma variable: una recta (características polinómicas de grado 1) y un polinomio de grado alto (15 o más). Calcula el error cuadrático de cada uno sobre entrenamiento y sobre validación, grafica las predicciones de ambos sobre los puntos y llena una tabla de dos por dos (modelo por conjunto). Cierra eligiendo el modelo ganador usando solo la validación y explica en tres líneas qué cambiaría si llegaran diez veces más datos.\n\n**Criterios de logro**\n\n- La tabla muestra el patrón completo: la recta falla en ambos conjuntos y el polinomio alto casi clava el entrenamiento y falla en validación.\n- La gráfica muestra al polinomio clavándose en el ruido.\n- La elección del ganador usa solo el error de validación.\n- El cierre responde qué cambiaría con diez veces más datos.",
             "pasos": [
@@ -180,6 +282,38 @@
             "SGD y mini-lotes hacen cada paso ruidoso pero barato: el estándar en la práctica.",
             "Con escalas distintas entre variables, el descenso zigzaguea: escala los datos primero."
           ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "En `f(w) = (w - 3)^2` con derivada `2(w - 3)`, si empiezas en `w = 0`, ¿qué signo tiene el gradiente y hacia qué lado mueve a `w` la regla `w = w - tasa * grad`?",
+              "abogadoDelDiablo": "Si la superficie de pérdida tiene varios valles a distintas alturas en vez de ser una parábola simple, ¿garantiza el descenso de gradiente encontrar el mínimo global?",
+              "pista": "Evalúa la derivada en `w = 0` para ver el signo del movimiento, y recuerda que el gradiente solo ve la inclinación local.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Para `f(w) = (w - 3)^2`, ¿por qué con `tasa = 1.1` el valor de `w` se aleja del mínimo `3` en cada iteración en lugar de acercarse?",
+              "abogadoDelDiablo": "Sin ejecutar código, predice qué pasa exactamente desde `w = 0` si pones `tasa = 0.5` frente a `tasa = 1.0` en esa misma función.",
+              "pista": "Reescribe la distancia al mínimo tras un paso: `w_nuevo - 3 = (1 - 2 * tasa) * (w - 3)`.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "Tu modelo tiene dos parámetros, `w` y `b`. ¿Qué te indica cada derivada parcial por separado y hacia dónde apunta el vector gradiente que las reúne?",
+              "abogadoDelDiablo": "Encuentras un punto donde todas las derivadas parciales son cero. ¿Puedes afirmar con certeza que encontraste un mínimo de la pérdida?",
+              "pista": "Recuerda los puntos críticos que no son mínimos: máximos locales y puntos de silla.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Con 10 millones de ejemplos, ¿por qué entrenar con mini-lotes de 128 ejemplos suele converger mucho antes en tiempo real que usar el lote completo en cada paso?",
+              "abogadoDelDiablo": "Si usar lotes más pequeños da pasos más baratos y ruido útil, ¿por qué en una GPU moderna casi nadie entrena con tamaño de lote igual a 1?",
+              "pista": "Equilibra la varianza extrema de un solo ejemplo con el aprovechamiento del paralelismo matricial en GPU.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Entrenas una regresión con dos columnas: `edad` (de 18 a 80) e `ingreso_anual` (de 10,000 a 500,000). ¿Qué le pasa a las curvas de nivel del error y al recorrido del descenso de gradiente si no escalas?",
+              "abogadoDelDiablo": "Si mañana reemplazas la regresión por un árbol de decisión sobre esas mismas dos columnas sin escalar, ¿sufrirá el mismo zigzagueo? ¿Por qué?",
+              "pista": "Piensa en un valle muy angosto donde una misma tasa resulta gigante en un eje y diminuta en el otro, frente a cortes por umbral.",
+              "subhabilidad": 4
+            }
+          ],
           "practica": {
             "enunciado": "Haz explotar al descenso de gradiente y documenta por qué. Define f(w) = (w − 3)² y su derivada 2(w − 3) (escríbela tú: son dos líneas). Corre el descenso desde w = 0 con cuatro tasas —0.01, 0.1, 0.6 y 1.1—, guardando el valor de w en cada paso, y grafica las cuatro secuencias. Anota en una tabla si cada tasa converge, oscila alrededor del mínimo o explota. Termina con dos líneas que expliquen por qué la tasa 1.1 se aleja del mínimo en cada paso (pista: cuánto se multiplica la distancia al mínimo en cada actualización).\n\n**Criterios de logro**\n\n- La tabla clasifica el resultado de las cuatro tasas.\n- La gráfica muestra la convergencia a w = 3 con la tasa 0.1.\n- Con la tasa 1.1 la secuencia se aleja cada paso (visible en la gráfica).\n- La explicación final dice por qué: el paso invierte y amplifica la distancia al mínimo.",
             "pasos": [
@@ -231,6 +365,38 @@
             "ReLU (max(0, x)) es la activación más común en capas ocultas.",
             "Backpropagation aplica la regla de la cadena para calcular el gradiente de cada parámetro.",
             "Entrenar una red es el mismo ciclo de siempre: pérdida, gradiente y paso."
+          ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Una neurona con ReLU recibe entradas `[2, -1]`, pesos `[1, 3]` y sesgo `0`. ¿Qué salida produce y qué efecto tiene ReLU sobre ese valor?",
+              "abogadoDelDiablo": "Si una neurona con ReLU produce una suma ponderada negativa para todos los ejemplos de tu dataset, ¿cuánto vale su gradiente y qué consecuencia tiene al entrenar?",
+              "pista": "Calcula primero `z = sum(e * p) + b` y observa la pendiente de `max(0, z)` en la zona negativa.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Apilas 10 capas densas de 128 neuronas pero quitas todas las funciones de activación. ¿Podrá esa red separar el dataset en espiral del Playground? ¿Por qué?",
+              "abogadoDelDiablo": "Un compañero argumenta: «entonces agreguemos un sesgo `b` en cada capa; como ya no pasa por el origen, ahora sí podrá curvar la frontera». ¿Tiene razón?",
+              "pista": "Expande algebraicamente `w2 * (w1 * x + b1) + b2` y revisa si aparece algún término no lineal en `x`.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "¿Por qué ReLU desplazó a la sigmoide en las capas ocultas de redes profundas, y en qué capa sigue teniendo sentido usar sigmoide?",
+              "abogadoDelDiablo": "¿Qué problema práctico ocurriría si pusieras ReLU como activación de salida en un clasificador binario que debe devolver probabilidades?",
+              "pista": "Compara la saturación de gradientes de la sigmoide en extremos con el rango no acotado `[0, infinito)` de ReLU.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "En una red con un millón de parámetros, ¿qué hace viable calcular todos los gradientes con backpropagation frente a perturbar cada parámetro uno por uno?",
+              "abogadoDelDiablo": "Es común escuchar «la red ajusta sus pesos con backpropagation». ¿Qué error conceptual hay en esa frase y qué componente distinto actualiza realmente los pesos?",
+              "pista": "Distingue entre calcular derivadas con la regla de la cadena (backprop) y aplicar el paso de actualización (descenso de gradiente u optimizador).",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Al pasar de una recta `y = wx + b` a una red de tres capas, ¿qué parte del ciclo de entrenamiento cambia y qué parte sigue siendo exactamente la misma?",
+              "abogadoDelDiablo": "Si añadir más capas y neuronas aumenta la capacidad de representar patrones complejos, ¿por qué duplicar el tamaño de una red en un dataset pequeño suele empeorar la validación?",
+              "pista": "Relaciona la cantidad de parámetros entrenables con la cantidad de datos disponibles para restringirlos.",
+              "subhabilidad": 4
+            }
           ],
           "practica": {
             "enunciado": "Entrena redes en el Playground de TensorFlow (en el navegador, sin instalar nada) y documenta la relación entre arquitectura y problema. Resuelve el dataset lineal sin capas ocultas; resuelve el de círculos con una capa oculta; y aborda el espiral con dos capas de ocho neuronas y ReLU. En el espiral, prueba además tanh en vez de ReLU y anota la diferencia. Para cada experimento registra: arquitectura, activación, tasa de aprendizaje, épocas hasta estabilizar y el test loss final.\n\n**Criterios de logro**\n\n- La tabla cubre al menos cuatro experimentos con su test loss final.\n- El dataset lineal se resuelve sin capas ocultas y el espiral no (lo anotas y lo explicas en una línea).\n- Documentaste el efecto de cambiar la activación en el espiral.\n- El espiral queda clasificado con test loss estabilizado (deja de bajar).\n- Puedes explicar por qué, sin no linealidad, el espiral no se separa.",
@@ -296,6 +462,38 @@
             "Es stateless: la memoria de la conversación la arma la aplicación con el contexto.",
             "Su conocimiento tiene fecha de corte: lo posterior al entrenamiento no lo conoce.",
             "Genera texto plausible, no verdadero: la alucinación suena igual de convincente que el acierto."
+          ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Si el preentrenamiento solo optimiza predecir el siguiente token, ¿cómo logra el modelo capturar sintaxis, hechos del mundo y estilos de código?",
+              "abogadoDelDiablo": "¿Cuál es la diferencia entre predecir con alta probabilidad el token más plausible y demostrar una afirmación con garantías de verdad? Da un ejemplo donde choquen.",
+              "pista": "Piensa en qué estructura del mundo hay que comprimir para acertar la continuación de miles de millones de textos, y cuándo lo plausible no es verdadero.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Si le preguntas a un modelo base (solo preentrenado, sin ajuste con instrucciones) «¿cuál es la capital de Colombia?», ¿por qué podría continuar generando más preguntas de examen en lugar de responderte?",
+              "abogadoDelDiablo": "¿El post-training con retroalimentación humana (RLHF) sirve sobre todo para cargar enciclopedias nuevas en los pesos o para moldear el comportamiento del modelo? Explica la diferencia.",
+              "pista": "Compara continuar un documento probable de internet frente a alinear estilo, seguimiento de órdenes y cautela.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "En el turno 15 de un chat, el asistente recuerda tu nombre dicho en el turno 1. Si el LLM es stateless, ¿cómo logra «recordarlo»?",
+              "abogadoDelDiablo": "Si la aplicación reenvía el historial en cada petición, ¿qué pasa cuando la charla supera la ventana de contexto del modelo y cómo impacta esto en costo y latencia?",
+              "pista": "Recuerda que cada llamada es independiente y solo ve los tokens incluidos en ese prompt.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Preguntas a un LLM sin acceso web por la sintaxis de una librería publicada la semana pasada y te responde con código bien formateado pero inventado. ¿Por qué no dijo simplemente que no la conoce?",
+              "abogadoDelDiablo": "¿Cómo puede una aplicación con un modelo cuya fecha de corte fue hace un año responder con precisión sobre reportes internos creados hoy sin reentrenar el modelo?",
+              "pista": "Distingue lo aprendido en los pesos durante el entrenamiento de la información traída en tiempo de consulta al contexto.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Un LLM te entrega una cita académica con autores reales, revista conocida y año creíble, pero el artículo no existe. ¿Por qué la fluidez y el tono seguro del texto no prueban que el dato sea real?",
+              "abogadoDelDiablo": "Un miembro del equipo agrega al prompt del sistema «jamás inventes datos y responde solo la verdad absoluta» y da el problema por cerrado. ¿Por qué esa instrucción no elimina las alucinaciones?",
+              "pista": "Piensa en qué genera el mecanismo de muestreo de tokens frente a consultar y verificar contra una fuente externa.",
+              "subhabilidad": 4
+            }
           ],
           "practica": {
             "enunciado": "Evalúa con tus propios ojos: elige dos chatbots con capa gratuita disponibles para ti (a 2026, ChatGPT, Claude y Gemini tienen capa gratuita) y somételos a las mismas cinco consignas sin personalizar nada: resumir un texto que tú conozcas bien, traducir un párrafo a tu variante de español, resolver un problema de razonamiento paso a paso, escribir una función pequeña y responder un dato factual muy específico y poco conocido. Puntúa cada respuesta con tu propia rúbrica (corrección, claridad, honestidad ante la duda) y verifica el dato factual contra una fuente. Documenta una alucinación completa: pregunta, respuesta, dato real y fuente.\n\n**Criterios de logro**\n\n- La tabla compara dos modelos sobre las cinco consignas con tu puntaje.\n- Ambos recibieron las mismas consignas, sin ajustes a medida.\n- Hay una alucinación documentada con su fuente de verificación.\n- Tu cierre dice en qué tareas confiarías y en cuáles no, y por qué.",

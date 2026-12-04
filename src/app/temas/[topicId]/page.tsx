@@ -1,6 +1,5 @@
-// Página de un tema: espacio de estudio interactivo en español con síntesis
-// Markdown, tarjetas de repaso activo, práctica comprobable paso a paso,
-// notas personales locales y fuentes verificadas con filtro por rol.
+// Página de un tema: cabecera limpia + estudio enfocado por pestañas
+// (Aprender, Estudio socrático 0–5, Práctica y notas, Profundizar) + navegación.
 import type {Metadata} from 'next';
 import {notFound} from 'next/navigation';
 import {Heading, Text} from '@astryxdesign/core/Text';
@@ -8,7 +7,6 @@ import {VStack, HStack} from '@astryxdesign/core/Layout';
 import {Section} from '@astryxdesign/core/Section';
 import {Divider} from '@astryxdesign/core/Divider';
 import {Badge} from '@astryxdesign/core/Badge';
-import {Link} from '@astryxdesign/core/Link';
 import {Breadcrumbs, BreadcrumbItem} from '@astryxdesign/core/Breadcrumbs';
 import {
   ACCESS_ETIQUETAS,
@@ -24,13 +22,8 @@ import {formatearDuracion} from '@/content/formato';
 import {extraerCriteriosDeLogro} from '@/progress/estudio';
 import {BotonTemaCompletado} from '@/components/BotonTemaCompletado';
 import {MarkdownContenido} from '@/components/MarkdownContenido';
-import {TutorSocraticoTema} from '@/components/TutorSocraticoTema';
-import {PracticaInteractiva} from '@/components/PracticaInteractiva';
-import {NotasPersonalesTema} from '@/components/NotasPersonalesTema';
-import {
-  RecursosTemaInteractivos,
-  type RecursoVista,
-} from '@/components/RecursosTemaInteractivos';
+import {EspacioEstudioTema} from '@/components/EspacioEstudioTema';
+import type {RecursoVista} from '@/components/RecursosTemaInteractivos';
 import {NavegacionTema} from '@/components/SiguientePendienteRuta';
 
 interface Props {
@@ -116,7 +109,7 @@ export default async function PaginaTema({params}: Props) {
   const recursosVista = tema.recursos.map(prepararRecursoVista);
 
   return (
-    <Section variant="transparent" padding={6} maxWidth={960}>
+    <Section variant="transparent" padding={6} maxWidth={820}>
       <VStack gap={5}>
         <Breadcrumbs label="Migas de pan">
           <BreadcrumbItem href="/">Inicio</BreadcrumbItem>
@@ -124,7 +117,7 @@ export default async function PaginaTema({params}: Props) {
           <BreadcrumbItem isCurrent>{tema.titulo}</BreadcrumbItem>
         </Breadcrumbs>
 
-        <VStack gap={3}>
+        <VStack gap={2}>
           <HStack hAlign="between" vAlign="center" wrap="wrap" gap={3}>
             <Heading level={1} textWrap="balance">
               {tema.titulo}
@@ -138,86 +131,21 @@ export default async function PaginaTema({params}: Props) {
             </Text>
             {ruta.isProvisional && <Badge variant="warning" label="Ruta provisional" />}
           </HStack>
-          <HStack gap={3} wrap="wrap" vAlign="center">
-            <Link href="#resumen" hasUnderline>
-              <Text type="supporting">Resumen</Text>
-            </Link>
-            <Link href="#ideas-clave" hasUnderline>
-              <Text type="supporting">Estudio socrático (0–5)</Text>
-            </Link>
-            <Link href="#practica" hasUnderline>
-              <Text type="supporting">Práctica</Text>
-            </Link>
-            <Link href="#notas" hasUnderline>
-              <Text type="supporting">Notas</Text>
-            </Link>
-            <Link href="#profundizar" hasUnderline>
-              <Text type="supporting">Profundizar ({recursosVista.length})</Text>
-            </Link>
-          </HStack>
         </VStack>
 
-        <Divider />
-
-        <VStack gap={3}>
-          <Heading level={2} id="resumen">
-            Resumen
-          </Heading>
-          <MarkdownContenido contenido={tema.resumen} />
-        </VStack>
-
-        <Divider />
-
-        <VStack gap={3}>
-          <Heading level={2} id="ideas-clave">
-            Ideas clave y dominio socrático (0–5)
-          </Heading>
-          <TutorSocraticoTema
-            temaId={tema.id}
-            temaTitulo={tema.titulo}
-            rutaNombre={ruta.nombre}
-            moduloNombre={modulo.nombre}
-            ideas={tema.ideasClave}
-          />
-        </VStack>
-
-        <Divider />
-
-        <VStack gap={3}>
-          <Heading level={2} id="practica">
-            Ponlo en práctica
-          </Heading>
-          <PracticaInteractiva
-            temaId={tema.id}
-            criterios={criterios}
-            pasos={tema.practica.pasos ?? []}
-          >
-            <MarkdownContenido contenido={introduccion} />
-          </PracticaInteractiva>
-        </VStack>
-
-        <Divider />
-
-        <VStack gap={2}>
-          <Heading level={2} id="notas">
-            Cuaderno personal
-          </Heading>
-          <NotasPersonalesTema temaId={tema.id} />
-        </VStack>
-
-        <Divider />
-
-        <VStack gap={3}>
-          <Heading level={2} id="profundizar">
-            Para profundizar
-          </Heading>
-          <Text color="secondary" textWrap="pretty">
-            Fuentes originales (en su mayoría en inglés) elegidas para este tema. Los enlaces se
-            marcan como verificados solo cuando se comprobó la URL; los recursos con licencia no
-            declarada se enlazan, nunca se copian.
-          </Text>
-          <RecursosTemaInteractivos recursos={recursosVista} />
-        </VStack>
+        <EspacioEstudioTema
+          temaId={tema.id}
+          temaTitulo={tema.titulo}
+          rutaNombre={ruta.nombre}
+          moduloNombre={modulo.nombre}
+          ideas={tema.ideasClave}
+          preguntasSocraticas={tema.preguntasSocraticas}
+          criterios={criterios}
+          pasos={tema.practica.pasos ?? []}
+          recursos={recursosVista}
+          resumenNode={<MarkdownContenido contenido={tema.resumen} />}
+          practicaIntroNode={<MarkdownContenido contenido={introduccion} />}
+        />
 
         <Divider />
 

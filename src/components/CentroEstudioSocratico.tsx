@@ -9,8 +9,8 @@ import {useMemo, useState} from 'react';
 import {Card} from '@astryxdesign/core/Card';
 import {Grid} from '@astryxdesign/core/Grid';
 import {Button} from '@astryxdesign/core/Button';
-import {Badge} from '@astryxdesign/core/Badge';
 import {Banner} from '@astryxdesign/core/Banner';
+import {Collapsible} from '@astryxdesign/core/Collapsible';
 import {Divider} from '@astryxdesign/core/Divider';
 import {List, ListItem} from '@astryxdesign/core/List';
 import {ProgressBar} from '@astryxdesign/core/ProgressBar';
@@ -24,8 +24,8 @@ import {useToast} from '@astryxdesign/core/Toast';
 import {useSocratico} from '@/progress/SocraticContext';
 import {
   NIVEL_ETIQUETAS,
-  TIPO_PREGUNTA_META,
   construirColaRepaso,
+  obtenerPreguntaSocratica,
   resumenDominioTema,
   type ItemColaRepaso,
   type ObjetivoDominio,
@@ -41,12 +41,6 @@ export interface RutaEstudioResumen {
   primerTemaTitulo: string;
   temaIds: string[];
   totalIdeas: number;
-}
-
-function pistaCorta(idea: string): string {
-  const palabras = idea.split(/\s+/);
-  if (palabras.length <= 5) return 'este concepto clave del tema';
-  return `${palabras.slice(0, 5).join(' ')}…`;
 }
 
 export function CentroEstudioSocratico({
@@ -74,6 +68,16 @@ export function CentroEstudioSocratico({
   const temasEvaluados = Object.keys(socratic.temas).length;
 
   const itemActivo: ItemColaRepaso | undefined = cola[0];
+  const temaActivo = itemActivo ? temas.find((t) => t.id === itemActivo.temaId) : undefined;
+  const preguntaActiva = itemActivo
+    ? obtenerPreguntaSocratica({
+        temaTitulo: itemActivo.temaTitulo,
+        ideasClave: temaActivo?.ideasClave ?? [itemActivo.ideaTexto],
+        indiceSub: itemActivo.indiceSub,
+        tipo: itemActivo.tipo,
+        preguntasSocraticas: temaActivo?.preguntasSocraticas,
+      })
+    : null;
 
   const calificarActual = (resultado: ResultadoEvaluacion) => {
     if (!itemActivo) return;
@@ -115,26 +119,35 @@ export function CentroEstudioSocratico({
             </RadioList>
           </HStack>
 
-          <HStack gap={2} wrap="wrap" vAlign="center">
-            <Badge
-              variant={vencidos.length > 0 ? 'warning' : 'success'}
-              label={`${pluralizar(vencidos.length, 'repaso vencido', 'repasos vencidos')}`}
-            />
-            <Badge
-              variant="info"
-              label={`${pluralizar(cola.length, 'subhabilidad en cola', 'subhabilidades en cola')}`}
-            />
-            <Badge
-              variant="neutral"
-              label={`${pluralizar(temasEvaluados, 'tema con mapa', 'temas con mapa')}`}
-            />
+          <HStack gap={4} wrap="wrap" vAlign="center">
+            <HStack gap={1.5} vAlign="center">
+              <StatusDot
+                variant={vencidos.length > 0 ? 'warning' : 'success'}
+                label="Repasos vencidos"
+              />
+              <Text type="supporting" color="secondary" hasTabularNumbers>
+                {pluralizar(vencidos.length, 'repaso vencido', 'repasos vencidos')}
+              </Text>
+            </HStack>
+            <HStack gap={1.5} vAlign="center">
+              <StatusDot variant="accent" label="Subhabilidades en cola" />
+              <Text type="supporting" color="secondary" hasTabularNumbers>
+                {pluralizar(cola.length, 'subhabilidad en cola', 'subhabilidades en cola')}
+              </Text>
+            </HStack>
+            <HStack gap={1.5} vAlign="center">
+              <StatusDot variant="neutral" label="Temas con mapa" />
+              <Text type="supporting" color="secondary" hasTabularNumbers>
+                {pluralizar(temasEvaluados, 'tema con mapa', 'temas con mapa')}
+              </Text>
+            </HStack>
           </HStack>
 
           {cola.length === 0 ? (
             <Banner
               status="info"
               title="Tu cola socrática está vacía por ahora"
-              description="Entra a cualquier tema abajo y completa su diagnóstico de 30 segundos en «Ideas clave y dominio socrático (0–5)» para alimentar tu mapa y tu cola de repaso espaciado."
+              description="Entra a cualquier tema abajo y completa su diagnóstico de 30 segundos en la pestaña «Estudio socrático (0–5)» para alimentar tu mapa y tu cola de repaso espaciado."
             />
           ) : !enSesion ? (
             <HStack gap={2} wrap="wrap">
@@ -148,7 +161,7 @@ export function CentroEstudioSocratico({
                 }}
               />
             </HStack>
-          ) : itemActivo ? (
+          ) : itemActivo && preguntaActiva ? (
             <VStack gap={4}>
               {ultimoFeedback && (
                 <Banner
@@ -165,17 +178,16 @@ export function CentroEstudioSocratico({
 
               <HStack hAlign="between" vAlign="center" wrap="wrap" gap={2}>
                 <HStack gap={2} vAlign="center" wrap="wrap">
-                  <Badge
-                    variant={itemActivo.vencido ? 'warning' : 'info'}
-                    label={
-                      itemActivo.vencido
-                        ? 'Repaso espaciado vencido'
-                        : TIPO_PREGUNTA_META[itemActivo.tipo].titulo
-                    }
+                  <StatusDot
+                    variant={itemActivo.vencido ? 'warning' : 'accent'}
+                    label={itemActivo.vencido ? 'Repaso vencido' : preguntaActiva.titulo}
                   />
+                  <Text type="supporting" weight="medium">
+                    {itemActivo.vencido ? 'Repaso espaciado vencido' : preguntaActiva.titulo}
+                  </Text>
                   <Text type="supporting" color="secondary" hasTabularNumbers>
-                    {itemActivo.temaTitulo} ({itemActivo.rutaNombre}) · Nivel actual{' '}
-                    {itemActivo.nivel}/5 ({NIVEL_ETIQUETAS[itemActivo.nivel]})
+                    · {itemActivo.temaTitulo} ({itemActivo.rutaNombre}) · Nivel {itemActivo.nivel}/5
+                    ({NIVEL_ETIQUETAS[itemActivo.nivel]})
                   </Text>
                 </HStack>
                 <Button
@@ -186,18 +198,30 @@ export function CentroEstudioSocratico({
                 />
               </HStack>
 
-              <VStack gap={1.5}>
+              <VStack gap={2}>
                 <Heading level={3} textWrap="pretty">
-                  {TIPO_PREGUNTA_META[itemActivo.tipo].consigna}
+                  {preguntaActiva.consigna}
                 </Heading>
-                <Text type="supporting" color="secondary">
-                  Subhabilidad {itemActivo.indiceSub + 1} · Foco: {pistaCorta(itemActivo.ideaTexto)}
-                </Text>
+                {preguntaActiva.pista && !revelada && (
+                  <Collapsible
+                    key={`${itemActivo.temaId}-${itemActivo.indiceSub}`}
+                    defaultIsOpen={false}
+                    trigger={
+                      <Text type="supporting" color="secondary">
+                        Necesito una pista
+                      </Text>
+                    }
+                  >
+                    <Text type="supporting" color="secondary" textWrap="pretty">
+                      {preguntaActiva.pista}
+                    </Text>
+                  </Collapsible>
+                )}
               </VStack>
 
               <TextArea
                 label="Tu respuesta antes de ver la referencia"
-                description={TIPO_PREGUNTA_META[itemActivo.tipo].ayuda}
+                description={preguntaActiva.ayuda}
                 placeholder="Razona, predice o defiende tu respuesta aquí…"
                 rows={4}
                 value={respuestaTexto}
@@ -260,7 +284,7 @@ export function CentroEstudioSocratico({
                       label="Abrir tema completo"
                       variant="ghost"
                       size="sm"
-                      href={`/temas/${itemActivo.temaId}#ideas-clave`}
+                      href={`/temas/${itemActivo.temaId}#socratico`}
                     />
                   </HStack>
                 </VStack>
@@ -315,7 +339,7 @@ export function CentroEstudioSocratico({
                       label="Diagnosticar primer tema"
                       variant="primary"
                       size="sm"
-                      href={`/temas/${ruta.primerTemaId}#ideas-clave`}
+                      href={`/temas/${ruta.primerTemaId}#socratico`}
                     />
                     <Button
                       label="Elegir tema en ruta"
@@ -334,7 +358,7 @@ export function CentroEstudioSocratico({
       <Divider />
 
       <VStack gap={3}>
-        <Heading level={2}>Reglas del método (skill socratic-tutor de Jane Street)</Heading>
+        <Heading level={2}>Cómo funciona el método socrático</Heading>
         <List hasDividers edge="outset">
           <ListItem
             startContent={<StatusDot variant="accent" label="Escala" />}
@@ -359,12 +383,11 @@ export function CentroEstudioSocratico({
           />
           <ListItem
             startContent={<StatusDot variant="success" label="Puente IA" />}
-            label={<Text weight="medium">Tutoría viva con tu agente IA (save state / resume from:)</Text>}
+            label={<Text weight="medium">Tutoría viva con tu asistente de IA (save state / resume from:)</Text>}
             description={
               <Text type="supporting" color="secondary">
-                La skill oficial quedó instalada en .agents/skills/socratic-tutor/SKILL.md. En
-                cualquier tema puedes copiar tu mapa ASCII listo para pegar en el chat y reimportar
-                los niveles al terminar.
+                En la pestaña «Estudio socrático» de cualquier tema puedes copiar tu mapa 0–5 listo
+                para continuar la conversación en un chat de IA y reimportar tus niveles al volver.
               </Text>
             }
           />

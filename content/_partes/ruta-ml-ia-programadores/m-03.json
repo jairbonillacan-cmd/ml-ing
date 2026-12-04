@@ -25,6 +25,38 @@
             "La norma mide longitud (errores y regularización); los eigenvectors son direcciones que una matriz solo estira (base de PCA).",
             "En NumPy, `@` es multiplicación de matrices y `*` es elemento a elemento: confundirlas es el bug clásico."
           ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Tienes 500 clientes descritos por 12 variables y una capa lineal que devuelve 3 puntajes por cliente. ¿Qué shapes tienen la matriz de entrada `X`, la matriz de pesos `W` y la salida `X @ W`?",
+              "abogadoDelDiablo": "Si una capa lineal transforma vectores de 12 dimensiones a solo 2 dimensiones mediante `W` de shape `(12, 2)`, ¿qué ocurre geométricamente con la información de entrada y se puede invertir esa matriz?",
+              "pista": "Usa la compatibilidad `(m, n) @ (n, k) = (m, k)` y piensa qué sucede al proyectar un espacio grande en uno más pequeño.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Dos embeddings apuntan casi en la misma dirección, pero uno tiene longitud 10 veces mayor que el otro. ¿Por qué ordenar documentos por producto punto puro da un ranking distinto que usar similitud coseno?",
+              "abogadoDelDiablo": "¿Qué significa geométricamente que dos vectores tengan similitud coseno igual a `0`, y qué significa que den `-1`?",
+              "pista": "Observa qué efecto tiene dividir por el producto de las normas y vincula el coseno con el ángulo entre ambos vectores.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "Sobre un vector 2D aplicas primero una rotación `R` y después un estiramiento horizontal `S`. ¿Por qué en general `S @ (R @ v)` no coincide con `R @ (S @ v)`?",
+              "abogadoDelDiablo": "Si `A` y `B` son dos matrices cuadradas de 3x3, tanto `A @ B` como `B @ A` tienen shapes válidas y NumPy no lanza error. ¿Por qué un error de orden en ese caso es más difícil de atrapar que uno de dimensiones?",
+              "pista": "Piensa en un error ruidoso de shapes frente a un fallo silencioso que entrega números plausibles pero incorrectos.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Al regularizar un modelo penalizando la norma del vector de pesos `w`, ¿qué comportamiento estás desincentivando en los parámetros aprendidos?",
+              "abogadoDelDiablo": "¿Qué le hace una matriz a un eigenvector cuyo valor propio (eigenvalue) es `0`? ¿Qué implica eso para la dimensión del espacio de salida?",
+              "pista": "Aplica `A v = lambda v` con `lambda = 0` y piensa en direcciones que se colapsan al origen.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Tienes `X` de shape `(3, 2)` y `w` de shape `(2,)`. ¿Qué shape y qué operación realiza `X * w` por broadcasting en NumPy frente a `X @ w`?",
+              "abogadoDelDiablo": "Si `A` y `B` son ambas matrices de `(4, 4)`, ni `A * B` ni `A @ B` lanzan excepción y ambas devuelven `(4, 4)`. ¿Qué prueba mínima con matrices simples te permite distinguir cuál usaste?",
+              "pista": "Usa una matriz con elementos fuera de la diagonal (por ejemplo, intercambio de coordenadas) donde el producto elemento a elemento da cero pero el matricial no.",
+              "subhabilidad": 4
+            }
+          ],
           "practica": {
             "enunciado": "Implementa en un notebook de NumPy un mini «modelo» lineal sin librerías de ML: representa 5 ejemplos con 3 variables como matriz X, inventa un vector de pesos w y un sesgo b, calcula las predicciones con una multiplicación de matrices y la similitud coseno entre pares de ejemplos. Después construye una matriz de transformación que multiplique por 2 cada componente y comprueba su efecto sobre un vector conocido.\n\n**Criterios de logro**\n- `X @ w + b` produce 5 predicciones y las shapes cuadran sin errores.\n- La similitud coseno de cada ejemplo consigo mismo da 1 y la de dos filas distintas da otro valor distinto.\n- Explicas en un comentario qué le hace tu matriz de transformación a un vector dado.\n- El notebook corre de principio a fin con «Run all» sin intervención.",
             "pasos": [
@@ -103,6 +135,38 @@
             "La tasa de aprendizaje escala el paso: muy grande rebota, muy pequeña se arrastra.",
             "El autodiff de PyTorch o JAX calcula estos gradientes por ti; saber qué calcula te permite depurar cuando un modelo no aprende."
           ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "En cierto punto, la derivada de la pérdida respecto a un peso `w` es `-4.0`. Si incrementas `w` en `+0.01`, ¿en cuánto y hacia qué lado esperas que cambie aproximadamente la pérdida?",
+              "abogadoDelDiablo": "¿Por qué esa estimación lineal usando la derivada deja de ser confiable si cambias `w` en `+5.0` en vez de `+0.01`?",
+              "pista": "Recuerda que la derivada aproxima la función mediante su recta tangente únicamente cerca del punto actual.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "La pérdida depende de `(w, b)` y en el punto actual su gradiente es `(2.0, -0.5)`. ¿Qué parámetro debes disminuir y cuál debes aumentar para descender más rápido?",
+              "abogadoDelDiablo": "Un compañero sostiene que el opuesto del gradiente apunta directo en línea recta al mínimo global. ¿Por qué eso es falso incluso en una función cuadrática con curvas de nivel elípticas?",
+              "pista": "Dibuja una elipse alargada: la dirección perpendicular a la curva de nivel apunta hacia adentro, no directo al centro.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "En la cadena `z = 3w`, `a = z^2`, `L = a + 1`, ¿cómo se propaga una perturbación pequeña de `w` hasta `L` y cómo se combinan las derivadas de cada eslabón?",
+              "abogadoDelDiablo": "Si encadenas 20 capas donde cada derivada local vale cerca de `0.2`, ¿qué tamaño tiene el gradiente que llega a la primera capa y qué síntoma ves al entrenar?",
+              "pista": "Piensa en el producto repetido `0.2^20` y en el fenómeno de desvanecimiento de gradientes.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Tu pérdida rebota de un paso al siguiente y termina en `NaN` tras diez iteraciones. ¿Qué hipótesis planteas sobre la tasa de aprendizaje y cómo la verificas en un minuto?",
+              "abogadoDelDiablo": "Si una tasa diminuta nunca diverge, ¿por qué elegir `1e-9` como regla universal arruinaría casi cualquier entrenamiento práctico?",
+              "pista": "Considera el presupuesto de pasos, el tiempo de cómputo y el estancamiento en regiones casi planas.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Si PyTorch y JAX ya ofrecen diferenciación automática, ¿qué valor práctico sigue teniendo comprobar un gradiente con diferencias finitas?",
+              "abogadoDelDiablo": "Alguien calcula el gradiente de la pérdida respecto a los datos de entrada `X` en vez de respecto a los pesos `w`. ¿Por qué no sirve para entrenar el modelo, y en qué otra técnica sí resulta útil?",
+              "pista": "Distingue actualizar parámetros del modelo (`w`) frente a inspeccionar sensibilidad de la entrada o generar ejemplos adversarios (`X`).",
+              "subhabilidad": 4
+            }
+          ],
           "practica": {
             "enunciado": "Comprueba numéricamente lo que la teoría promete: implementa el gradiente numérico de una función de pérdida (el MSE de una recta sobre datos sintéticos) con diferencias finitas, calcula el gradiente analítico y compara ambos componente por componente. Después entrena la recta con descenso de gradiente y grafica la pérdida por paso.\n\n**Criterios de logro**\n- El gradiente numérico y el analítico coinciden en cada componente con error relativo menor a 0.0001.\n- La curva de pérdida baja de manera monótona con una tasa razonable.\n- Con una tasa 100 veces mayor, documentas el rebote o la divergencia que aparece.\n- Tu recta final tiene parámetros cercanos a los que generaron los datos.",
             "pasos": [
@@ -167,6 +231,38 @@
             "Una variable aleatoria convierte resultados en números; su distribución dice cuánta masa cae en cada valor.",
             "Esperanza y varianza resumen la distribución en dos números: centro y dispersión.",
             "P(A dado B) no es P(B dado A): invertir el condicional es el error más caro al interpretar métricas de modelos."
+          ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "La probabilidad de que alguien abra un correo es `0.3` y la de que haga clic dado que lo abrió es `0.2`. ¿Cuál es la probabilidad de que ocurran ambos eventos y por qué no se suman?",
+              "abogadoDelDiablo": "Alguien suma `P(lluvia) = 0.6` y `P(viento) = 0.5` y concluye `1.1` para «lluvia o viento». ¿Qué condición violó y qué región del espacio muestral contó dos veces?",
+              "pista": "Verifica si los eventos pueden ocurrir simultáneamente y qué hace la intersección `P(A y B)`.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Un test tiene 99 % de sensibilidad y 5 % de falsos positivos, pero la condición solo afecta al 1 % de la población. ¿Por qué un resultado positivo implica menos de 20 % de probabilidad real de tener la condición?",
+              "abogadoDelDiablo": "Si la misma persona se hace un segundo test independiente con las mismas propiedades y vuelve a dar positivo, ¿qué valor usas ahora como prior y hacia dónde se mueve la probabilidad posterior?",
+              "pista": "Imagina 1,000 personas (10 positivas y 990 sanas) y cuenta cuántos falsos positivos salen del grupo sano.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "Para una variable aleatoria continua como el tiempo exacto de respuesta en segundos, ¿por qué la probabilidad de caer en un punto exacto como `1.250000...` es cero, pero en el intervalo `[1.2, 1.3]` es positiva?",
+              "abogadoDelDiablo": "En un gráfico de densidad continua ves que `f(0.5) = 2.5`. Un compañero dice que hay un error porque una probabilidad no puede exceder `1`. ¿Cómo le aclaras la confusión?",
+              "pista": "Separa el valor de la densidad en un punto (altura) del área integrada sobre un intervalo (probabilidad).",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Dos algoritmos de recomendación logran el mismo ingreso esperado de $100 por campaña, pero uno tiene varianza 10 y el otro varianza 10,000. ¿Qué riesgo clave revela la varianza que la esperanza oculta?",
+              "abogadoDelDiablo": "¿Puede la esperanza de una variable aleatoria discreta ser un número que la variable nunca puede producir (como `3.5` al lanzar un dado justo)? ¿Qué interpretación práctica tiene entonces?",
+              "pista": "Piensa en el promedio de largo plazo sobre muchas repeticiones y en la dispersión alrededor de ese centro.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Tu modelo detecta 95 % de los fraudes reales (`P(alerta | fraude) = 0.95`), y un directivo anuncia que «el 95 % de nuestras alertas son fraudes». ¿Qué probabilidad condicional invirtió?",
+              "abogadoDelDiablo": "Usando el teorema de Bayes, ¿bajo qué relación exacta entre `P(A)` y `P(B)` resulta cierto que `P(A | B) = P(B | A)`?",
+              "pista": "Observa la relación `P(A | B) = P(B | A) * P(A) / P(B)`.",
+              "subhabilidad": 4
+            }
           ],
           "practica": {
             "enunciado": "Verifica con simulaciones lo que después calcularás a mano: en un notebook de Python, estima por Monte Carlo la probabilidad de sacar una suma par al tirar dos dados, la de que en un grupo de 23 personas dos cumplan años el mismo día, y aplica Bayes a un test con sensibilidad 0.99, tasa de falsos positivos 0.05 y una condición con prevalencia del 1%.\n\n**Criterios de logro**\n- La frecuencia simulada de «suma par con dos dados» converge a 0.5 al crecer las tiradas.\n- La simulación de cumpleaños repite el resultado clásico: más del 50% de los grupos de 23 tienen coincidencia.\n- El cálculo de Bayes da una probabilidad posterior cercana a 16.7% y la simulación la confirma.\n- Graficas el error de la simulación contra el número de tiradas y ves cómo decrece.",
@@ -246,6 +342,38 @@
             "La z-score centra y escala, pero no vuelve gaussiana una variable que no lo es.",
             "Distingue la distribución de los datos de la de un estadístico sobre muestras: el teorema central del límite conecta las dos."
           ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "¿Qué distribución elegirías para modelar (a) el número de errores HTTP en una hora a tasa estable, (b) el número de clics en 200 impresiones independientes y (c) pesos iniciales sin preferencia en `[-0.1, 0.1]`?",
+              "abogadoDelDiablo": "Modelas las solicitudes por minuto a tu API con una Poisson, pero cada vez que un cliente reintenta en bucle tras un fallo llegan ráfagas juntas. ¿Qué supuesto de Poisson deja de cumplirse?",
+              "pista": "Revisa si las llegadas siguen siendo independientes entre sí y con tasa constante.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Tomas grupos de 100 muestras de una distribución exponencial (muy asimétrica) y calculas la media de cada grupo. ¿Por qué el histograma de esas medias se parece a una campana aunque los datos originales no lo sean?",
+              "abogadoDelDiablo": "¿Se cumple el teorema central del límite para cualquier distribución sin excepciones, o qué propiedad matemática debe ser finita para que el promedio converja a una gaussiana?",
+              "pista": "Piensa en distribuciones de colas extremas (como Cauchy) donde un solo valor atípico domina la suma porque la varianza no es finita.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "Conoces la CDF `F(x)` del tiempo de respuesta de tu servicio. ¿Cómo calculas la probabilidad de que una petición tarde más de 500 ms sin integrar la PDF a mano?",
+              "abogadoDelDiablo": "¿Por qué una CDF válida nunca puede decrecer al avanzar `x`, y qué indica un tramo donde la curva sube muy vertical frente a un tramo casi horizontal?",
+              "pista": "Recuerda que `F(x) = P(X <= x)` acumula probabilidad no negativa desde el extremo izquierdo.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Estandarizas una columna de ingresos con fuerte cola derecha usando z-score `(x - media) / desvío`. ¿Qué cambia en la escala de los números y qué pasa con la forma asimétrica del histograma?",
+              "abogadoDelDiablo": "Tras aplicar z-score a esos ingresos asimétricos, alguien afirma que «el 95 % de los clientes cae entre -2 y +2». ¿Por qué esa regla de la normal falla aquí?",
+              "pista": "Restar la media y dividir por el desvío es una transformación lineal: no elimina sesgo ni colas pesadas.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Los tiempos individuales de espera en un soporte siguen una distribución exponencial. Un colega afirma que si recolectan 10,000 casos, los tiempos individuales se volverán normales. ¿Qué está confundiendo?",
+              "abogadoDelDiablo": "Al pasar de `n = 50` a `n = 5,000` observaciones, ¿cómo cambia la dispersión de los datos individuales frente a la dispersión de la media muestral?",
+              "pista": "Separa la distribución de la población (que no se encoge ni cambia de forma) de la distribución de un estadístico calculado sobre muestras.",
+              "subhabilidad": 4
+            }
+          ],
           "practica": {
             "enunciado": "Construye una galería de distribuciones: genera muestras grandes de una Bernoulli, una binomial, una Poisson, una exponencial y una normal con NumPy o SciPy, grafica sus histogramas junto a la forma teórica, y demuestra el teorema central del límite promediando muestras de una exponencial.\n\n**Criterios de logro**\n- Cada histograma de muestras se superpone razonablemente a su densidad o masa teórica.\n- Promediando grupos de tamaño 2, 10 y 100, los histogramas de la media exponencial se van volviendo cada vez más parecidos a una campana.\n- La media y la desviación empíricas de cada muestra coinciden con los valores teóricos de su distribución.\n- Cada distribución lleva una línea de texto con un caso real donde la usarías.",
             "pasos": [
@@ -310,6 +438,38 @@
             "El error estándar decrece con la raíz del tamaño de muestra: cuatro veces más datos, la mitad de ruido.",
             "Bootstrap re-muestrea con reemplazo tu única muestra para estimar la variabilidad sin fórmulas.",
             "Un resultado sin medida de variabilidad (error estándar o bootstrap) no dice si es sólido o suerte."
+          ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Evalúas un clasificador sobre 100 registros al azar y obtienes 0.84; tu colega toma otros 100 registros de la misma población con el mismo modelo y obtiene 0.79. ¿Implica eso un bug en el código?",
+              "abogadoDelDiablo": "Si la media que ya calculaste en tu notebook es un número concreto (`0.84`), ¿en qué sentido exacto decimos que el estimador es una variable aleatoria?",
+              "pista": "Distingue la realización observada en tu muestra del procedimiento aplicado sobre el sorteo aleatorio de la muestra.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "El estimador A es insesgado pero salta entre 50 y 150 según la muestra; el estimador B tiene sesgo `+2` pero casi siempre cae entre 100 y 104 (valor real: 100). ¿Cuál produce menos error típico y por qué?",
+              "abogadoDelDiablo": "Cuando añades regularización L2 en ML, ¿introduces sesgo o lo eliminas? ¿Por qué puede reducir el error total en validación pese a ese cambio?",
+              "pista": "Recuerda que el error cuadrático total combina `sesgo^2 + varianza`.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "En una prueba con 250 usuarios tienes un error estándar de ±4 % y necesitas reducirlo a ±1 %. ¿Cuántos usuarios necesitas aproximadamente?",
+              "abogadoDelDiablo": "¿Qué te dice esa relación de raíz cuadrada sobre los rendimientos decrecientes cuando ya tienes 100,000 ejemplos y quieres seguir reduciendo el error estándar solo sumando muestra?",
+              "pista": "Para reducir el error estándar por un factor `k`, el tamaño de muestra debe crecer por `k^2`.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Al aplicar bootstrap sobre una muestra de tamaño `n`, sacas re-muestreos de tamaño `n` con reemplazo. ¿Qué pasaría con tu estimación de variabilidad si los sacaras sin reemplazo?",
+              "abogadoDelDiablo": "Tienes solo 5 observaciones y ninguna capturó la cola rara de la población real. ¿Puede correr 10,000 re-muestreos bootstrap fabricar la información que falta en esa muestra diminuta?",
+              "pista": "Piensa qué conjunto obtienes al tomar `n` de `n` sin reemplazo, y qué hereda el bootstrap de las limitaciones de la muestra original.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Un reporte anuncia: «el nuevo modelo subió el F1 de 0.810 a 0.818 sobre 200 casos de prueba, pasemos a producción». ¿Qué información falta para saber si la mejora es real o azar de la muestra?",
+              "abogadoDelDiablo": "Si ambos modelos se evaluaron sobre exactamente los mismos 200 casos, ¿por qué un bootstrap pareado sobre la diferencia caso a caso es más informativo que comparar sus errores estándar por separado?",
+              "pista": "Piensa en la dificultad compartida de cada caso de prueba cuando emparejas predicciones de ambos modelos en la misma fila.",
+              "subhabilidad": 4
+            }
           ],
           "practica": {
             "enunciado": "Mide la variabilidad de un estimador de dos maneras: sobre un dataset real numérico (p. ej. el dataset de propinas que incluye seaborn o cualquier dataset abierto), toma muchas muestras de tamaño 50, calcula la media de cada una y grafica su distribución; después toma una sola muestra y estima esa misma distribución con bootstrap de 1,000 re-muestreos.\n\n**Criterios de logro**\n- El desvío estándar de las medias de las muchas muestras reales coincide en orden de magnitud con el del bootstrap.\n- Compruebas numéricamente que al cuadruplicar el tamaño de muestra el error estándar se reduce aproximadamente a la mitad.\n- Estimas con bootstrap el error estándar de la mediana, un estimador sin fórmula simple.\n- El notebook reporta la media final como «valor ± error estándar».",
@@ -376,6 +536,38 @@
             "El MSE sale de la gaussiana y la cross-entropy de la Bernoulli: las pérdidas clásicas son máxima verosimilitud disfrazada.",
             "MLE responde «qué parámetros explican mejor los datos»; MAP añade un prior con Bayes antes de responder.",
             "Si el supuesto no se cumple (outliers con gaussiana), el estimador se deja arrastrar: la verosimilitud vale lo que vale su modelo."
+          ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Lanzas una moneda 10 veces y observas 7 caras. ¿Por qué el estimador de máxima verosimilitud para la probabilidad de cara es `p = 0.7` y no `0.5`?",
+              "abogadoDelDiablo": "Ahora lanzas la moneda solo 3 veces y salen 3 caras; el MLE devuelve `p = 1.0`. ¿Qué peligro práctico aparece al confiar sin matices en el MLE con tan pocos datos?",
+              "pista": "Compara qué probabilidad asigna `p = 1.0` a observar una cruz en el futuro.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Tienes 50,000 ejemplos independientes, cada uno con probabilidad cercana a `0.5`. ¿Qué ocurre numéricamente si multiplicas las 50,000 probabilidades directamente, y por qué tomar el logaritmo preserva la ubicación del máximo?",
+              "abogadoDelDiablo": "¿Qué falla en la fórmula de sumar log-verosimilitudes individuales si las muestras están fuertemente correlacionadas en el tiempo en lugar de ser independientes?",
+              "pista": "Recuerda que el logaritmo es estrictamente creciente (conserva el argmax) y que el producto solo se factoriza así bajo independencia.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "Cada vez que entrenas una regresión lineal minimizando el MSE, ¿qué supuesto implícito estás haciendo sobre la distribución del ruido alrededor de la recta?",
+              "abogadoDelDiablo": "Si en lugar de ruido gaussiano los errores siguen una distribución de Laplace (proporcional a `exp(-|y - pred|)`), ¿qué función de pérdida clásica surge al minimizar la negative log-likelihood?",
+              "pista": "Aplica `-log` a `exp(-|e|)` y compáralo con aplicarlo a `exp(-e^2)`.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Volviendo a las 3 caras en 3 lanzamientos, ¿cómo modifica MAP el estimado respecto a MLE y qué pieza adicional requiere?",
+              "abogadoDelDiablo": "Si pasas de 3 lanzamientos a 100,000 lanzamientos (con un prior que no asigna probabilidad cero al valor real), ¿qué ocurre con la diferencia entre MLE y MAP? ¿Y cómo se relaciona MAP con la regularización L2?",
+              "pista": "Compara un término de log-prior fijo frente a la suma de log-verosimilitudes que crece con `n`.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "En 99 casas con precios normales se cuela 1 error de captura con un cero de más. ¿Por qué el MLE gaussiano se deja arrastrar tanto por ese único registro?",
+              "abogadoDelDiablo": "Un colega decide borrar siempre el 1 % más alto antes de ajustar un modelo gaussiano porque «ensucia el ajuste». ¿Cuándo eso es limpieza válida y cuándo te deja ciego ante eventos reales críticos?",
+              "pista": "Distingue un error de registro de una cola pesada genuina (como fraudes o siniestros grandes) que sí debes modelar.",
+              "subhabilidad": 4
+            }
           ],
           "practica": {
             "enunciado": "Deriva y verifica el MLE en el caso más simple: para una muestra que asumes gaussiana, deriva a mano el estimador de máxima verosimilitud de la media (debería salirte la media muestral) y verifícalo numéricamente con una búsqueda en grilla sobre la función de log-likelihood. Repite con una Bernoulli: calcula la NLL para tasas de clics candidatas sobre un dataset pequeño y encuentra el máximo.\n\n**Criterios de logro**\n- El valor que maximiza la log-likelihood numérica coincide con la media muestral (dentro de la resolución de la grilla).\n- En la Bernoulli, el máximo de la log-likelihood queda en la tasa de éxitos observada.\n- Graficas la log-likelihood como función del parámetro y el máximo queda donde esperabas.\n- El notebook incluye la derivación paso a paso del caso gaussiano.",

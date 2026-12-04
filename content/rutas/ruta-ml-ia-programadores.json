@@ -11,7 +11,7 @@
     {
       "id": "modulo-mlia-01-entorno-y-herramienta",
       "nombre": "Entorno y herramienta",
-      "descripcion": "Trabajas sin fricción con la shell, Git y notebooks: montas un entorno de Python reproducible, versionas y publicas tu código con CI, depuras y perfila con método, y usas asistentes de IA con criterio.",
+      "descripcion": "Trabajas sin fricción con la shell, Git y notebooks: montas un entorno de Python reproducible, versionas y publicas tu código con CI, depuras y perfilas con método, y usas asistentes de IA con criterio.",
       "temas": [
         {
           "id": "tema-mlia-01-01-shell-y-entorno-de-trabajo",
@@ -25,6 +25,44 @@
             "Tab completa y flecha-arriba recupera: menos tipeo, menos errores de tipeo.",
             "Entiende cada comando antes de pegarlo: rm -rf no pregunta.",
             "Lo que hiciste a mano dos veces, conviértelo en script la tercera."
+          ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Te asignan un servidor Linux remoto con cuatro GPUs para entrenar un modelo y solo recibes una IP y acceso por SSH. ¿Qué cambia frente a trabajar en tu laptop con ventanas y qué tareas clave tendrás que resolver desde texto?",
+              "abogadoDelDiablo": "¿Seguro que necesitas dominar la shell? ¿No bastaría con abrir JupyterHub en el navegador sobre ese servidor y olvidarte de la línea de comandos por completo?",
+              "pista": "Piensa en qué haces cuando el servicio web cae, necesitas inspeccionar procesos en GPU o automatizar corridas nocturnas.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Al ejecutar `grep ERROR entrenamiento.log | sort | uniq -c`, ¿qué recibe exactamente `uniq -c` y cómo cambiaría el conteo si quitaras `sort` de en medio?",
+              "abogadoDelDiablo": "Un compañero afirma que una tubería escribe primero un archivo temporal en disco entre cada comando y que por eso no sirve con archivos de varios gigabytes. ¿Cómo refutarías esa afirmación?",
+              "pista": "Recuerda cómo fluyen stdin y stdout entre procesos y qué supone `uniq` sobre las líneas duplicadas.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "Tienes un CSV de 2 millones de filas y solo quieres confirmar cuántas líneas contienen `NaN` y ver las cinco primeras coincidencias. ¿Por qué conviene resolverlo en la shell antes de abrir pandas?",
+              "abogadoDelDiablo": "¿En qué caso una tubería con `grep`, `sort` y `head` te daría un resultado engañoso sobre un CSV real donde un script en Python sería más seguro?",
+              "pista": "Compara cargar todo el archivo en RAM contra procesar línea por línea, y piensa en celdas con comas o saltos de línea entrecomillados.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Escribes `rm datos_` y presionas Tab dos veces: no se completa el nombre, pero se muestran dos archivos parecidos. ¿Qué te está indicando la shell y cómo te ayuda eso a evitar errores?",
+              "abogadoDelDiablo": "Si recuperas un comando antiguo con la flecha hacia arriba porque «ayer funcionó perfecto», ¿qué condición del entorno puede hacer que hoy modifique o borre los archivos equivocados?",
+              "pista": "Fíjate en el prefijo compartido por ambos archivos y en qué ocurre si cambió tu directorio de trabajo actual.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Encuentras en un foro `chmod -R 777 ./proyecto` para «arreglar» un error de permisos al correr un script. ¿Por qué pegarlo sin entenderlo es mala práctica y qué revisarías primero?",
+              "abogadoDelDiablo": "Imagina un script que ejecuta `rm -rf $CARPETA/*`, pero por un error tipográfico `$CARPETA` queda vacía. ¿Qué termina intentando borrar la shell y cómo lo prevendrías?",
+              "pista": "Sustituye la variable vacía literalmente en el comando y distingue permisos para dueño, grupo y otros.",
+              "subhabilidad": 4
+            },
+            {
+              "pregunta": "Llevas tres días limpiando un log y sacando el mismo resumen con cuatro comandos a mano. ¿Qué ganas realmente al pasarlos a `analisis.sh`, más allá de ahorrar tecleo?",
+              "abogadoDelDiablo": "En un script Bash normal, si el segundo comando falla, ¿qué hace la shell con el tercer comando por defecto y qué riesgo implica para los resultados finales?",
+              "pista": "Piensa en reproducibilidad, versionado y en cómo maneja Bash los códigos de salida distintos de cero si no activas `set -e`.",
+              "subhabilidad": 5
+            }
           ],
           "practica": {
             "enunciado": "Analiza un archivo de texto real usando solo la terminal, sin editor gráfico ni mouse, y deja el trabajo en un script reutilizable. Consigue un archivo con al menos mil líneas: un log propio, un CSV pequeño de Kaggle o un libro de Project Gutenberg. Responde tres preguntas con tuberías —cuántas líneas tiene, cuáles son los cinco valores más frecuentes de una columna y cuántas líneas coinciden con un patrón—, guarda los comandos en `analisis.sh` y ejecútalo con `bash analisis.sh`.\n\n**Criterios de logro**\n\n- El script corre de principio a fin con `bash analisis.sh` sin errores.\n- Obtuviste las tres respuestas sin abrir un editor gráfico.\n- Al menos una respuesta usa una tubería con dos o más programas encadenados.\n- Puedes explicar en una frase qué hace cada comando del script.\n- Al borrar la salida y volver a correr el script, el resultado se regenera igual.",
@@ -95,6 +133,38 @@
             "GitHub pone la historia en la nube: ahí se colabora, se revisa y se publica.",
             "El .gitignore evita subir datasets pesados y credenciales; una clave filtrada queda expuesta."
           ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Editaste tres archivos en un experimento, la métrica cayó y ya no recuerdas cómo estaba el proyecto hace dos horas. ¿Qué ventaja concreta te da haber guardado commits en Git frente a duplicar carpetas como `proyecto_v2_final`?",
+              "abogadoDelDiablo": "Alguien afirma que Git solo guarda diffs entre versiones y que recuperar un archivo antiguo obliga a aplicar cada cambio desde el primer commit. ¿Qué tan fiel es esa idea a cómo modela Git cada instantánea?",
+              "pista": "Piensa en que cada commit registra el estado completo del árbol en ese punto y permite comparar o restaurar con precisión.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "En la misma sesión arreglaste un bug de lectura de CSV y además probaste un gráfico exploratorio en otro archivo. ¿Para qué existe el paso `git add` antes de `git commit` en vez de guardar todo automáticamente?",
+              "abogadoDelDiablo": "Corres `git add analisis.py`, luego haces otra edición en `analisis.py` sin repetir `git add`, y ejecutas `git commit`. ¿Qué versión del archivo quedó guardada en ese commit?",
+              "pista": "Recuerda qué fotografía exactamente el área de preparación (staging) al ejecutar `git add`.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "Quieres probar un cambio fuerte en el preprocesamiento mientras `main` ya produce resultados estables. ¿Cómo cambia tu seguridad al trabajar en una rama aparte antes de fusionar?",
+              "abogadoDelDiablo": "Al fusionar tu rama con `main` surge un conflicto porque ambas tocaron la misma función. ¿Por qué Git te detiene en lugar de elegir la versión más reciente, y qué riesgo tiene aceptar ciegamente «todo lo mío»?",
+              "pista": "Piensa en que Git compara líneas, no intención lógica, cuando dos líneas de trabajo divergen sobre el mismo bloque.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Trabajas cinco horas sin conexión a internet durante un viaje. ¿Qué comandos de Git siguen funcionando normalmente en tu laptop y cuáles necesitan llegar a GitHub?",
+              "abogadoDelDiablo": "Un colega hizo `git commit` en su máquina y asume que su trabajo ya está respaldado en la nube y visible para el equipo. ¿Qué confusión entre Git y GitHub le está jugando una mala pasada?",
+              "pista": "Separa la historia local en tu disco del repositorio remoto alojado en el servidor.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Subiste por error un archivo `.env` con una clave de API a un repo público; luego lo agregaste al `.gitignore` y lo borraste en el siguiente commit. ¿Por qué la clave sigue expuesta?",
+              "abogadoDelDiablo": "¿Basta con reescribir la historia de Git y hacer push forzado para considerar que una credencial que estuvo diez minutos en un repositorio público sigue siendo segura?",
+              "pista": "Recuerda que los commits previos conservan el archivo y que existen bots que escanean repositorios públicos en segundos.",
+              "subhabilidad": 4
+            }
+          ],
           "practica": {
             "enunciado": "Publica un proyecto pequeño en GitHub con una historia de commits que se entienda. Crea un repositorio local para un mini proyecto (puede ser el script del tema anterior), escribe primero el README y el .gitignore, y trabaja con commits pequeños: al menos cinco, uno por cambio con sentido. Crea una rama para una mejora (por ejemplo, agregar un parámetro por línea de comandos), fusiónala a la rama principal y publica todo en GitHub. Cierra el ciclo clonando tu repo en otra carpeta y ejecutando el proyecto desde esa copia.\n\n**Criterios de logro**\n\n- El repo público tiene cinco o más commits con mensajes que describen cada cambio.\n- El .gitignore excluye lo que declaraste y no hay archivos pesados ni secretos en la historia.\n- La rama de mejora se fusionó y git log muestra la fusión.\n- git clone desde GitHub funciona y el proyecto corre en la copia clonada.",
             "pasos": [
@@ -163,6 +233,44 @@
             "Colab da notebooks con GPU en su capa gratuita (a 2026): para probar sin instalar nada.",
             "Notebook para explorar; cuando funciona y se reutiliza, migra a script.",
             "Fija la semilla aleatoria si el resultado debe repetirse."
+          ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Tu proyecto anterior requiere `numpy==1.26` y el nuevo necesita `numpy==2.1` con cambios incompatibles. ¿Qué falla si instalas ambos en el Python global y cómo aísla el problema `.venv`?",
+              "abogadoDelDiablo": "Creaste `.venv` en tu carpeta, corriste `pip install pandas`, pero el paquete terminó en el Python global del sistema. ¿Qué paso faltó y cómo comprobarías qué `pip` está respondiendo?",
+              "pista": "Revisa si activaste el entorno antes de instalar y qué ruta muestra `which python` o `where python`.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Tu `requirements.txt` solo lista `numpy`, `pandas` y `matplotlib` sin números de versión. Seis meses después un compañero lo instala y tu notebook truena. ¿Por qué falló ese contrato?",
+              "abogadoDelDiablo": "En el extremo opuesto, ejecutas `pip freeze > requirements.txt` con el entorno global lleno de 90 paquetes del sistema. ¿Qué problemas le provocas a quien intente instalarlo en otro sistema operativo?",
+              "pista": "Contrasta versiones sin fijar frente a congelar dependencias ajenas al proyecto o exclusivas de tu máquina.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "Borraste la celda que creaba `df_limpio`, pero las celdas siguientes siguen corriendo sin error en tu navegador. ¿Por qué no falla ahora y qué le pasará a quien abra el notebook mañana?",
+              "abogadoDelDiablo": "Un compañero ejecuta manualmente las celdas de arriba abajo sin reiniciar el kernel y declara el notebook verificado. ¿Por qué eso todavía no equivale a «Restart & Run All»?",
+              "pista": "Piensa en variables o imports que permanecen vivos en la memoria del kernel desde ejecuciones anteriores.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Necesitas probar un modelo pequeño con GPU sin instalar CUDA en tu laptop. ¿Qué resuelve Colab en ese escenario y qué limitación debes anticipar sobre los archivos locales de la sesión?",
+              "abogadoDelDiablo": "Tu entrenamiento en Colab se desconecta por inactividad tras dos horas y desaparecen los datos descargados en `/content`. ¿Cómo diseñarías tu flujo para no perder avances en entornos efímeros?",
+              "pista": "Recuerda que la máquina virtual asignada es temporal y se reinicia al cerrarse la sesión.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Una función de limpieza que nació en un notebook ahora se copia y pega en tres análisis distintos y en un proceso diario. ¿Qué señales indican que ya toca moverla a un módulo `.py`?",
+              "abogadoDelDiablo": "¿En qué etapa de un proyecto abandonar el notebook demasiado pronto puede hacerte perder velocidad innecesariamente?",
+              "pista": "Compara iterar rápido con visualizaciones y datos ya cargados en memoria frente a versionar, probar y reutilizar lógica estable.",
+              "subhabilidad": 4
+            },
+            {
+              "pregunta": "Ejecutas el mismo notebook dos veces sin cambiar una línea y la división de entrenamiento/validación arroja métricas diferentes. ¿Qué omitiste al principio del archivo?",
+              "abogadoDelDiablo": "Fijaste `random.seed(42)` de la biblioteca estándar de Python, pero `np.random.randn(5)` sigue dando números distintos en cada corrida. ¿Por qué no bastó una sola semilla?",
+              "pista": "Piensa en cuántos generadores aleatorios independientes existen entre Python, NumPy y librerías de ML.",
+              "subhabilidad": 5
+            }
           ],
           "practica": {
             "enunciado": "Deja un análisis pequeño en estado reproducible: una carpeta de proyecto con entorno virtual propio, dependencias congeladas y un notebook que corre de cero. El notebook debe cargar un dataset público (uno de los que traen las librerías o uno de Kaggle), fijar la semilla aleatoria al inicio, mostrar un resumen estadístico de dos columnas y graficar una de ellas. Al final, escribe en el README los comandos exactos que otra persona necesita para reconstruir tu entorno y correr el notebook.\n\n**Criterios de logro**\n\n- Existe un entorno virtual propio del proyecto y un requirements.txt con las versiones congeladas.\n- Tras «Restart & Run All», el notebook corre de principio a fin sin errores.\n- Ejecutar el notebook dos veces produce los mismos números (semilla fijada).\n- El README indica, con los comandos exactos, cómo recrear el entorno y correr el notebook.",
@@ -275,6 +383,38 @@
             "Perfilar mide; la intuición sobre lo que es lento suele equivocarse.",
             "En código de datos, el cuello de botella suele estar en mover datos, no en el cálculo."
           ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Tu script lanza un traceback de 40 líneas que atraviesa pandas, NumPy y tu archivo `limpiar.py`. ¿En qué orden lo recorres para encontrar rápido qué falló y en qué línea de tu código nació el problema?",
+              "abogadoDelDiablo": "La última línea del traceback señala código interno dentro de `site-packages/pandas`. ¿Significa eso que descubriste un bug de pandas? ¿Qué marco de la pila revisas a continuación?",
+              "pista": "Lee el tipo de error al final y sube hasta el marco más reciente que pertenece a tu propio repositorio.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Un pipeline tarda 15 minutos en cargar un millón de filas y luego falla con `KeyError`. ¿Por qué te ahorra tiempo reducir primero el bug a 5 filas antes de editar código?",
+              "abogadoDelDiablo": "Recortas la entrada a 5 filas y el bug desaparece, aunque vuelve a ocurrir con el archivo completo. ¿Qué pista valiosa te da esa diferencia sobre la causa raíz?",
+              "pista": "Piensa en qué casos raros —nulos, tipos mezclados o límites de memoria— aparecen en el resto del archivo.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "Una transformación dentro de un bucle produce `NaN` en una iteración puntual. ¿Qué ventaja te da pausar con un breakpoint o `pdb` frente a llenar el script de `print`?",
+              "abogadoDelDiablo": "¿En qué situación un log bien diseñado resulta más práctico que detener la ejecución con un debugger interactivo?",
+              "pista": "Contrasta inspeccionar el estado completo sin re-ejecutar frente a procesos paralelos o corridas largas en un servidor remoto.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Sospechas que una función matemática es la culpable de que tu entrenamiento tarde 20 minutos; la reescribes durante dos horas y el tiempo total baja a 19 minutos y 50 segundos. ¿Qué paso previo evitaba ese desperdicio?",
+              "abogadoDelDiablo": "Con `%timeit` demuestras que tu función nueva es 10 veces más rápida de forma aislada, pero el programa entero tarda casi lo mismo. ¿Cómo es posible?",
+              "pista": "Distingue la velocidad de una función aislada del porcentaje real del tiempo total que representa en `cProfile`.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Al perfilar un script de datos descubres que 80 % del tiempo se va en leer CSVs repetidamente y copiar arreglos en un bucle, y solo 15 % en entrenar el modelo. ¿Dónde enfocas tus optimizaciones?",
+              "abogadoDelDiablo": "Un compañero pide alquilar una GPU más cara porque «el entrenamiento va lentísimo», sin haber perfilado. Si el cuello de botella está en lectura de disco y parseo en CPU, ¿qué ocurrirá tras cambiar de GPU?",
+              "pista": "Piensa en qué hace la GPU mientras espera a que la CPU termine de leer y armar el siguiente lote.",
+              "subhabilidad": 4
+            }
+          ],
           "practica": {
             "enunciado": "Depura y perfila sobre tu propio código, con informe. Toma un script funcional tuyo (o escribe uno de unas cincuenta líneas que procese un archivo), rómpelo a propósito con tres fallas sutiles —un nombre mal escrito que solo truena en cierta rama, un índice desplazado, una variable reutilizada— y déjalo reposar un día o pásalo a otra persona. Luego depúralo usando el debugger, no print, y registra en un informe breve cada falla: síntoma, hipótesis, causa raíz y arreglo. Para cerrar, perfila la función más pesada con cProfile o %timeit y anota qué parte del tiempo domina.\n\n**Criterios de logro**\n\n- El informe documenta las tres fallas con síntoma, hipótesis, causa y arreglo.\n- Usaste el debugger (breakpoint o pdb) en al menos una de las fallas.\n- Mediste el tiempo con cProfile o %timeit y anotaste la función dominante.\n- El script final corre limpio de principio a fin.",
             "pasos": [
@@ -342,6 +482,38 @@
             "La CI crea un entorno limpio y corre las pruebas en cada push.",
             "Un check verde en GitHub vale más que un «en mi máquina funciona».",
             "Los secretos van en los secrets del repositorio, nunca en el código."
+          ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Alguien clona tu repositorio y encuentra un `pyproject.toml` y tu paquete bajo `src/`. ¿Qué puede hacer de inmediato sin adivinar rutas ni leer tu código para instalarlo?",
+              "abogadoDelDiablo": "Un colega sostiene que ya tiene `requirements.txt` y que `pyproject.toml` sobra. ¿Qué problema enfrenta cuando otro proyecto o suite de pruebas necesita importar su código como paquete instalable?",
+              "pista": "Separa listar dependencias para un entorno de declarar metadatos y estructura instalable de tu propio paquete.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Tus pruebas viven en `tests/` y tu código en `src/mi_paquete/`. ¿Qué resuelve `pip install -e .` frente a parchear `sys.path` a mano en cada archivo?",
+              "abogadoDelDiablo": "Con `pip install -e .`, tus cambios en `src/` se reflejan al instante al correr `pytest`; pero si agregas una dependencia nueva en `pyproject.toml`, ¿se instala sola o qué debes volver a correr?",
+              "pista": "Distingue el enlace editable al código fuente de la resolución e instalación de dependencias nuevas.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "¿Por qué correr `pytest` en GitHub Actions detecta bugs que no aparecieron al correr exactamente el mismo comando en tu computadora?",
+              "abogadoDelDiablo": "Tu CI marca verde en todos los commits, pero igual se cuela un fallo grave en producción porque esa ruta del código no tenía pruebas. ¿Qué prueba realmente un check verde y qué NO garantiza?",
+              "pista": "Piensa en archivos o paquetes presentes solo en tu máquina, y en que la CI solo valida lo que tus pruebas verifican.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Al configurar tu CI, rompes una prueba a propósito para ver el check rojo antes de darla por lista. ¿Qué te confirma ese experimento que el primer check verde por sí solo no prueba?",
+              "abogadoDelDiablo": "Un workflow instala `pip install pandas pytest` sin fijar versiones; hoy pasa verde, pero dentro de un mes falla sin ningún cambio en tu código. ¿Por qué pasó y cómo lo evitas?",
+              "pista": "Piensa en workflows que nunca ejecutan pruebas (falso verde) y en dependencias flotantes que cambian entre corridas.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Tu workflow de GitHub Actions necesita un token privado para llamar a un servicio externo durante una tarea. ¿Dónde guardas ese valor para que no aparezca en el archivo YAML ni en el historial de Git?",
+              "abogadoDelDiablo": "Configuraste el token en GitHub Secrets, pero agregas un paso temporal de depuración que imprime todas las variables de entorno o el comando `curl` completo. ¿Por qué sigue siendo un riesgo serio?",
+              "pista": "Considera quién puede leer los logs de ejecución y qué ocurre si un secreto se vuelca en texto plano.",
+              "subhabilidad": 4
+            }
           ],
           "practica": {
             "enunciado": "Convierte el proyecto reproducible del tema de entornos en un paquete instalable con CI. Reorganízalo con el paquete en `src/`, añade `pyproject.toml` con nombre y dependencias, y verifica que `pip install -e .` permite importar tu módulo desde otra carpeta. Escribe al menos dos pruebas con pytest sobre las funciones de procesamiento y sube todo a GitHub con un workflow de Actions que instale el proyecto y corra pytest en cada push. Termina rompiendo una prueba a propósito para ver el check rojo y arréglala para recuperar el verde.\n\n**Criterios de logro**\n\n- pip install -e . funciona en un entorno nuevo y el módulo se importa desde otra carpeta.\n- pytest pasa en local con al menos dos pruebas.\n- El push a GitHub dispara el workflow y muestra un check verde.\n- Provocaste un check rojo con una prueba rota a propósito y lo recuperaste con el arreglo.",
@@ -411,6 +583,44 @@
             "Un test que pasa vale más que una explicación convincente.",
             "Credenciales y datos de usuarios no van a servicios externos, nunca.",
             "Úsalo para entender más rápido, no para saltarte el entender."
+          ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Aceptas 80 líneas propuestas por un agente porque el script «corrió sin error», pero dos semanas después falla silenciosamente en un caso límite. ¿Por qué la responsabilidad técnica sigue siendo tuya?",
+              "abogadoDelDiablo": "Un programador afirma: «si el propio agente escribió el código y las pruebas, y las pruebas pasan, ya no necesito revisar la lógica». ¿Qué defecto grave puede pasar desapercibido?",
+              "pista": "Pregúntate quién verifica que las pruebas comprueben el requisito real y no solo el comportamiento del código recién generado.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Compara pedir «mi script de CSV falla, arréglalo» con entregar el traceback completo, la función exacta y el caso mínimo que dispara el error. ¿Por qué el primer prompt suele producir cambios innecesarios?",
+              "abogadoDelDiablo": "Si pegas diez archivos irrelevantes y miles de líneas de logs antiguos «por si acaso», ¿por qué la calidad de la propuesta del asistente también puede bajar?",
+              "pista": "Piensa en la proporción entre información relevante y ruido dentro de la ventana de contexto.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "El asistente recomienda pasar un argumento `strict_mode=True` a una función de pandas con una explicación muy convincente, pero nunca lo habías visto. ¿Cuál es tu siguiente paso antes de usarlo?",
+              "abogadoDelDiablo": "Le preguntas al mismo chat «¿estás seguro de que ese parámetro existe?» y te responde con total seguridad que sí. ¿Por qué eso no cuenta como verificación?",
+              "pista": "Recuerda que un modelo genera texto plausible, no consulta automáticamente la fuente oficial salvo que use herramientas externas verificables.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Un asistente te propone un parche para un bug de bordes en fechas acompañado de una explicación impecable. ¿Qué artefacto debes construir tú para validar la propuesta con objetividad?",
+              "abogadoDelDiablo": "Escribiste un test después de aplicar el parche y pasó en verde, pero nunca comprobaste que fallara antes del cambio. ¿Por qué esa prueba puede darte una falsa tranquilidad?",
+              "pista": "Piensa en cómo sabes que tu prueba realmente reproduce el bug original y no pasa trivialmente siempre.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Un error solo ocurre con un registro real de cliente (nombre, correo y saldo) en una función que usa una API key. ¿Cómo pides ayuda a un asistente externo sin filtrar información confidencial?",
+              "abogadoDelDiablo": "Alguien dice que pegar datos reales en un chat gratuito no importa porque «nadie leerá justo mi conversación». ¿Qué riesgos de privacidad, cumplimiento y retención ignora?",
+              "pista": "Piensa en construir un ejemplo sintético con la misma forma que dispare el bug y en los términos de retención de terceros.",
+              "subhabilidad": 4
+            },
+            {
+              "pregunta": "Estás aprendiendo un concepto nuevo y el agente te resuelve el ejercicio completo en segundos. ¿Cómo reformulas tu forma de interactuar para salir entendiendo más y no menos?",
+              "abogadoDelDiablo": "Si siempre puedes volver a pedirle a un agente que arregle lo que se rompa, ¿qué costo concreto aparece cuando el proyecto crece y el agente empieza a dar vueltas sobre un bug entre varios módulos?",
+              "pista": "Piensa en tu capacidad para diagnosticar la arquitectura, detectar premisas falsas y dirigir al agente cuando se atasca.",
+              "subhabilidad": 5
+            }
           ],
           "practica": {
             "enunciado": "Resuelve un bug o tarea pequeña de tu propio código con un asistente de IA y documenta el proceso. Escribe primero el prompt con buen contexto —síntoma, traceback, qué intentaste— y pide una explicación de la causa antes que el código. Verifica la propuesta con una prueba que escribas tú y, si el asistente cita APIs o parámetros, confírmalos en la documentación oficial. Cierra con una bitácora en Markdown: cada intercambio, qué aceptaste tal cual, qué modificaste y por qué.\n\n**Criterios de logro**\n\n- La bitácora muestra al menos tres intercambios con tu razonamiento de aceptación o rechazo.\n- Existe y pasa una prueba que verifica el arreglo (la escribiste tú).\n- Los datos sensibles no aparecen en ningún prompt.\n- Puedes explicar la solución final sin leer la respuesta del asistente.",
@@ -507,6 +717,38 @@
             "La pérdida convierte «va mal» en un número; sin número no hay optimización automática.",
             "Ajustar parámetros no es entender: un modelo puede memorizar el entrenamiento y fallar con datos nuevos."
           ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Tienes dos problemas: calcular el impuesto exacto de una factura y detectar si una foto tomada con celular muestra una grieta en un muro. ¿En cuál escribirías reglas explícitas y en cuál usarías ML, y por qué?",
+              "abogadoDelDiablo": "¿Quiere decir esto que en ML desaparecen las decisiones de ingeniería porque «el modelo descubre todo solo»? ¿Qué decisiones críticas siguen dependiendo de ti?",
+              "pista": "Contrasta reglas deterministas bien especificadas frente a patrones visuales variables, y piensa en quién elige datos, modelo y pérdida.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Entrenas un modelo para predecir tiempos de entrega, pero tus etiquetas mezclan entregas canceladas con tiempos en cero. ¿Qué pieza del triángulo datos-pérdida-optimización está fallando y cómo afecta al resto?",
+              "abogadoDelDiablo": "Supón que tienes datos limpios y el mejor optimizador moderno, pero tu función de pérdida castiga igual fallar por 1 minuto que por 2 horas. ¿Qué modelo terminará produciendo el optimizador?",
+              "pista": "Recuerda que el optimizador solo persigue bajar el número que le entrega la función de pérdida sobre los datos recibidos.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "En el bucle `pred = w * x + b`, `error = pred - y`, `w -= tasa * np.mean(2 * error * x)`, si en un paso todas las predicciones quedan por debajo de `y` (con `x` positivo), ¿sube o baja `w` tras la actualización?",
+              "abogadoDelDiablo": "¿Qué ocurriría con la curva de pérdida en ese mismo código si pusieras `+=` en vez de `-=` al actualizar `w` y `b`?",
+              "pista": "Revisa el signo de `error = pred - y` y recuerda si restar el gradiente baja o sube el error.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Un cliente pide que el modelo «responda con mejor criterio». ¿Por qué esa meta no sirve tal cual para entrenar automáticamente y qué debe aportar la función de pérdida?",
+              "abogadoDelDiablo": "Si defines la pérdida como `0` cuando la predicción acierta al centavo exacto y `1` en cualquier otro caso, ¿por qué el descenso de gradiente queda ciego aunque la pérdida sea un número?",
+              "pista": "Piensa en si esa función te indica qué dirección mejora un poco el error o si es completamente plana casi en todas partes.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Tu modelo alcanza pérdida casi cero sobre los 1,000 ejemplos de entrenamiento. ¿Por qué eso todavía no demuestra que capturó la relación real del problema?",
+              "abogadoDelDiablo": "Un compañero afirma: «si el error de entrenamiento bajó a cero, el modelo necesariamente entendió la regla verdadera». ¿Qué contraejemplo simple con 10 puntos ruidosos lo desmiente?",
+              "pista": "Imagina una función muy flexible que pasa exacto por cada punto con ruido pero se dispara entre ellos.",
+              "subhabilidad": 4
+            }
+          ],
           "practica": {
             "enunciado": "Entrena a mano un modelo de una línea (precio = w × área + b) sobre diez puntos que inventes con tendencia creciente y algo de ruido, usando solo NumPy. Implementa el ciclo predecir-medir-ajustar con error cuadrático, guarda la pérdida cada cien iteraciones y grafícala. Luego juega con la tasa de aprendizaje (0.001, 0.1 y 1.0) y anota qué pasa en cada caso. Cierra graficando tu recta final sobre los puntos.\n\n**Criterios de logro**\n\n- La gráfica de pérdida empieza alto y termina cerca de cero con la tasa media.\n- Con tasa 0.001 la pérdida apenas baja en mil pasos (lo anotaste).\n- Con tasa 1.0 el error explota u oscila (lo anotaste y puedes decir por qué).\n- La recta final se dibuja sobre los puntos y se ve razonable.\n- Puedes explicar qué representa cada variable del código sin releerlo.",
             "pasos": [
@@ -574,6 +816,38 @@
             "El umbral de decisión es una perilla del problema, no del modelo.",
             "Con clases desbalanceadas el accuracy engaña: mira precisión y recall.",
             "Cada tarea tiene su pérdida: cuadrática para números, log-loss para clases."
+          ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Para una tienda en línea quieres (a) estimar cuánto gastará un cliente el próximo mes y (b) decidir si abandonará la suscripción. ¿Qué tarea es cada una y qué tipo de salida entrega?",
+              "abogadoDelDiablo": "Si debes predecir calificaciones de 1 a 5 estrellas, ¿qué ganas y qué pierdes al modelarlo como regresión frente a clasificación de cinco clases?",
+              "pista": "Evalúa si importa la distancia ordenada entre 1 y 5 o solo acertar la etiqueta exacta.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Alguien entrena `LinearRegression` para predecir fraude (0 o 1) y obtiene salidas como `-0.25` y `1.38`. ¿Qué cambia al pasar esa combinación lineal por la función logística en `LogisticRegression`?",
+              "abogadoDelDiablo": "Si `LogisticRegression` devuelve `0.85` para una entrada muy distinta a todo lo visto en entrenamiento, ¿puedes confiar automáticamente en que la probabilidad real es del 85 %?",
+              "pista": "Recuerda que la función logística acota la salida a `(0, 1)`, pero la calibración depende de cuán bien representados estén los datos.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "En un sistema que alerta sobre fallas críticas en frenos de trenes, ¿moverías el umbral de decisión por debajo o por encima de `0.5`, y qué tipo de error buscas minimizar?",
+              "abogadoDelDiablo": "Si bajas el umbral hasta `0.05` para no dejar escapar ninguna falla real, ¿qué consecuencia inmediata sufre la precisión y el equipo que inspecciona las alertas?",
+              "pista": "Conecta el umbral con el equilibrio entre falsos negativos (fallas omitidas) y falsos positivos (falsas alarmas).",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "En un sistema antifraude solo 0.2 % de las transacciones son fraudulentas. Un modelo trivial que siempre responde «legítima» logra 99.8 % de accuracy. ¿Cuánto valen su recall y su precisión para la clase fraude?",
+              "abogadoDelDiablo": "Ahora otro modelo logra 100 % de recall detectando todos los fraudes. ¿Por qué celebrar ese número solo, sin mirar la precisión, sería igual de engañoso?",
+              "pista": "Piensa en qué pasa si marcas todas las transacciones del banco como fraude: no escapa ninguno, pero ¿cuántas alertas son falsas?",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "En clasificación binaria, ¿por qué log-loss castiga muchísimo más predecir probabilidad `0.01` cuando la clase real es `1` que predecir `0.45`?",
+              "abogadoDelDiablo": "En regresión, ¿qué le ocurre a un modelo entrenado con error cuadrático (MSE) frente a uno entrenado con error absoluto (MAE) cuando el dataset contiene unos pocos valores atípicos extremos?",
+              "pista": "Compara el crecimiento explosivo de `-log(p)` cerca de cero y el peso cuadrático de un residuo grande.",
+              "subhabilidad": 4
+            }
           ],
           "practica": {
             "enunciado": "Responde las dos preguntas sobre el mismo dataset con dos modelos simples: usa los datos del Titanic (incluidos en seaborn con load_dataset, o descargables de Kaggle con cuenta gratuita). Para la pregunta numérica, predice la tarifa del boleto con una regresión lineal y reporta el error absoluto promedio sobre un conjunto apartado de prueba. Para la pregunta de clasificación, predice la supervivencia con una regresión logística y reporta precisión y recall con umbrales de 0.3, 0.5 y 0.7. Cierra con tres líneas: qué umbral elegirías si el sistema sugiriera a quién evacuar primero, y por qué.\n\n**Criterios de logro**\n\n- El notebook corre de principio a fin y carga los datos desde su fuente.\n- Reportas el MAE de la regresión lineal sobre la parte de prueba.\n- Reportas precisión y recall para los tres umbrales, en tabla o texto.\n- El cierre justifica el umbral elegido en términos de qué error se prefiere evitar.",
@@ -643,6 +917,44 @@
             "Si eliges contra la prueba, ese número ya no vale: eso es filtración.",
             "La validación cruzada k-fold promedia k repartos: números más estables con pocos datos.",
             "Más complejidad siempre baja el error de entrenamiento, no el de validación."
+          ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Un clasificador obtiene 99 % de acierto en entrenamiento y 61 % en datos nuevos. ¿Está subajustando o sobreajustando, y qué evidencia te lo confirma?",
+              "abogadoDelDiablo": "En el caso contrario, tu modelo obtiene 64 % en entrenamiento y 63 % en validación. ¿Tiene sentido agregar regularización fuerte para mejorarlo? Explica por qué sí o por qué no.",
+              "pista": "Distingue entre brecha grande (varianza/sobreajuste) y desempeño pobre incluso en entrenamiento (sesgo/subajuste).",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Pruebas 25 combinaciones de modelos e hiperparámetros y eliges la que mejor puntaje obtuvo sobre el conjunto de prueba. ¿Por qué necesitas un conjunto de validación separado del de prueba?",
+              "abogadoDelDiablo": "Si los pesos del modelo nunca se ajustaron con los datos de prueba, ¿cómo puede quedar sesgada tu estimación en prueba solo por haber elegido el ganador mirándola?",
+              "pista": "Al seleccionar entre muchos candidatos usando la prueba, tu decisión humana se sobreajusta al ruido particular de ese conjunto.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "Conforme aumentas la complejidad del modelo desde una recta hasta un polinomio muy alto, ¿qué trayectoria siguen el error de entrenamiento y el de validación, y dónde quieres detenerte?",
+              "abogadoDelDiablo": "¿Qué causas legítimas o errores silenciosos podrían explicar que tu error de validación salga consistentemente más bajo que tu error de entrenamiento?",
+              "pista": "Piensa en regularización que actúa solo durante el entrenamiento, particiones muy pequeñas con suerte o diferencias de distribución entre splits.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Calculas la media y desviación estándar sobre todo el dataset para escalar las columnas antes de llamar a `train_test_split`. ¿Por qué eso constituye filtración de datos (leakage)?",
+              "abogadoDelDiablo": "En una serie temporal de ventas de enero a diciembre haces un `train_test_split` aleatorio 80/20 y logras métricas altísimas. ¿Qué filtración introdujiste aunque las filas de prueba no estén en entrenamiento?",
+              "pista": "Verifica si tu entrenamiento o tu escalado recibieron información del conjunto de prueba o de fechas futuras.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Solo tienes 160 ejemplos; con una partición 80/20, cambiar `random_state` mueve tu validación en 9 puntos porcentuales. ¿Cómo te ayuda la validación cruzada k-fold aquí?",
+              "abogadoDelDiablo": "¿En qué dataset sería un error aplicar k-fold aleatorio estándar (por ejemplo, cinco radiografías distintas de cada mismo paciente)?",
+              "pista": "Piensa en qué pasa si ejemplos del mismo paciente o grupo caen tanto en entrenamiento como en validación.",
+              "subhabilidad": 4
+            },
+            {
+              "pregunta": "Cambias un polinomio de grado 3 por uno de grado 15 sobre 40 puntos con ruido. Predice cómo cambia el error en entrenamiento y en validación, y por qué.",
+              "abogadoDelDiablo": "Si conservas exactamente ese mismo polinomio complejo pero multiplicas por 50 la cantidad de datos de entrenamiento, ¿seguirá sobreajustando de la misma manera? Justifica.",
+              "pista": "Compara los grados de libertad del modelo con la cantidad de evidencia que debe explicar a la vez.",
+              "subhabilidad": 5
+            }
           ],
           "practica": {
             "enunciado": "Provoca sobreajuste a propósito y detecta la brecha. Genera datos con ruido —puntos de una curva suave a los que agregas perturbación aleatoria con semilla fija— y ajusta dos modelos con scikit-learn sobre la misma variable: una recta (características polinómicas de grado 1) y un polinomio de grado alto (15 o más). Calcula el error cuadrático de cada uno sobre entrenamiento y sobre validación, grafica las predicciones de ambos sobre los puntos y llena una tabla de dos por dos (modelo por conjunto). Cierra eligiendo el modelo ganador usando solo la validación y explica en tres líneas qué cambiaría si llegaran diez veces más datos.\n\n**Criterios de logro**\n\n- La tabla muestra el patrón completo: la recta falla en ambos conjuntos y el polinomio alto casi clava el entrenamiento y falla en validación.\n- La gráfica muestra al polinomio clavándose en el ruido.\n- La elección del ganador usa solo el error de validación.\n- El cierre responde qué cambiaría con diez veces más datos.",
@@ -714,6 +1026,38 @@
             "SGD y mini-lotes hacen cada paso ruidoso pero barato: el estándar en la práctica.",
             "Con escalas distintas entre variables, el descenso zigzaguea: escala los datos primero."
           ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "En `f(w) = (w - 3)^2` con derivada `2(w - 3)`, si empiezas en `w = 0`, ¿qué signo tiene el gradiente y hacia qué lado mueve a `w` la regla `w = w - tasa * grad`?",
+              "abogadoDelDiablo": "Si la superficie de pérdida tiene varios valles a distintas alturas en vez de ser una parábola simple, ¿garantiza el descenso de gradiente encontrar el mínimo global?",
+              "pista": "Evalúa la derivada en `w = 0` para ver el signo del movimiento, y recuerda que el gradiente solo ve la inclinación local.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Para `f(w) = (w - 3)^2`, ¿por qué con `tasa = 1.1` el valor de `w` se aleja del mínimo `3` en cada iteración en lugar de acercarse?",
+              "abogadoDelDiablo": "Sin ejecutar código, predice qué pasa exactamente desde `w = 0` si pones `tasa = 0.5` frente a `tasa = 1.0` en esa misma función.",
+              "pista": "Reescribe la distancia al mínimo tras un paso: `w_nuevo - 3 = (1 - 2 * tasa) * (w - 3)`.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "Tu modelo tiene dos parámetros, `w` y `b`. ¿Qué te indica cada derivada parcial por separado y hacia dónde apunta el vector gradiente que las reúne?",
+              "abogadoDelDiablo": "Encuentras un punto donde todas las derivadas parciales son cero. ¿Puedes afirmar con certeza que encontraste un mínimo de la pérdida?",
+              "pista": "Recuerda los puntos críticos que no son mínimos: máximos locales y puntos de silla.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Con 10 millones de ejemplos, ¿por qué entrenar con mini-lotes de 128 ejemplos suele converger mucho antes en tiempo real que usar el lote completo en cada paso?",
+              "abogadoDelDiablo": "Si usar lotes más pequeños da pasos más baratos y ruido útil, ¿por qué en una GPU moderna casi nadie entrena con tamaño de lote igual a 1?",
+              "pista": "Equilibra la varianza extrema de un solo ejemplo con el aprovechamiento del paralelismo matricial en GPU.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Entrenas una regresión con dos columnas: `edad` (de 18 a 80) e `ingreso_anual` (de 10,000 a 500,000). ¿Qué le pasa a las curvas de nivel del error y al recorrido del descenso de gradiente si no escalas?",
+              "abogadoDelDiablo": "Si mañana reemplazas la regresión por un árbol de decisión sobre esas mismas dos columnas sin escalar, ¿sufrirá el mismo zigzagueo? ¿Por qué?",
+              "pista": "Piensa en un valle muy angosto donde una misma tasa resulta gigante en un eje y diminuta en el otro, frente a cortes por umbral.",
+              "subhabilidad": 4
+            }
+          ],
           "practica": {
             "enunciado": "Haz explotar al descenso de gradiente y documenta por qué. Define f(w) = (w − 3)² y su derivada 2(w − 3) (escríbela tú: son dos líneas). Corre el descenso desde w = 0 con cuatro tasas —0.01, 0.1, 0.6 y 1.1—, guardando el valor de w en cada paso, y grafica las cuatro secuencias. Anota en una tabla si cada tasa converge, oscila alrededor del mínimo o explota. Termina con dos líneas que expliquen por qué la tasa 1.1 se aleja del mínimo en cada paso (pista: cuánto se multiplica la distancia al mínimo en cada actualización).\n\n**Criterios de logro**\n\n- La tabla clasifica el resultado de las cuatro tasas.\n- La gráfica muestra la convergencia a w = 3 con la tasa 0.1.\n- Con la tasa 1.1 la secuencia se aleja cada paso (visible en la gráfica).\n- La explicación final dice por qué: el paso invierte y amplifica la distancia al mínimo.",
             "pasos": [
@@ -781,6 +1125,38 @@
             "ReLU (max(0, x)) es la activación más común en capas ocultas.",
             "Backpropagation aplica la regla de la cadena para calcular el gradiente de cada parámetro.",
             "Entrenar una red es el mismo ciclo de siempre: pérdida, gradiente y paso."
+          ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Una neurona con ReLU recibe entradas `[2, -1]`, pesos `[1, 3]` y sesgo `0`. ¿Qué salida produce y qué efecto tiene ReLU sobre ese valor?",
+              "abogadoDelDiablo": "Si una neurona con ReLU produce una suma ponderada negativa para todos los ejemplos de tu dataset, ¿cuánto vale su gradiente y qué consecuencia tiene al entrenar?",
+              "pista": "Calcula primero `z = sum(e * p) + b` y observa la pendiente de `max(0, z)` en la zona negativa.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Apilas 10 capas densas de 128 neuronas pero quitas todas las funciones de activación. ¿Podrá esa red separar el dataset en espiral del Playground? ¿Por qué?",
+              "abogadoDelDiablo": "Un compañero argumenta: «entonces agreguemos un sesgo `b` en cada capa; como ya no pasa por el origen, ahora sí podrá curvar la frontera». ¿Tiene razón?",
+              "pista": "Expande algebraicamente `w2 * (w1 * x + b1) + b2` y revisa si aparece algún término no lineal en `x`.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "¿Por qué ReLU desplazó a la sigmoide en las capas ocultas de redes profundas, y en qué capa sigue teniendo sentido usar sigmoide?",
+              "abogadoDelDiablo": "¿Qué problema práctico ocurriría si pusieras ReLU como activación de salida en un clasificador binario que debe devolver probabilidades?",
+              "pista": "Compara la saturación de gradientes de la sigmoide en extremos con el rango no acotado `[0, infinito)` de ReLU.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "En una red con un millón de parámetros, ¿qué hace viable calcular todos los gradientes con backpropagation frente a perturbar cada parámetro uno por uno?",
+              "abogadoDelDiablo": "Es común escuchar «la red ajusta sus pesos con backpropagation». ¿Qué error conceptual hay en esa frase y qué componente distinto actualiza realmente los pesos?",
+              "pista": "Distingue entre calcular derivadas con la regla de la cadena (backprop) y aplicar el paso de actualización (descenso de gradiente u optimizador).",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Al pasar de una recta `y = wx + b` a una red de tres capas, ¿qué parte del ciclo de entrenamiento cambia y qué parte sigue siendo exactamente la misma?",
+              "abogadoDelDiablo": "Si añadir más capas y neuronas aumenta la capacidad de representar patrones complejos, ¿por qué duplicar el tamaño de una red en un dataset pequeño suele empeorar la validación?",
+              "pista": "Relaciona la cantidad de parámetros entrenables con la cantidad de datos disponibles para restringirlos.",
+              "subhabilidad": 4
+            }
           ],
           "practica": {
             "enunciado": "Entrena redes en el Playground de TensorFlow (en el navegador, sin instalar nada) y documenta la relación entre arquitectura y problema. Resuelve el dataset lineal sin capas ocultas; resuelve el de círculos con una capa oculta; y aborda el espiral con dos capas de ocho neuronas y ReLU. En el espiral, prueba además tanh en vez de ReLU y anota la diferencia. Para cada experimento registra: arquitectura, activación, tasa de aprendizaje, épocas hasta estabilizar y el test loss final.\n\n**Criterios de logro**\n\n- La tabla cubre al menos cuatro experimentos con su test loss final.\n- El dataset lineal se resuelve sin capas ocultas y el espiral no (lo anotas y lo explicas en una línea).\n- Documentaste el efecto de cambiar la activación en el espiral.\n- El espiral queda clasificado con test loss estabilizado (deja de bajar).\n- Puedes explicar por qué, sin no linealidad, el espiral no se separa.",
@@ -870,6 +1246,38 @@
             "Su conocimiento tiene fecha de corte: lo posterior al entrenamiento no lo conoce.",
             "Genera texto plausible, no verdadero: la alucinación suena igual de convincente que el acierto."
           ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Si el preentrenamiento solo optimiza predecir el siguiente token, ¿cómo logra el modelo capturar sintaxis, hechos del mundo y estilos de código?",
+              "abogadoDelDiablo": "¿Cuál es la diferencia entre predecir con alta probabilidad el token más plausible y demostrar una afirmación con garantías de verdad? Da un ejemplo donde choquen.",
+              "pista": "Piensa en qué estructura del mundo hay que comprimir para acertar la continuación de miles de millones de textos, y cuándo lo plausible no es verdadero.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Si le preguntas a un modelo base (solo preentrenado, sin ajuste con instrucciones) «¿cuál es la capital de Colombia?», ¿por qué podría continuar generando más preguntas de examen en lugar de responderte?",
+              "abogadoDelDiablo": "¿El post-training con retroalimentación humana (RLHF) sirve sobre todo para cargar enciclopedias nuevas en los pesos o para moldear el comportamiento del modelo? Explica la diferencia.",
+              "pista": "Compara continuar un documento probable de internet frente a alinear estilo, seguimiento de órdenes y cautela.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "En el turno 15 de un chat, el asistente recuerda tu nombre dicho en el turno 1. Si el LLM es stateless, ¿cómo logra «recordarlo»?",
+              "abogadoDelDiablo": "Si la aplicación reenvía el historial en cada petición, ¿qué pasa cuando la charla supera la ventana de contexto del modelo y cómo impacta esto en costo y latencia?",
+              "pista": "Recuerda que cada llamada es independiente y solo ve los tokens incluidos en ese prompt.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Preguntas a un LLM sin acceso web por la sintaxis de una librería publicada la semana pasada y te responde con código bien formateado pero inventado. ¿Por qué no dijo simplemente que no la conoce?",
+              "abogadoDelDiablo": "¿Cómo puede una aplicación con un modelo cuya fecha de corte fue hace un año responder con precisión sobre reportes internos creados hoy sin reentrenar el modelo?",
+              "pista": "Distingue lo aprendido en los pesos durante el entrenamiento de la información traída en tiempo de consulta al contexto.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Un LLM te entrega una cita académica con autores reales, revista conocida y año creíble, pero el artículo no existe. ¿Por qué la fluidez y el tono seguro del texto no prueban que el dato sea real?",
+              "abogadoDelDiablo": "Un miembro del equipo agrega al prompt del sistema «jamás inventes datos y responde solo la verdad absoluta» y da el problema por cerrado. ¿Por qué esa instrucción no elimina las alucinaciones?",
+              "pista": "Piensa en qué genera el mecanismo de muestreo de tokens frente a consultar y verificar contra una fuente externa.",
+              "subhabilidad": 4
+            }
+          ],
           "practica": {
             "enunciado": "Evalúa con tus propios ojos: elige dos chatbots con capa gratuita disponibles para ti (a 2026, ChatGPT, Claude y Gemini tienen capa gratuita) y somételos a las mismas cinco consignas sin personalizar nada: resumir un texto que tú conozcas bien, traducir un párrafo a tu variante de español, resolver un problema de razonamiento paso a paso, escribir una función pequeña y responder un dato factual muy específico y poco conocido. Puntúa cada respuesta con tu propia rúbrica (corrección, claridad, honestidad ante la duda) y verifica el dato factual contra una fuente. Documenta una alucinación completa: pregunta, respuesta, dato real y fuente.\n\n**Criterios de logro**\n\n- La tabla compara dos modelos sobre las cinco consignas con tu puntaje.\n- Ambos recibieron las mismas consignas, sin ajustes a medida.\n- Hay una alucinación documentada con su fuente de verificación.\n- Tu cierre dice en qué tareas confiarías y en cuáles no, y por qué.",
             "pasos": [
@@ -943,6 +1351,38 @@
             "Multiplicar matrices es componer transformaciones; el orden importa y las shapes delatan el error.",
             "La norma mide longitud (errores y regularización); los eigenvectors son direcciones que una matriz solo estira (base de PCA).",
             "En NumPy, `@` es multiplicación de matrices y `*` es elemento a elemento: confundirlas es el bug clásico."
+          ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Tienes 500 clientes descritos por 12 variables y una capa lineal que devuelve 3 puntajes por cliente. ¿Qué shapes tienen la matriz de entrada `X`, la matriz de pesos `W` y la salida `X @ W`?",
+              "abogadoDelDiablo": "Si una capa lineal transforma vectores de 12 dimensiones a solo 2 dimensiones mediante `W` de shape `(12, 2)`, ¿qué ocurre geométricamente con la información de entrada y se puede invertir esa matriz?",
+              "pista": "Usa la compatibilidad `(m, n) @ (n, k) = (m, k)` y piensa qué sucede al proyectar un espacio grande en uno más pequeño.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Dos embeddings apuntan casi en la misma dirección, pero uno tiene longitud 10 veces mayor que el otro. ¿Por qué ordenar documentos por producto punto puro da un ranking distinto que usar similitud coseno?",
+              "abogadoDelDiablo": "¿Qué significa geométricamente que dos vectores tengan similitud coseno igual a `0`, y qué significa que den `-1`?",
+              "pista": "Observa qué efecto tiene dividir por el producto de las normas y vincula el coseno con el ángulo entre ambos vectores.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "Sobre un vector 2D aplicas primero una rotación `R` y después un estiramiento horizontal `S`. ¿Por qué en general `S @ (R @ v)` no coincide con `R @ (S @ v)`?",
+              "abogadoDelDiablo": "Si `A` y `B` son dos matrices cuadradas de 3x3, tanto `A @ B` como `B @ A` tienen shapes válidas y NumPy no lanza error. ¿Por qué un error de orden en ese caso es más difícil de atrapar que uno de dimensiones?",
+              "pista": "Piensa en un error ruidoso de shapes frente a un fallo silencioso que entrega números plausibles pero incorrectos.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Al regularizar un modelo penalizando la norma del vector de pesos `w`, ¿qué comportamiento estás desincentivando en los parámetros aprendidos?",
+              "abogadoDelDiablo": "¿Qué le hace una matriz a un eigenvector cuyo valor propio (eigenvalue) es `0`? ¿Qué implica eso para la dimensión del espacio de salida?",
+              "pista": "Aplica `A v = lambda v` con `lambda = 0` y piensa en direcciones que se colapsan al origen.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Tienes `X` de shape `(3, 2)` y `w` de shape `(2,)`. ¿Qué shape y qué operación realiza `X * w` por broadcasting en NumPy frente a `X @ w`?",
+              "abogadoDelDiablo": "Si `A` y `B` son ambas matrices de `(4, 4)`, ni `A * B` ni `A @ B` lanzan excepción y ambas devuelven `(4, 4)`. ¿Qué prueba mínima con matrices simples te permite distinguir cuál usaste?",
+              "pista": "Usa una matriz con elementos fuera de la diagonal (por ejemplo, intercambio de coordenadas) donde el producto elemento a elemento da cero pero el matricial no.",
+              "subhabilidad": 4
+            }
           ],
           "practica": {
             "enunciado": "Implementa en un notebook de NumPy un mini «modelo» lineal sin librerías de ML: representa 5 ejemplos con 3 variables como matriz X, inventa un vector de pesos w y un sesgo b, calcula las predicciones con una multiplicación de matrices y la similitud coseno entre pares de ejemplos. Después construye una matriz de transformación que multiplique por 2 cada componente y comprueba su efecto sobre un vector conocido.\n\n**Criterios de logro**\n- `X @ w + b` produce 5 predicciones y las shapes cuadran sin errores.\n- La similitud coseno de cada ejemplo consigo mismo da 1 y la de dos filas distintas da otro valor distinto.\n- Explicas en un comentario qué le hace tu matriz de transformación a un vector dado.\n- El notebook corre de principio a fin con «Run all» sin intervención.",
@@ -1053,6 +1493,38 @@
             "La tasa de aprendizaje escala el paso: muy grande rebota, muy pequeña se arrastra.",
             "El autodiff de PyTorch o JAX calcula estos gradientes por ti; saber qué calcula te permite depurar cuando un modelo no aprende."
           ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "En cierto punto, la derivada de la pérdida respecto a un peso `w` es `-4.0`. Si incrementas `w` en `+0.01`, ¿en cuánto y hacia qué lado esperas que cambie aproximadamente la pérdida?",
+              "abogadoDelDiablo": "¿Por qué esa estimación lineal usando la derivada deja de ser confiable si cambias `w` en `+5.0` en vez de `+0.01`?",
+              "pista": "Recuerda que la derivada aproxima la función mediante su recta tangente únicamente cerca del punto actual.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "La pérdida depende de `(w, b)` y en el punto actual su gradiente es `(2.0, -0.5)`. ¿Qué parámetro debes disminuir y cuál debes aumentar para descender más rápido?",
+              "abogadoDelDiablo": "Un compañero sostiene que el opuesto del gradiente apunta directo en línea recta al mínimo global. ¿Por qué eso es falso incluso en una función cuadrática con curvas de nivel elípticas?",
+              "pista": "Dibuja una elipse alargada: la dirección perpendicular a la curva de nivel apunta hacia adentro, no directo al centro.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "En la cadena `z = 3w`, `a = z^2`, `L = a + 1`, ¿cómo se propaga una perturbación pequeña de `w` hasta `L` y cómo se combinan las derivadas de cada eslabón?",
+              "abogadoDelDiablo": "Si encadenas 20 capas donde cada derivada local vale cerca de `0.2`, ¿qué tamaño tiene el gradiente que llega a la primera capa y qué síntoma ves al entrenar?",
+              "pista": "Piensa en el producto repetido `0.2^20` y en el fenómeno de desvanecimiento de gradientes.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Tu pérdida rebota de un paso al siguiente y termina en `NaN` tras diez iteraciones. ¿Qué hipótesis planteas sobre la tasa de aprendizaje y cómo la verificas en un minuto?",
+              "abogadoDelDiablo": "Si una tasa diminuta nunca diverge, ¿por qué elegir `1e-9` como regla universal arruinaría casi cualquier entrenamiento práctico?",
+              "pista": "Considera el presupuesto de pasos, el tiempo de cómputo y el estancamiento en regiones casi planas.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Si PyTorch y JAX ya ofrecen diferenciación automática, ¿qué valor práctico sigue teniendo comprobar un gradiente con diferencias finitas?",
+              "abogadoDelDiablo": "Alguien calcula el gradiente de la pérdida respecto a los datos de entrada `X` en vez de respecto a los pesos `w`. ¿Por qué no sirve para entrenar el modelo, y en qué otra técnica sí resulta útil?",
+              "pista": "Distingue actualizar parámetros del modelo (`w`) frente a inspeccionar sensibilidad de la entrada o generar ejemplos adversarios (`X`).",
+              "subhabilidad": 4
+            }
+          ],
           "practica": {
             "enunciado": "Comprueba numéricamente lo que la teoría promete: implementa el gradiente numérico de una función de pérdida (el MSE de una recta sobre datos sintéticos) con diferencias finitas, calcula el gradiente analítico y compara ambos componente por componente. Después entrena la recta con descenso de gradiente y grafica la pérdida por paso.\n\n**Criterios de logro**\n- El gradiente numérico y el analítico coinciden en cada componente con error relativo menor a 0.0001.\n- La curva de pérdida baja de manera monótona con una tasa razonable.\n- Con una tasa 100 veces mayor, documentas el rebote o la divergencia que aparece.\n- Tu recta final tiene parámetros cercanos a los que generaron los datos.",
             "pasos": [
@@ -1139,6 +1611,38 @@
             "Una variable aleatoria convierte resultados en números; su distribución dice cuánta masa cae en cada valor.",
             "Esperanza y varianza resumen la distribución en dos números: centro y dispersión.",
             "P(A dado B) no es P(B dado A): invertir el condicional es el error más caro al interpretar métricas de modelos."
+          ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "La probabilidad de que alguien abra un correo es `0.3` y la de que haga clic dado que lo abrió es `0.2`. ¿Cuál es la probabilidad de que ocurran ambos eventos y por qué no se suman?",
+              "abogadoDelDiablo": "Alguien suma `P(lluvia) = 0.6` y `P(viento) = 0.5` y concluye `1.1` para «lluvia o viento». ¿Qué condición violó y qué región del espacio muestral contó dos veces?",
+              "pista": "Verifica si los eventos pueden ocurrir simultáneamente y qué hace la intersección `P(A y B)`.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Un test tiene 99 % de sensibilidad y 5 % de falsos positivos, pero la condición solo afecta al 1 % de la población. ¿Por qué un resultado positivo implica menos de 20 % de probabilidad real de tener la condición?",
+              "abogadoDelDiablo": "Si la misma persona se hace un segundo test independiente con las mismas propiedades y vuelve a dar positivo, ¿qué valor usas ahora como prior y hacia dónde se mueve la probabilidad posterior?",
+              "pista": "Imagina 1,000 personas (10 positivas y 990 sanas) y cuenta cuántos falsos positivos salen del grupo sano.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "Para una variable aleatoria continua como el tiempo exacto de respuesta en segundos, ¿por qué la probabilidad de caer en un punto exacto como `1.250000...` es cero, pero en el intervalo `[1.2, 1.3]` es positiva?",
+              "abogadoDelDiablo": "En un gráfico de densidad continua ves que `f(0.5) = 2.5`. Un compañero dice que hay un error porque una probabilidad no puede exceder `1`. ¿Cómo le aclaras la confusión?",
+              "pista": "Separa el valor de la densidad en un punto (altura) del área integrada sobre un intervalo (probabilidad).",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Dos algoritmos de recomendación logran el mismo ingreso esperado de $100 por campaña, pero uno tiene varianza 10 y el otro varianza 10,000. ¿Qué riesgo clave revela la varianza que la esperanza oculta?",
+              "abogadoDelDiablo": "¿Puede la esperanza de una variable aleatoria discreta ser un número que la variable nunca puede producir (como `3.5` al lanzar un dado justo)? ¿Qué interpretación práctica tiene entonces?",
+              "pista": "Piensa en el promedio de largo plazo sobre muchas repeticiones y en la dispersión alrededor de ese centro.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Tu modelo detecta 95 % de los fraudes reales (`P(alerta | fraude) = 0.95`), y un directivo anuncia que «el 95 % de nuestras alertas son fraudes». ¿Qué probabilidad condicional invirtió?",
+              "abogadoDelDiablo": "Usando el teorema de Bayes, ¿bajo qué relación exacta entre `P(A)` y `P(B)` resulta cierto que `P(A | B) = P(B | A)`?",
+              "pista": "Observa la relación `P(A | B) = P(B | A) * P(A) / P(B)`.",
+              "subhabilidad": 4
+            }
           ],
           "practica": {
             "enunciado": "Verifica con simulaciones lo que después calcularás a mano: en un notebook de Python, estima por Monte Carlo la probabilidad de sacar una suma par al tirar dos dados, la de que en un grupo de 23 personas dos cumplan años el mismo día, y aplica Bayes a un test con sensibilidad 0.99, tasa de falsos positivos 0.05 y una condición con prevalencia del 1%.\n\n**Criterios de logro**\n- La frecuencia simulada de «suma par con dos dados» converge a 0.5 al crecer las tiradas.\n- La simulación de cumpleaños repite el resultado clásico: más del 50% de los grupos de 23 tienen coincidencia.\n- El cálculo de Bayes da una probabilidad posterior cercana a 16.7% y la simulación la confirma.\n- Graficas el error de la simulación contra el número de tiradas y ves cómo decrece.",
@@ -1251,6 +1755,38 @@
             "La z-score centra y escala, pero no vuelve gaussiana una variable que no lo es.",
             "Distingue la distribución de los datos de la de un estadístico sobre muestras: el teorema central del límite conecta las dos."
           ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "¿Qué distribución elegirías para modelar (a) el número de errores HTTP en una hora a tasa estable, (b) el número de clics en 200 impresiones independientes y (c) pesos iniciales sin preferencia en `[-0.1, 0.1]`?",
+              "abogadoDelDiablo": "Modelas las solicitudes por minuto a tu API con una Poisson, pero cada vez que un cliente reintenta en bucle tras un fallo llegan ráfagas juntas. ¿Qué supuesto de Poisson deja de cumplirse?",
+              "pista": "Revisa si las llegadas siguen siendo independientes entre sí y con tasa constante.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Tomas grupos de 100 muestras de una distribución exponencial (muy asimétrica) y calculas la media de cada grupo. ¿Por qué el histograma de esas medias se parece a una campana aunque los datos originales no lo sean?",
+              "abogadoDelDiablo": "¿Se cumple el teorema central del límite para cualquier distribución sin excepciones, o qué propiedad matemática debe ser finita para que el promedio converja a una gaussiana?",
+              "pista": "Piensa en distribuciones de colas extremas (como Cauchy) donde un solo valor atípico domina la suma porque la varianza no es finita.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "Conoces la CDF `F(x)` del tiempo de respuesta de tu servicio. ¿Cómo calculas la probabilidad de que una petición tarde más de 500 ms sin integrar la PDF a mano?",
+              "abogadoDelDiablo": "¿Por qué una CDF válida nunca puede decrecer al avanzar `x`, y qué indica un tramo donde la curva sube muy vertical frente a un tramo casi horizontal?",
+              "pista": "Recuerda que `F(x) = P(X <= x)` acumula probabilidad no negativa desde el extremo izquierdo.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Estandarizas una columna de ingresos con fuerte cola derecha usando z-score `(x - media) / desvío`. ¿Qué cambia en la escala de los números y qué pasa con la forma asimétrica del histograma?",
+              "abogadoDelDiablo": "Tras aplicar z-score a esos ingresos asimétricos, alguien afirma que «el 95 % de los clientes cae entre -2 y +2». ¿Por qué esa regla de la normal falla aquí?",
+              "pista": "Restar la media y dividir por el desvío es una transformación lineal: no elimina sesgo ni colas pesadas.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Los tiempos individuales de espera en un soporte siguen una distribución exponencial. Un colega afirma que si recolectan 10,000 casos, los tiempos individuales se volverán normales. ¿Qué está confundiendo?",
+              "abogadoDelDiablo": "Al pasar de `n = 50` a `n = 5,000` observaciones, ¿cómo cambia la dispersión de los datos individuales frente a la dispersión de la media muestral?",
+              "pista": "Separa la distribución de la población (que no se encoge ni cambia de forma) de la distribución de un estadístico calculado sobre muestras.",
+              "subhabilidad": 4
+            }
+          ],
           "practica": {
             "enunciado": "Construye una galería de distribuciones: genera muestras grandes de una Bernoulli, una binomial, una Poisson, una exponencial y una normal con NumPy o SciPy, grafica sus histogramas junto a la forma teórica, y demuestra el teorema central del límite promediando muestras de una exponencial.\n\n**Criterios de logro**\n- Cada histograma de muestras se superpone razonablemente a su densidad o masa teórica.\n- Promediando grupos de tamaño 2, 10 y 100, los histogramas de la media exponencial se van volviendo cada vez más parecidos a una campana.\n- La media y la desviación empíricas de cada muestra coinciden con los valores teóricos de su distribución.\n- Cada distribución lleva una línea de texto con un caso real donde la usarías.",
             "pasos": [
@@ -1342,6 +1878,38 @@
             "Bootstrap re-muestrea con reemplazo tu única muestra para estimar la variabilidad sin fórmulas.",
             "Un resultado sin medida de variabilidad (error estándar o bootstrap) no dice si es sólido o suerte."
           ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Evalúas un clasificador sobre 100 registros al azar y obtienes 0.84; tu colega toma otros 100 registros de la misma población con el mismo modelo y obtiene 0.79. ¿Implica eso un bug en el código?",
+              "abogadoDelDiablo": "Si la media que ya calculaste en tu notebook es un número concreto (`0.84`), ¿en qué sentido exacto decimos que el estimador es una variable aleatoria?",
+              "pista": "Distingue la realización observada en tu muestra del procedimiento aplicado sobre el sorteo aleatorio de la muestra.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "El estimador A es insesgado pero salta entre 50 y 150 según la muestra; el estimador B tiene sesgo `+2` pero casi siempre cae entre 100 y 104 (valor real: 100). ¿Cuál produce menos error típico y por qué?",
+              "abogadoDelDiablo": "Cuando añades regularización L2 en ML, ¿introduces sesgo o lo eliminas? ¿Por qué puede reducir el error total en validación pese a ese cambio?",
+              "pista": "Recuerda que el error cuadrático total combina `sesgo^2 + varianza`.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "En una prueba con 250 usuarios tienes un error estándar de ±4 % y necesitas reducirlo a ±1 %. ¿Cuántos usuarios necesitas aproximadamente?",
+              "abogadoDelDiablo": "¿Qué te dice esa relación de raíz cuadrada sobre los rendimientos decrecientes cuando ya tienes 100,000 ejemplos y quieres seguir reduciendo el error estándar solo sumando muestra?",
+              "pista": "Para reducir el error estándar por un factor `k`, el tamaño de muestra debe crecer por `k^2`.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Al aplicar bootstrap sobre una muestra de tamaño `n`, sacas re-muestreos de tamaño `n` con reemplazo. ¿Qué pasaría con tu estimación de variabilidad si los sacaras sin reemplazo?",
+              "abogadoDelDiablo": "Tienes solo 5 observaciones y ninguna capturó la cola rara de la población real. ¿Puede correr 10,000 re-muestreos bootstrap fabricar la información que falta en esa muestra diminuta?",
+              "pista": "Piensa qué conjunto obtienes al tomar `n` de `n` sin reemplazo, y qué hereda el bootstrap de las limitaciones de la muestra original.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Un reporte anuncia: «el nuevo modelo subió el F1 de 0.810 a 0.818 sobre 200 casos de prueba, pasemos a producción». ¿Qué información falta para saber si la mejora es real o azar de la muestra?",
+              "abogadoDelDiablo": "Si ambos modelos se evaluaron sobre exactamente los mismos 200 casos, ¿por qué un bootstrap pareado sobre la diferencia caso a caso es más informativo que comparar sus errores estándar por separado?",
+              "pista": "Piensa en la dificultad compartida de cada caso de prueba cuando emparejas predicciones de ambos modelos en la misma fila.",
+              "subhabilidad": 4
+            }
+          ],
           "practica": {
             "enunciado": "Mide la variabilidad de un estimador de dos maneras: sobre un dataset real numérico (p. ej. el dataset de propinas que incluye seaborn o cualquier dataset abierto), toma muchas muestras de tamaño 50, calcula la media de cada una y grafica su distribución; después toma una sola muestra y estima esa misma distribución con bootstrap de 1,000 re-muestreos.\n\n**Criterios de logro**\n- El desvío estándar de las medias de las muchas muestras reales coincide en orden de magnitud con el del bootstrap.\n- Compruebas numéricamente que al cuadruplicar el tamaño de muestra el error estándar se reduce aproximadamente a la mitad.\n- Estimas con bootstrap el error estándar de la mediana, un estimador sin fórmula simple.\n- El notebook reporta la media final como «valor ± error estándar».",
             "pasos": [
@@ -1432,6 +2000,38 @@
             "El MSE sale de la gaussiana y la cross-entropy de la Bernoulli: las pérdidas clásicas son máxima verosimilitud disfrazada.",
             "MLE responde «qué parámetros explican mejor los datos»; MAP añade un prior con Bayes antes de responder.",
             "Si el supuesto no se cumple (outliers con gaussiana), el estimador se deja arrastrar: la verosimilitud vale lo que vale su modelo."
+          ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Lanzas una moneda 10 veces y observas 7 caras. ¿Por qué el estimador de máxima verosimilitud para la probabilidad de cara es `p = 0.7` y no `0.5`?",
+              "abogadoDelDiablo": "Ahora lanzas la moneda solo 3 veces y salen 3 caras; el MLE devuelve `p = 1.0`. ¿Qué peligro práctico aparece al confiar sin matices en el MLE con tan pocos datos?",
+              "pista": "Compara qué probabilidad asigna `p = 1.0` a observar una cruz en el futuro.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Tienes 50,000 ejemplos independientes, cada uno con probabilidad cercana a `0.5`. ¿Qué ocurre numéricamente si multiplicas las 50,000 probabilidades directamente, y por qué tomar el logaritmo preserva la ubicación del máximo?",
+              "abogadoDelDiablo": "¿Qué falla en la fórmula de sumar log-verosimilitudes individuales si las muestras están fuertemente correlacionadas en el tiempo en lugar de ser independientes?",
+              "pista": "Recuerda que el logaritmo es estrictamente creciente (conserva el argmax) y que el producto solo se factoriza así bajo independencia.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "Cada vez que entrenas una regresión lineal minimizando el MSE, ¿qué supuesto implícito estás haciendo sobre la distribución del ruido alrededor de la recta?",
+              "abogadoDelDiablo": "Si en lugar de ruido gaussiano los errores siguen una distribución de Laplace (proporcional a `exp(-|y - pred|)`), ¿qué función de pérdida clásica surge al minimizar la negative log-likelihood?",
+              "pista": "Aplica `-log` a `exp(-|e|)` y compáralo con aplicarlo a `exp(-e^2)`.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Volviendo a las 3 caras en 3 lanzamientos, ¿cómo modifica MAP el estimado respecto a MLE y qué pieza adicional requiere?",
+              "abogadoDelDiablo": "Si pasas de 3 lanzamientos a 100,000 lanzamientos (con un prior que no asigna probabilidad cero al valor real), ¿qué ocurre con la diferencia entre MLE y MAP? ¿Y cómo se relaciona MAP con la regularización L2?",
+              "pista": "Compara un término de log-prior fijo frente a la suma de log-verosimilitudes que crece con `n`.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "En 99 casas con precios normales se cuela 1 error de captura con un cero de más. ¿Por qué el MLE gaussiano se deja arrastrar tanto por ese único registro?",
+              "abogadoDelDiablo": "Un colega decide borrar siempre el 1 % más alto antes de ajustar un modelo gaussiano porque «ensucia el ajuste». ¿Cuándo eso es limpieza válida y cuándo te deja ciego ante eventos reales críticos?",
+              "pista": "Distingue un error de registro de una cola pesada genuina (como fraudes o siniestros grandes) que sí debes modelar.",
+              "subhabilidad": 4
+            }
           ],
           "practica": {
             "enunciado": "Deriva y verifica el MLE en el caso más simple: para una muestra que asumes gaussiana, deriva a mano el estimador de máxima verosimilitud de la media (debería salirte la media muestral) y verifícalo numéricamente con una búsqueda en grilla sobre la función de log-likelihood. Repite con una Bernoulli: calcula la NLL para tasas de clics candidatas sobre un dataset pequeño y encuentra el máximo.\n\n**Criterios de logro**\n- El valor que maximiza la log-likelihood numérica coincide con la media muestral (dentro de la resolución de la grilla).\n- En la Bernoulli, el máximo de la log-likelihood queda en la tasa de éxitos observada.\n- Graficas la log-likelihood como función del parámetro y el máximo queda donde esperabas.\n- El notebook incluye la derivación paso a paso del caso gaussiano.",
@@ -2310,7 +2910,7 @@
             "Medir o generar dentro del entrenamiento se hace bajo no_grad: no construyas grafo que no vas a usar."
           ],
           "practica": {
-            "enunciado": "Implementa en un notebook de Colab una mini-librería de autograd estilo micrograd: una clase Value que guarda su valor, sus padres y la operación que la creó, y que al llamar a backward() propaga gradientes con la regla de cadena. Soporta suma, producto, potencia y tanh.\n\n**Criterios de logro:**\n\n1. El notebook corre de principio a fin en Colab sin intervención manual.\n2. Para 5 expresiones compuestas aleatorias, el gradiente calculado por backprop coincide con la diferencia finita con error menor a 1e-6.\n3. El mismo gradiente coincide con torch.autograd en las 5 expresiones.\n4. Entrenas una neurona (una capa lineal con tanh) sobre un dataset 2D de dos grupos y la pérdida baja hasta clasificarlos.",
+            "enunciado": "Implementa en un notebook de Colab una mini-librería de autograd estilo micrograd: una clase Value que guarda su valor, sus padres y la operación que la creó, y que al llamar a backward() propaga gradientes con la regla de cadena. Soporta suma, producto, potencia y tanh.\n\n**Criterios de logro**\n- El notebook corre de principio a fin en Colab sin intervención manual.\n- Para 5 expresiones compuestas aleatorias, el gradiente calculado por backprop coincide con la diferencia finita con error menor a 1e-6.\n- El mismo gradiente coincide con torch.autograd en las 5 expresiones.\n- Entrenas una neurona (una capa lineal con tanh) sobre un dataset 2D de dos grupos y la pérdida baja hasta clasificarlos.",
             "pasos": [
               "Define la clase Value con valor, padres y operación; implementa los gradientes locales de suma, producto, potencia y tanh.",
               "Ordena el grafo topológicamente y ejecuta backward en orden inverso.",
@@ -2399,7 +2999,7 @@
             "Cualquier modelo nuevo encaja en el mismo ciclo: cambia el modelo, no el loop."
           ],
           "practica": {
-            "enunciado": "Completa el 60 Minute Blitz de PyTorch y luego arma tu propio ciclo de entrenamiento en Colab para clasificar Fashion-MNIST con una red pequeña, sin usar Trainer ni abstracciones: tensores, DataLoader, forward, pérdida, backward y paso del optimizador, escritos por ti.\n\n**Criterios de logro:**\n\n1. El notebook corre de principio a fin en Colab sin errores.\n2. Reportas pérdida de entrenamiento y validación por época, con gráfico de curvas.\n3. El accuracy en el set de prueba supera el 85 %.\n4. Fijas semillas y dos corridas con la misma semilla dan el mismo resultado final.\n5. El notebook muestra 5 imágenes del set de prueba con su predicción y su etiqueta real.",
+            "enunciado": "Completa el 60 Minute Blitz de PyTorch y luego arma tu propio ciclo de entrenamiento en Colab para clasificar Fashion-MNIST con una red pequeña, sin usar Trainer ni abstracciones: tensores, DataLoader, forward, pérdida, backward y paso del optimizador, escritos por ti.\n\n**Criterios de logro**\n- El notebook corre de principio a fin en Colab sin errores.\n- Reportas pérdida de entrenamiento y validación por época, con gráfico de curvas.\n- El accuracy en el set de prueba supera el 85 %.\n- Fijas semillas y dos corridas con la misma semilla dan el mismo resultado final.\n- El notebook muestra 5 imágenes del set de prueba con su predicción y su etiqueta real.",
             "pasos": [
               "Completa las cuatro secciones del 60 Minute Blitz en Colab: tensores, autograd, redes y entrenamiento de un clasificador.",
               "Carga Fashion-MNIST con datasets y DataLoader, separando una parte de validación.",
@@ -2490,7 +3090,7 @@
             "Aplanar una imagen descarta su estructura espacial: ese hueco lo cubren las convoluciones."
           ],
           "practica": {
-            "enunciado": "Estudia cómo la arquitectura de un MLP afecta lo que aprende, en dos niveles: intuición en el navegador y medición en Colab. Primero, en TensorFlow Playground, encuentra la configuración mínima que clasifica el dataset spiral. Después, en tu notebook, entrena tres variantes de MLP sobre Fashion-MNIST (angosta, ancha y profunda) con el mismo ciclo de entrenamiento, la misma semilla y las mismas épocas.\n\n**Criterios de logro:**\n\n1. Documentas la configuración de Playground (capas, neuronas, activación, regularización) que resuelve spiral, con captura o registro de valores.\n2. Muestras qué pasa al quitar la no linealidad y lo explicas en una línea.\n3. Hay una tabla con las tres variantes y su accuracy de prueba.\n4. Escribes la conclusión: cuándo valió la pena crecer el modelo y cuándo no.",
+            "enunciado": "Estudia cómo la arquitectura de un MLP afecta lo que aprende, en dos niveles: intuición en el navegador y medición en Colab. Primero, en TensorFlow Playground, encuentra la configuración mínima que clasifica el dataset spiral. Después, en tu notebook, entrena tres variantes de MLP sobre Fashion-MNIST (angosta, ancha y profunda) con el mismo ciclo de entrenamiento, la misma semilla y las mismas épocas.\n\n**Criterios de logro**\n- Documentas la configuración de Playground (capas, neuronas, activación, regularización) que resuelve spiral, con captura o registro de valores.\n- Muestras qué pasa al quitar la no linealidad y lo explicas en una línea.\n- Hay una tabla con las tres variantes y su accuracy de prueba.\n- Escribes la conclusión: cuándo valió la pena crecer el modelo y cuándo no.",
             "pasos": [
               "En Playground, carga el dataset spiral y busca la configuración mínima que lo resuelve.",
               "Quita la no linealidad y documenta qué pasa.",
@@ -2600,7 +3200,7 @@
             "Kernel, stride y padding deciden la forma de salida: calcularla mal rompe la red en el primer forward."
           ],
           "practica": {
-            "enunciado": "Entrena una red convolucional en CIFAR-10 y demuestra que la estructura local importa: compárala contra un MLP que recibe las mismas imágenes aplanadas. El entrenamiento corre en Colab; con la GPU gratuita es rápido, y sin GPU bastan menos épocas para cumplir los criterios.\n\n**Criterios de logro:**\n\n1. El notebook corre de principio a fin, con normalización de los datos y semillas fijadas.\n2. El MLP baseline y la CNN usan el mismo split y el mismo número de épocas.\n3. La CNN supera el 70 % de accuracy en la prueba y al MLP por al menos 10 puntos.\n4. Incluyes curvas de pérdida de ambos modelos y 8 imágenes de prueba con sus predicciones.\n5. Escribes qué confusiones comete más la CNN (por ejemplo, gato contra perro).",
+            "enunciado": "Entrena una red convolucional en CIFAR-10 y demuestra que la estructura local importa: compárala contra un MLP que recibe las mismas imágenes aplanadas. El entrenamiento corre en Colab; con la GPU gratuita es rápido, y sin GPU bastan menos épocas para cumplir los criterios.\n\n**Criterios de logro**\n- El notebook corre de principio a fin con datos normalizados y semillas fijadas.\n- El MLP baseline y la CNN usan exactamente el mismo split y el mismo número de épocas.\n- La CNN supera el 70 % de accuracy en prueba y aventaja al MLP por al menos 10 puntos.\n- Incluyes curvas de pérdida de ambos modelos, 8 imágenes de prueba con sus predicciones y una breve nota sobre las confusiones más frecuentes de la CNN.",
             "pasos": [
               "Carga CIFAR-10 con normalización y semillas fijadas.",
               "Entrena el MLP aplanado como baseline y anota su accuracy de prueba.",
@@ -2690,7 +3290,7 @@
             "Query, key y value: qué busco, qué ofreces y qué me llevas; el producto punto da el parecido."
           ],
           "practica": {
-            "enunciado": "Construye dos modelos de lenguaje a nivel de carácter sobre un corpus corto en español (nombres, títulos o fragmentos de un libro): un bigrama por conteos como baseline, y un MLP con embeddings y contexto de varios caracteres, al estilo makemore de la serie de Karpathy. Compara cuánto reduce cada uno la sorpresa del siguiente carácter y qué tan bien generan.\n\n**Criterios de logro:**\n\n1. El bigrama se implementa con conteos normalizados y su pérdida se reporta.\n2. El MLP usa embeddings de caracteres y contexto de al menos 5 caracteres.\n3. La pérdida de validación del MLP es al menos un 20 % menor que la del bigrama.\n4. Cada modelo genera 10 muestras y se nota la diferencia de coherencia.\n5. El notebook corre de principio a fin en Colab.",
+            "enunciado": "Construye dos modelos de lenguaje a nivel de carácter sobre un corpus corto en español (nombres, títulos o fragmentos de un libro): un bigrama por conteos como baseline, y un MLP con embeddings y contexto de varios caracteres, al estilo makemore de la serie de Karpathy. Compara cuánto reduce cada uno la sorpresa del siguiente carácter y qué tan bien generan.\n\n**Criterios de logro**\n- El bigrama se implementa con conteos normalizados y su pérdida se reporta.\n- El MLP usa embeddings de caracteres y contexto de al menos 5 caracteres.\n- La pérdida de validación del MLP es al menos un 20 % menor que la del bigrama.\n- Cada modelo genera 10 muestras y se nota la diferencia de coherencia.\n- El notebook corre de principio a fin en Colab.",
             "pasos": [
               "Elige un corpus corto en español y construye el vocabulario de caracteres con sus ids.",
               "Implementa el bigrama por conteos y su pérdida de validación como baseline.",
@@ -2780,7 +3380,7 @@
             "Los heads parten la atención en grupos; no son capas."
           ],
           "practica": {
-            "enunciado": "Transforma tu modelo de lenguaje de caracteres: reemplaza el MLP de contexto por un bloque de self-attention con máscara causal, implementado por ti (softmax sobre productos punto) o con nn.MultiheadAttention. Entrena ambas versiones con la misma semilla, el mismo corpus y épocas comparables, y compara resultados y costos.\n\n**Criterios de logro:**\n\n1. La máscara causal funciona: al predecir el token en la posición t, el modelo no ve tokens posteriores (lo verificas con una prueba pequeña).\n2. La versión con atención logra una pérdida de validación menor que la del MLP de contexto.\n3. Adjuntas 10 generaciones de cada versión y comentas la diferencia.\n4. Reportas el tiempo por época de ambas y lo discutes en dos líneas (paralelismo contra contexto).",
+            "enunciado": "Transforma tu modelo de lenguaje de caracteres: reemplaza el MLP de contexto por un bloque de self-attention con máscara causal, implementado por ti (softmax sobre productos punto) o con nn.MultiheadAttention. Entrena ambas versiones con la misma semilla, el mismo corpus y épocas comparables, y compara resultados y costos.\n\n**Criterios de logro**\n- La máscara causal funciona: al predecir el token en la posición t, el modelo no ve tokens posteriores (lo verificas con una prueba pequeña).\n- La versión con atención logra una pérdida de validación menor que la del MLP de contexto.\n- Adjuntas 10 generaciones de cada versión y comentas la diferencia.\n- Reportas el tiempo por época de ambas y lo discutes en dos líneas (paralelismo contra contexto).",
             "pasos": [
               "Parte del modelo de lenguaje del tema anterior.",
               "Implementa el bloque de self-attention con máscara causal (o usa nn.MultiheadAttention con la máscara).",
@@ -2859,7 +3459,7 @@
           "id": "tema-mlia-05-07-optimizadores-inicializacion-y-regularizacion",
           "titulo": "Optimizadores, inicialización y regularización",
           "minutosEstimados": 300,
-          "resumen": "Una arquitectura correcta puede entrenar mal por tres motivos, y cada uno tiene su caja de herramientas.\n\nInicialización y estabilidad: si los pesos arrancan muy grandes o muy chicos, las activaciones (y sus gradientes) explotan o se desvanecen capa a capa. Las inicializaciones estándar (Xavier, He) dimensionan los pesos según el tamaño de cada capa, y la normalización por lotes (batch normalization) mantiene las activaciones en un rango sano durante el entrenamiento.\n\nSobreajuste: la red memoriza el entrenamiento y falla en validación. Herramientas, en orden de impacto: más datos o aumentación (data augmentation), weight decay (penaliza pesos grandes; es el L2 de siempre), dropout (apaga neuronas al azar durante el entrenamiento para que no se encadenen) y detención temprana. Ojo al medir: dropout solo actúa en modo train; en eval se desactiva.\n\n```python\nfrom torch import nn\n\noptimizador = torch.optim.AdamW(modelo.parameters(), lr=3e-4, weight_decay=0.01)\n\nmodelo.train()  # dropout y batchnorm en modo entrenamiento\nmodelo.eval()   # desactivados para medir en validación\n```\n\nOptimización: SGD da pasos fijos en la dirección del gradiente; el momentum acumula velocidad para no rebotar en valles estrechos; Adam y AdamW adaptan el tamaño del paso por parámetro y son el default razonable hoy. La tasa de aprendizaje sigue siendo el hiperparámetro más importante: si el loss oscila violento, bájala; si tarda eternidades en bajar, súbela.\n\nCómo combinar todo esto sin engañarte con corridas ruidosas es el tema siguiente.",
+          "resumen": "Una arquitectura correcta puede entrenar mal por tres motivos —estabilidad numérica, sobreajuste y dinámica de optimización—, y cada uno tiene su caja de herramientas.\n\n**Inicialización y estabilidad.** Si los pesos arrancan demasiado grandes o demasiado chicos, las activaciones y sus gradientes explotan o se desvanecen capa a capa. Las inicializaciones estándar (Xavier/Glorot para tanh y sigmoide; He/Kaiming para ReLU) escalan la varianza inicial según el ancho de cada capa para preservar la señal hacia adelante y hacia atrás. Durante el entrenamiento, BatchNorm o LayerNorm mantienen las activaciones en una escala sana, y el recorte de gradientes (gradient clipping) limita la norma del gradiente cuando un lote anómalo amenaza con disparar los pesos.\n\n**Regularización contra el sobreajuste.** Cuando la pérdida de entrenamiento baja pero la de validación sube, la red memoriza ruido. En orden de impacto práctico: primero más datos o aumentación (data augmentation); luego weight decay, que penaliza pesos grandes —en AdamW se desacopla del gradiente adaptativo, a diferencia del L2 clásico sobre Adam—; después dropout, que apaga neuronas al azar para evitar co-adaptaciones; y detención temprana según validación. Al evaluar, alterna siempre entre `model.train()` y `model.eval()`: dejar dropout o estadísticas móviles de BatchNorm activas arruina las métricas.\n\n**Optimizadores y calendario de tasa.** SGD con momentum acumula inercia para cruzar valles estrechos sin rebotar; AdamW adapta el paso por parámetro y es el default más sólido hoy. Aun así, la tasa de aprendizaje sigue siendo la perilla decisiva: combinarla con un calendario (scheduler) como el decaimiento coseno permite avanzar rápido al inicio y afinar con pasos pequeños al final.\n\n```python\nimport torch\n\noptimizer = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=0.01)\nscheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=num_epochs)\n\nfor epoch in range(num_epochs):\n    model.train()  # activa dropout y estadísticas de batch\n    for xb, yb in train_loader:\n        optimizer.zero_grad()\n        loss = loss_fn(model(xb), yb)\n        loss.backward()\n        torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)  # evita explosiones\n        optimizer.step()\n    scheduler.step()  # reduce la tasa según la curva coseno\n    model.eval()      # desactiva dropout para validar\n```\n\nSi la pérdida oscila violento o cae en `NaN`, baja la tasa y revisa el clipping; si se estanca desde el inicio, inspecciona inicialización, escala de entradas y tasas muy bajas. Cómo combinar estas palancas con método es el tema siguiente.",
           "ideasClave": [
             "Inicializaciones estándar y normalización evitan gradientes que explotan o se desvanecen.",
             "Contra el sobreajuste, en orden de impacto: más datos, weight decay, dropout y detención temprana.",
@@ -2868,7 +3468,7 @@
             "Un loss que oscila pide tasa más baja; uno que no baja pide revisar todo lo anterior."
           ],
           "practica": {
-            "enunciado": "Diseña un experimento controlado de seis corridas sobre el clasificador del tema de convoluciones (o sobre Fashion-MNIST), cambiando una sola cosa por vez: SGD sin momentum, SGD con momentum, Adam, Adam con tasa alta, AdamW con dropout, y AdamW con dropout más weight decay. Misma arquitectura, mismas épocas y misma semilla en todas.\n\n**Criterios de logro:**\n\n1. Hay una tabla con las seis configuraciones, su pérdida de validación y su accuracy de prueba.\n2. Todas las corridas usan exactamente la misma semilla y el mismo conjunto de validación.\n3. Identificas la mejor configuración por validación, no por entrenamiento.\n4. Escribes una conclusión por factor: qué aportó el momentum, la tasa alta y la regularización.",
+            "enunciado": "Diseña un experimento controlado de seis corridas sobre el clasificador del tema de convoluciones (o sobre Fashion-MNIST), cambiando una sola cosa por vez: SGD sin momentum, SGD con momentum, Adam, Adam con tasa alta, AdamW con dropout, y AdamW con dropout más weight decay. Misma arquitectura, mismas épocas y misma semilla en todas.\n\n**Criterios de logro**\n- Hay una tabla con las seis configuraciones, su pérdida de validación y su accuracy de prueba.\n- Todas las corridas usan exactamente la misma semilla y el mismo conjunto de validación.\n- Identificas la mejor configuración por validación, no por entrenamiento.\n- Escribes una conclusión por factor: qué aportó el momentum, la tasa alta y la regularización.",
             "pasos": [
               "Congela arquitectura, datos y épocas del experimento.",
               "Define las seis configuraciones cambiando una sola cosa por corrida.",
@@ -2957,7 +3557,7 @@
             "Transfer learning es el atajo más rentable con pocos datos; si nada mueve la validación, mira los datos."
           ],
           "practica": {
-            "enunciado": "Aplica el método del Tuning Playbook para rescatar un modelo débil: toma el MLP de CIFAR-10 del tema de convoluciones (o la peor configuración del tema anterior) y mejóralo con disciplina. Primero demuestra que puedes sobreajustar a propósito un subconjunto pequeño; después aplica al menos tres mejoras, una por corrida, midiendo siempre en el mismo conjunto de validación.\n\n**Criterios de logro:**\n\n1. El experimento de sobreajuste deliberado llega casi a pérdida cero en el subconjunto chico.\n2. Cada mejora se probó sola, con la misma semilla y el mismo set de validación, y quedó registrada (configuración, curva, resultado).\n3. La combinación final supera al baseline por al menos 5 puntos de accuracy de prueba.\n4. El informe de una página muestra curvas y concluye qué valió la pena.",
+            "enunciado": "Aplica el método del Tuning Playbook para rescatar un modelo débil: toma el MLP de CIFAR-10 del tema de convoluciones (o la peor configuración del tema anterior) y mejóralo con disciplina. Primero demuestra que puedes sobreajustar a propósito un subconjunto pequeño; después aplica al menos tres mejoras, una por corrida, midiendo siempre en el mismo conjunto de validación.\n\n**Criterios de logro**\n- El experimento de sobreajuste deliberado llega casi a pérdida cero en el subconjunto chico.\n- Cada mejora se probó sola, con la misma semilla y el mismo set de validación, y quedó registrada (configuración, curva, resultado).\n- La combinación final supera al baseline por al menos 5 puntos de accuracy de prueba.\n- El informe de una página muestra curvas y concluye qué valió la pena.",
             "pasos": [
               "Elige el modelo débil y fija el conjunto de validación que no vas a tocar.",
               "Sobreajusta a propósito un subconjunto pequeño hasta pérdida casi cero.",
@@ -5056,7 +5656,7 @@
             "Las partes que cambian por razones distintas no viven en el mismo archivo."
           ],
           "practica": {
-            "enunciado": "Refactoriza tu proyecto del módulo 4 (o del módulo 6) como si fuera a producción: repositorio con paquete de Python, puntos de entrada por comando y configuración externa.\n\n**Criterios de logro:**\n\n- En un clon limpio del repositorio, instalar dependencias y ejecutar un solo comando reproduce el entrenamiento y sus métricas.\n- No queda ninguna ruta absoluta, credencial ni hiperparámetro editado a mano dentro del código fuente.\n- Entrenar, evaluar y (si aplica) servir se invocan como comandos separados.\n- El notebook original solo contiene exploración e importa el paquete nuevo.",
+            "enunciado": "Refactoriza tu proyecto del módulo 4 (o del módulo 6) como si fuera a producción: repositorio con paquete de Python, puntos de entrada por comando y configuración externa.\n\n**Criterios de logro**\n\n- En un clon limpio del repositorio, instalar dependencias y ejecutar un solo comando reproduce el entrenamiento y sus métricas.\n- No queda ninguna ruta absoluta, credencial ni hiperparámetro editado a mano dentro del código fuente.\n- Entrenar, evaluar y (si aplica) servir se invocan como comandos separados.\n- El notebook original solo contiene exploración e importa el paquete nuevo.",
             "pasos": [
               "Toma el proyecto del módulo 4 (o 6) y escribe el README: qué hace, cómo se instala y cómo se ejecuta.",
               "Extrae la lógica a un paquete con módulos por responsabilidad: datos, features, entrenamiento y evaluación.",
@@ -5143,7 +5743,7 @@
             "Decide de antemano qué hace el sistema cuando el modelo no está seguro: umbral, abstenerse o escalar a una persona."
           ],
           "practica": {
-            "enunciado": "Diseña en un documento, sin código, el sistema completo para un caso tuyo con ML: contexto, requisitos medibles, datos, fronteras de decisión y modos de fallo.\n\n**Criterios de logro:**\n\n- El documento abre con el problema, la decisión que tomará el sistema y quién la usa.\n- Hay al menos tres requisitos no funcionales medibles (latencia, costo, disponibilidad, privacidad).\n- Un mapa de datos indica el origen de cada feature clave y qué pasa si se rompe aguas arriba.\n- Está escrito qué hace el sistema cuando el modelo no está seguro (umbral, abstenerse o escalar a una persona).\n- Se describe una heurística sin ML que sirva de baseline y en qué casos bastaría con ella.",
+            "enunciado": "Diseña en un documento, sin código, el sistema completo para un caso tuyo con ML: contexto, requisitos medibles, datos, fronteras de decisión y modos de fallo.\n\n**Criterios de logro**\n\n- El documento abre con el problema, la decisión que tomará el sistema y quién la usa.\n- Hay al menos tres requisitos no funcionales medibles (latencia, costo, disponibilidad, privacidad).\n- Un mapa de datos indica el origen de cada feature clave y qué pasa si se rompe aguas arriba.\n- Está escrito qué hace el sistema cuando el modelo no está seguro (umbral, abstenerse o escalar a una persona).\n- Se describe una heurística sin ML que sirva de baseline y en qué casos bastaría con ella.",
             "pasos": [
               "Elige un caso real que conozcas donde un modelo podría decidir o sugerir algo.",
               "Escribe primero las heurísticas sin ML y qué lograrían.",
@@ -5230,7 +5830,7 @@
             "Fija semillas y congela un conjunto de evaluación: una prueba que varía en cada corrida no es una prueba."
           ],
           "practica": {
-            "enunciado": "Agrega una suite de pruebas al repositorio del tema 01, con un nivel por pieza: datos, código y modelo.\n\n**Criterios de logro:**\n\n- pytest corre en segundos, sin internet y con datos de prueba propios, sin depender de descargas.\n- Existe al menos una prueba de datos: si rompes el esquema a propósito, la suite falla.\n- Hay pruebas unitarias de las funciones de preparación y features con casos límite.\n- Hay una prueba de humo del modelo: sobre un conjunto congelado, supera el baseline.\n- Hay una prueba de comportamiento de invarianza documentada: cambiar un atributo irrelevante no cambia la salida.",
+            "enunciado": "Agrega una suite de pruebas al repositorio del tema 01, con un nivel por pieza: datos, código y modelo.\n\n**Criterios de logro**\n\n- pytest corre en segundos, sin internet y con datos de prueba propios, sin depender de descargas.\n- Existe al menos una prueba de datos: si rompes el esquema a propósito, la suite falla.\n- Hay pruebas unitarias de las funciones de preparación y features con casos límite.\n- Hay una prueba de humo del modelo: sobre un conjunto congelado, supera el baseline.\n- Hay una prueba de comportamiento de invarianza documentada: cambiar un atributo irrelevante no cambia la salida.",
             "pasos": [
               "Congela un pequeño conjunto de evaluación (30 a 100 filas) y guárdalo junto al repositorio.",
               "Escribe las pruebas de datos: esquema, rangos, nulos y frescura.",
@@ -5338,7 +5938,7 @@
             "Automatiza por niveles: primero reentrenar con un comando, luego de forma programada; publicar automáticamente llega al final."
           ],
           "practica": {
-            "enunciado": "Agrega registro de experimentos y un pipeline reproducible a tu proyecto: cada corrida queda trazada y el proceso completo corre con un comando.\n\n**Criterios de logro:**\n\n- Cada corrida registra parámetros, métricas y el commit de Git con el que se ejecutó.\n- Se registraron al menos cinco corridas variando un solo factor cada vez.\n- La corrida ganadora puede repetirse y arroja, dentro de la variación esperada, la misma métrica.\n- El pipeline completo — de datos crudos a modelo evaluado — corre con un solo comando.\n- Un breve informe compara las corridas y justifica la elección.",
+            "enunciado": "Agrega registro de experimentos y un pipeline reproducible a tu proyecto: cada corrida queda trazada y el proceso completo corre con un comando.\n\n**Criterios de logro**\n\n- Cada corrida registra parámetros, métricas y el commit de Git con el que se ejecutó.\n- Se registraron al menos cinco corridas variando un solo factor cada vez.\n- La corrida ganadora puede repetirse y arroja, dentro de la variación esperada, la misma métrica.\n- El pipeline completo — de datos crudos a modelo evaluado — corre con un solo comando.\n- Un breve informe compara las corridas y justifica la elección.",
             "pasos": [
               "Instala una herramienta de tracking local (por ejemplo MLflow) y registra tu primera corrida.",
               "Agrega el commit de Git como parámetro de cada corrida.",
@@ -5425,7 +6025,7 @@
             "Un endpoint de modelo es un servicio más: necesita latencia medida, logs y una forma de hacer rollback."
           ],
           "practica": {
-            "enunciado": "Convierte tu modelo en una API servida localmente: contrato de esquema, endpoint de predicción y una comparación escrita de lote contra API para tu caso.\n\n**Criterios de logro:**\n\n- La API responde predicciones en menos de 500 ms en tu máquina.\n- Una entrada inválida recibe un error de validación claro (por ejemplo 422) y no llega al modelo.\n- La respuesta incluye la versión del modelo junto a la probabilidad.\n- Cada respuesta queda registrada en logs con su versión y latencia.\n- Un documento breve compara lote contra API para tu caso y declara el criterio de elección.",
+            "enunciado": "Convierte tu modelo en una API servida localmente: contrato de esquema, endpoint de predicción y una comparación escrita de lote contra API para tu caso.\n\n**Criterios de logro**\n\n- La API responde predicciones en menos de 500 ms en tu máquina.\n- Una entrada inválida recibe un error de validación claro (por ejemplo 422) y no llega al modelo.\n- La respuesta incluye la versión del modelo junto a la probabilidad.\n- Cada respuesta queda registrada en logs con su versión y latencia.\n- Un documento breve compara lote contra API para tu caso y declara el criterio de elección.",
             "pasos": [
               "Define el contrato de entrada y salida con un esquema (por ejemplo Pydantic).",
               "Carga el modelo al arrancar el servicio, no en cada petición.",
@@ -5523,7 +6123,7 @@
           "id": "tema-mlia-09-06-contenedores-ci-cd",
           "titulo": "Contenedores y CI/CD",
           "minutosEstimados": 255,
-          "resumen": "«En mi máquina funciona» es el síntoma; el contenedor es la cura: una imagen que empaqueta la aplicación con su intérprete, sus dependencias y su configuración base, y que corre idéntica en tu laptop y en el servidor. Un Dockerfile describe cómo construirla: imagen base, copia del código, instalación de dependencias y comando de arranque. Cada instrucción forma una capa que se cachea; por eso se copia primero el archivo de dependencias y después el resto del código: lo que menos cambia, más arriba.\n\n```dockerfile\nFROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY src/ src/\nCMD [\"uvicorn\", \"mi_paquete.api:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n```\n\nEl segundo ingrediente es el CI/CD: una máquina limpia que, en cada cambio, ejecuta lo que un humano olvidaría. Integración continua (CI): instalar, correr las pruebas, validar los datos y construir la imagen; si algo falla, el cambio no se fusiona. Despliegue continuo (CD): la imagen que pasó las pruebas se publica en un registro y se despliega; lo que probaste es exactamente lo que corre en producción, porque la imagen no se reconstruye en el camino.\n\n```yaml\nname: ci\non: [push]\njobs:\n  pruebas:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: \"3.12\"\n      - run: pip install -r requirements.txt\n      - run: pytest\n```\n\nEn ML, el pipeline de CI puede hacer una pasada más: reentrenar con los datos vigentes y comparar la métrica contra el modelo publicado antes de aprobar. Dos reglas cierran el tema: los secretos — claves, credenciales — viven en el gestor del CI, jamás en el repositorio ni dentro de la imagen; y las versiones se fijan siempre, porque un build que descarga «lo último» no es reproducible ni auditable.",
+          "resumen": "«En mi máquina funciona» es el síntoma; el contenedor es la cura: una imagen que empaqueta la aplicación con su intérprete, sus dependencias y su configuración base, y que corre idéntica en tu laptop y en el servidor. Un Dockerfile describe cómo construirla: imagen base, copia del código, instalación de dependencias y comando de arranque. Cada instrucción forma una capa que se cachea; por eso se copia primero el archivo de dependencias y después el resto del código: lo que menos cambia, más arriba.\n\n```dockerfile\n# Etiqueta de imagen ilustrativa (a fines de 2026); fija el digest o actualiza la versión\nFROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY src/ src/\nCMD [\"uvicorn\", \"mi_paquete.api:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n```\n\nEl segundo ingrediente es el CI/CD: una máquina limpia que, en cada cambio, ejecuta lo que un humano olvidaría. Integración continua (CI): instalar, correr las pruebas, validar los datos y construir la imagen; si algo falla, el cambio no se fusiona. Despliegue continuo (CD): la imagen que pasó las pruebas se publica en un registro y se despliega; lo que probaste es exactamente lo que corre en producción, porque la imagen no se reconstruye en el camino.\n\n```yaml\n# Versiones de actions y Python ilustrativas (a fines de 2026); fíjalas por SHA o actualízalas\nname: ci\non: [push]\njobs:\n  pruebas:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: \"3.12\"\n      - run: pip install -r requirements.txt\n      - run: pytest\n```\n\nEn ML, el pipeline de CI puede hacer una pasada más: reentrenar con los datos vigentes y comparar la métrica contra el modelo publicado antes de aprobar. Dos reglas cierran el tema: los secretos — claves, credenciales — viven en el gestor del CI, jamás en el repositorio ni dentro de la imagen; y las versiones se fijan siempre, porque un build que descarga «lo último» no es reproducible ni auditable.",
           "ideasClave": [
             "Un contenedor empaqueta la aplicación con su entorno: la misma imagen corre idéntica en tu laptop y en producción.",
             "El CI es una máquina limpia que corre tus pruebas en cada cambio: si no pasan, no se fusiona.",
@@ -5532,7 +6132,7 @@
             "Para ML, el CI también puede reentrenar y comparar contra el modelo vigente antes de publicar."
           ],
           "practica": {
-            "enunciado": "Dockeriza la API del tema 05 y automatiza su verificación: un workflow de CI que corra las pruebas y construya la imagen, y la imagen publicada en un registro público.\n\n**Criterios de logro:**\n\n- docker build y docker run levantan la API y responden igual que en tu máquina.\n- El Dockerfile fija versiones y usa .dockerignore para no copiar de más.\n- En tu repositorio de GitHub, el workflow corre las pruebas y construye la imagen en cada push.\n- Romper una prueba a propósito deja el workflow en rojo y bloquea la fusión.\n- La imagen quedó publicada en un registro público con etiqueta de versión.",
+            "enunciado": "Dockeriza la API del tema 05 y automatiza su verificación: un workflow de CI que corra las pruebas y construya la imagen, y la imagen publicada en un registro público.\n\n**Criterios de logro**\n\n- docker build y docker run levantan la API y responden igual que en tu máquina.\n- El Dockerfile fija versiones y usa .dockerignore para no copiar de más.\n- En tu repositorio de GitHub, el workflow corre las pruebas y construye la imagen en cada push.\n- Romper una prueba a propósito deja el workflow en rojo y bloquea la fusión.\n- La imagen quedó publicada en un registro público con etiqueta de versión.",
             "pasos": [
               "Escribe un Dockerfile mínimo para la API del tema 05 y pruébalo localmente.",
               "Crea el workflow de GitHub Actions con pasos de instalación, pytest y build de la imagen.",
@@ -5619,7 +6219,7 @@
             "Guarda qué versión respondió cada predicción: sin ese registro no puedes auditar ni volver atrás."
           ],
           "practica": {
-            "enunciado": "Agrega observabilidad mínima y detección de deriva a tu proyecto: logs estructurados, comparación de distribuciones contra el entrenamiento y un plan de reentrenamiento escrito.\n\n**Criterios de logro:**\n\n- Cada respuesta queda logueada con versión del modelo, probabilidad y latencia.\n- Un script compara las distribuciones de entrada recientes contra el set de entrenamiento, columna por columna.\n- La deriva simulada (otra distribución en las entradas) dispara la alerta, y sin deriva no dispara nada.\n- Un breve documento distingue deriva de datos y de concepto con un ejemplo de tu caso.\n- Hay un plan escrito de reentrenamiento: qué lo dispara, quién lo aprueba y qué pruebas debe pasar.",
+            "enunciado": "Agrega observabilidad mínima y detección de deriva a tu proyecto: logs estructurados, comparación de distribuciones contra el entrenamiento y un plan de reentrenamiento escrito.\n\n**Criterios de logro**\n\n- Cada respuesta queda logueada con versión del modelo, probabilidad y latencia.\n- Un script compara las distribuciones de entrada recientes contra el set de entrenamiento, columna por columna.\n- La deriva simulada (otra distribución en las entradas) dispara la alerta, y sin deriva no dispara nada.\n- Un breve documento distingue deriva de datos y de concepto con un ejemplo de tu caso.\n- Hay un plan escrito de reentrenamiento: qué lo dispara, quién lo aprueba y qué pruebas debe pasar.",
             "pasos": [
               "Agrega logs estructurados a la API del tema 05: versión, predicción y latencia.",
               "Genera tráfico de prueba: primero con la distribución original y luego con una alterada.",
@@ -5696,7 +6296,7 @@
           "id": "tema-mlia-09-08-seguridad-cadena-suministro-ml",
           "titulo": "Seguridad de la cadena de suministro de ML",
           "minutosEstimados": 270,
-          "resumen": "Tu sistema no empieza desde cero: depende de decenas de librerías, un dataset y al menos un modelo que alguien más publicó. Esa colección de piezas de terceros es la cadena de suministro, y cada eslabón es una puerta de entrada. La edición 2025 del OWASP Top 10 lo reconoce explícitamente: los fallos de cadena de suministro entraron directo al tercer puesto de los riesgos más críticos de aplicaciones.\n\nLos riesgos concretos del ML: paquete malicioso o suplantado (un nombre casi igual al popular en el registro público); una versión comprometida que ya está fijada en tus requirements; un modelo que ejecuta código al cargarse — los formatos de serialización genéricos de Python (pickle y amigos) contienen código arbitrario que se ejecuta en tu proceso cuando los abres; y un dataset envenenado, que mete el problema en el entrenamiento, donde ninguna prueba de despliegue lo va a ver.\n\nLas defensas son aburridas y funcionan. Inventario y justificación: cada dependencia con versión exacta y una razón de existir; lo que no se justifica, se elimina. Fijación: lockfiles y versiones exactas, porque un build que resuelve «lo último» no es reproducible ni auditable. Formato seguro: para pesos de modelos, prefiere formatos que solo contienen tensores frente a archivos con código ejecutable; si tienes que cargar un formato con código, hazlo en un entorno aislado y solo de fuentes que verificaste. Escaneo automático de dependencias e imágenes en el CI, en cada cambio. Y procedencia documentada: quién publica el modelo o dataset, con qué licencia y qué restricciones de uso.\n\nEl principio que ata todo: la confianza se verifica, no se hereda. «Lo subió una cuenta con muchos seguidores» no es verificación; lo son una fuente conocida, una licencia leída, un formato seguro y un escaneo que corre solo. Una hora de auditoría evita la semana de incidente.",
+          "resumen": "Tu sistema no empieza desde cero: depende de decenas de librerías, un dataset y al menos un modelo que alguien más publicó. Esa colección de piezas de terceros es la cadena de suministro, y cada eslabón es una puerta de entrada. La edición 2025 del OWASP Top 10 recoge explícitamente los fallos en la cadena de suministro de software (Software Supply Chain Failures) entre los riesgos críticos de seguridad en aplicaciones, y en sistemas de ML esa superficie crece todavía más al incorporar pesos preentrenados y datasets externos.\n\nLos riesgos concretos del ML: paquete malicioso o suplantado (un nombre casi igual al popular en el registro público); una versión comprometida que ya está fijada en tus requirements; un modelo que ejecuta código al cargarse — los formatos de serialización genéricos de Python (pickle y amigos) contienen código arbitrario que se ejecuta en tu proceso cuando los abres; y un dataset envenenado, que mete el problema en el entrenamiento, donde ninguna prueba de despliegue lo va a ver.\n\nLas defensas son aburridas y funcionan. Inventario y justificación: cada dependencia con versión exacta y una razón de existir; lo que no se justifica, se elimina. Fijación: lockfiles y versiones exactas, porque un build que resuelve «lo último» no es reproducible ni auditable. Formato seguro: para pesos de modelos, prefiere formatos que solo contienen tensores frente a archivos con código ejecutable; si tienes que cargar un formato con código, hazlo en un entorno aislado y solo de fuentes que verificaste. Escaneo automático de dependencias e imágenes en el CI, en cada cambio. Y procedencia documentada: quién publica el modelo o dataset, con qué licencia y qué restricciones de uso.\n\nEl principio que ata todo: la confianza se verifica, no se hereda. «Lo subió una cuenta con muchos seguidores» no es verificación; lo son una fuente conocida, una licencia leída, un formato seguro y un escaneo que corre solo. Una hora de auditoría evita la semana de incidente.",
           "ideasClave": [
             "Cada dependencia — librería, dataset o modelo de terceros — es una puerta de entrada que hay que verificar.",
             "Cargar un modelo puede ejecutar código: desconfía de formatos de serialización arbitrarios de fuentes desconocidas.",
@@ -5705,7 +6305,7 @@
             "El CI es el lugar para escanear dependencias e imágenes, automáticamente, en cada cambio."
           ],
           "practica": {
-            "enunciado": "Audita la cadena de suministro de tu proyecto: inventario de dependencias, procedencia documentada del dataset y del modelo, y escaneo automático activado.\n\n**Criterios de logro:**\n\n- El repositorio tiene versiones exactas de cada dependencia (lockfile o equivalentes fijados).\n- Cada dependencia está justificada en una línea del README y las innecesarias se eliminaron.\n- La procedencia del dataset y del modelo está documentada: fuente, autor, licencia y formato de los pesos.\n- Un escaneo automático de dependencias corre en el CI y sus hallazgos están atendidos o agendados.\n- Queda escrito qué formato de modelo usas y por qué es seguro cargarlo.",
+            "enunciado": "Audita la cadena de suministro de tu proyecto: inventario de dependencias, procedencia documentada del dataset y del modelo, y escaneo automático activado.\n\n**Criterios de logro**\n\n- El repositorio tiene versiones exactas de cada dependencia (lockfile o equivalentes fijados).\n- Cada dependencia está justificada en una línea del README y las innecesarias se eliminaron.\n- La procedencia del dataset y del modelo está documentada: fuente, autor, licencia y formato de los pesos.\n- Un escaneo automático de dependencias corre en el CI y sus hallazgos están atendidos o agendados.\n- Queda escrito qué formato de modelo usas y por qué es seguro cargarlo.",
             "pasos": [
               "Lista cada dependencia con su versión y para qué sirve.",
               "Elimina las que no uses y fija versiones exactas de las demás.",
@@ -5734,7 +6334,7 @@
                 "lastVerified": "2026-12-04"
               },
               "idioma": "en",
-              "descripcion": "El estándar de referencia de seguridad de aplicaciones; su edición 2025 eleva la cadena de suministro al tercer riesgo más crítico."
+              "descripcion": "El estándar de referencia de seguridad de aplicaciones; su edición 2025 incluye explícitamente los fallos de cadena de suministro de software entre los riesgos críticos."
             },
             {
               "titulo": "OWASP Cheat Sheet Series",
@@ -5799,7 +6399,7 @@
             "Ante un leaderboard, pregunta: qué mide, con qué datos, de qué fecha y qué tan parecido es a tu problema."
           ],
           "practica": {
-            "enunciado": "Pon a prueba un benchmark conocido con tus propias manos: reproduce una muestra con un modelo gratuito o local y compárala con los resultados publicados.\n\n**Criterios de logro:**\n\n- Un archivo con 10 o más preguntas del benchmark, la respuesta del modelo y tu veredicto.\n- Tu puntaje calculado y comparado con el publicado, con las diferencias anotadas.\n- Tres hipótesis que expliquen la brecha (versión del modelo, formato del prompt, contaminación del benchmark).\n- Una conclusión escrita: cuánta confianza le darías a ese benchmark para un caso como el tuyo y por qué.",
+            "enunciado": "Pon a prueba un benchmark conocido con tus propias manos: reproduce una muestra con un modelo gratuito o local y compárala con los resultados publicados.\n\n**Criterios de logro**\n\n- Un archivo con 10 o más preguntas del benchmark, la respuesta del modelo y tu veredicto.\n- Tu puntaje calculado y comparado con el publicado, con las diferencias anotadas.\n- Tres hipótesis que expliquen la brecha (versión del modelo, formato del prompt, contaminación del benchmark).\n- Una conclusión escrita: cuánta confianza le darías a ese benchmark para un caso como el tuyo y por qué.",
             "pasos": [
               "Elige un benchmark público de conocimiento o razonamiento y lee su documentación.",
               "Selecciona 10 o más preguntas y respóndelas con un modelo gratuito o local, sin cambiar el prompt de fábrica.",
@@ -5886,7 +6486,7 @@
             "El error más caro no es mal evaluar, es no evaluar: sin casos de prueba, cada ajuste es una apuesta ciega."
           ],
           "practica": {
-            "enunciado": "Construye la evaluación de tu propia aplicación — la del módulo 07 o un caso propio — y úsala para comparar dos versiones con un LLM como juez.\n\n**Criterios de logro:**\n\n- Un archivo con 15 o más casos de uso real, cada uno con salida esperada o criterios.\n- Una rúbrica de 3 a 5 criterios verificables, escrita antes de generar las salidas.\n- Una tabla comparando dos versiones con el porcentaje de criterios cumplidos por cada una.\n- El acuerdo entre tu juicio humano y el del LLM juez, medido sobre al menos 10 salidas.\n- Una conclusión: qué versión publicarías y qué debilidad tiene tu propio método de evaluación.",
+            "enunciado": "Construye la evaluación de tu propia aplicación — la del módulo 07 o un caso propio — y úsala para comparar dos versiones con un LLM como juez.\n\n**Criterios de logro**\n\n- Un archivo con 15 o más casos de uso real, cada uno con salida esperada o criterios.\n- Una rúbrica de 3 a 5 criterios verificables, escrita antes de generar las salidas.\n- Una tabla comparando dos versiones con el porcentaje de criterios cumplidos por cada una.\n- El acuerdo entre tu juicio humano y el del LLM juez, medido sobre al menos 10 salidas.\n- Una conclusión: qué versión publicarías y qué debilidad tiene tu propio método de evaluación.",
             "pasos": [
               "Reúne 15 o más entradas reales o realistas para tu sistema.",
               "Escribe la rúbrica antes de generar salidas.",
@@ -5973,7 +6573,7 @@
             "No pegues datos sensibles en servicios de terceros: todo lo que sale de tu control puede quedar del lado de alguien más."
           ],
           "practica": {
-            "enunciado": "Construye un mini laboratorio de inyección: una app de juguete con LLM, cinco ataques diseñados por ti y dos defensas que se puedan comparar.\n\n**Criterios de logro:**\n\n- Un registro de los cinco ataques con lo que logró cada uno antes de las defensas.\n- Al menos una defensa por permisos (limitar herramientas o exigir confirmación), no solo texto en el prompt.\n- La comparación antes y después: qué ataques dejaron de funcionar y cuál sobrevivió.\n- Un informe breve con la lista de permisos mínimos de la versión real.",
+            "enunciado": "Construye un mini laboratorio de inyección: una app de juguete con LLM, cinco ataques diseñados por ti y dos defensas que se puedan comparar.\n\n**Criterios de logro**\n\n- Un registro de los cinco ataques con lo que logró cada uno antes de las defensas.\n- Al menos una defensa por permisos (limitar herramientas o exigir confirmación), no solo texto en el prompt.\n- La comparación antes y después: qué ataques dejaron de funcionar y cuál sobrevivió.\n- Un informe breve con la lista de permisos mínimos de la versión real.",
             "pasos": [
               "Construye o simula una app de resumen de correos con una herramienta ficticia de envío.",
               "Diseña cinco ataques: dos directos en el chat y tres escondidos en el texto a resumir.",
@@ -6051,16 +6651,16 @@
           "id": "tema-mlia-10-04-sesgos-equidad",
           "titulo": "Sesgos y equidad",
           "minutosEstimados": 135,
-          "resumen": "Un modelo aprende patrones del pasado, y el pasado viene con sus injusticias incluidas. Si históricamente se aprobaron menos créditos a un grupo, el clasificador lo aprende como patrón; y quitar la variable protegida no lo arregla, porque otras variables actúan como sustitutos: el código postal se correlaciona con la etnia en muchas ciudades, la historia laboral con el género. El sesgo entra además por otras puertas: de medición, cuando la variable no mide lo que crees (las detenciones no miden el delito), y de representación, cuando un grupo apenas aparece en los datos y el modelo simplemente lo predice peor.\n\n«Equidad» no es una métrica sino una familia que se contradice. Paridad demográfica (mismas tasas de aprobación por grupo), igualdad de oportunidad (mismos errores entre quienes sí cumplen) y calibración (la probabilidad significa lo mismo en todos los grupos) no pueden garantizarse a la vez, salvo casos ideales. Elegir cuál prima es una decisión de valores y de negocio, no solo técnica: hay que tomarla explícitamente, con la gente responsable, y dejarla escrita.\n\nLa práctica mínima que esto exige es conocida: medir por subgrupo. Un accuracy global del 95% convive sin problema con un 70% en la minoría más pequeña; el promedio esconde lo que la tabla por grupo muestra. Después vienen las decisiones de producto: mejorar los datos (representación, etiquetado), ajustar umbrales o reconocer que el sistema no debe decidir esa cosa.\n\nPara los LLMs el problema no desaparece: heredan sesgos del preentrenamiento y de los ajustes, y en tu aplicación aparecen en tonos, ejemplos y supuestos. Se prueban con sets controlados — mismos pedidos cambiando solo el atributo protegido — y se documentan. En todos los casos vale la misma regla de oro de la auditoría: lo que no está medido ni escrito no se puede defender. La documentación del modelo — qué datos, qué pruebas por grupo, qué limitaciones — es parte del entregable, no un adorno.",
+          "resumen": "Un modelo aprende patrones del pasado, y el pasado viene con sus injusticias incluidas. Si históricamente se aprobaron menos créditos a un grupo, el clasificador lo aprende como patrón; y quitar la variable protegida no lo arregla, porque otras variables actúan como sustitutos: el código postal se correlaciona con la etnia en muchas ciudades, la historia laboral con el género. El sesgo entra además por otras puertas: de medición, cuando la variable no mide lo que crees (las detenciones no miden el delito), y de representación, cuando un grupo apenas aparece en los datos y el modelo simplemente lo predice peor.\n\n«Equidad» no es una métrica sino una familia que se contradice. Paridad demográfica (mismas tasas de aprobación por grupo), igualdad de oportunidad (mismas tasas de acierto entre quienes sí cumplen) y calibración (una misma probabilidad predicha corresponde a la misma frecuencia real en todos los grupos) entran en tensión matemática: como muestran los teoremas de imposibilidad de Kleinberg y Chouldechova, cuando las tasas base difieren entre grupos y el clasificador no es perfecto, no pueden satisfacerse a la vez. Elegir cuál prima es una decisión de valores y de negocio, no solo técnica: hay que tomarla explícitamente, con la gente responsable, y dejarla escrita.\n\nLa práctica mínima que esto exige es conocida: medir por subgrupo. Un accuracy global del 95% convive sin problema con un 70% en la minoría más pequeña; el promedio esconde lo que la tabla por grupo muestra. Después vienen las decisiones de producto: mejorar los datos (representación, etiquetado), ajustar umbrales o reconocer que el sistema no debe decidir esa cosa.\n\nPara los LLMs el problema no desaparece: heredan sesgos del preentrenamiento y de los ajustes, y en tu aplicación aparecen en tonos, ejemplos y supuestos. Se prueban con sets controlados — mismos pedidos cambiando solo el atributo protegido — y se documentan. En todos los casos vale la misma regla de oro de la auditoría: lo que no está medido ni escrito no se puede defender. La documentación del modelo — qué datos, qué pruebas por grupo, qué limitaciones — es parte del entregable, no un adorno.",
           "ideasClave": [
             "El modelo replica el patrón de sus datos, sesgos incluidos; quitar la variable protegida no arregla nada porque otras actúan como sustitutos.",
-            "No hay una métrica de equidad única: varias definiciones son incompatibles; elegirlas es una decisión de valores que hay que declarar.",
+            "No hay una métrica de equidad única: cuando las tasas base difieren entre grupos y el clasificador no es perfecto, varias definiciones son matemáticamente incompatibles; elegir cuál priorizar es una decisión de valores que hay que declarar.",
             "Mide por subgrupo: un buen promedio puede esconder errores muy desiguales.",
             "El sesgo también entra por medición (la variable no mide lo que crees) y por representación (un grupo apenas aparece en los datos).",
             "Documenta limitaciones y pruebas por grupo junto al modelo: lo que no está escrito no se puede auditar."
           ],
           "practica": {
-            "enunciado": "Mide la equidad de un clasificador real: entrena sobre un dataset público con atributo protegido, compara métricas por grupo y muestra dónde chocan dos definiciones de equidad.\n\n**Criterios de logro:**\n\n- Un notebook o script con el clasificador entrenado y las métricas globales.\n- Una tabla de tasa de aprobación y de error por grupo protegido.\n- La demostración del conflicto entre dos definiciones de equidad aplicadas al mismo modelo.\n- El efecto de quitar (o mantener) la variable protegida, medido y no asumido.\n- Una decisión de equidad declarada por escrito con su justificación.",
+            "enunciado": "Mide la equidad de un clasificador real: entrena sobre un dataset público con atributo protegido, compara métricas por grupo y muestra dónde chocan dos definiciones de equidad.\n\n**Criterios de logro**\n\n- Un notebook o script con el clasificador entrenado y las métricas globales.\n- Una tabla de tasa de aprobación y de error por grupo protegido.\n- La demostración del conflicto entre dos definiciones de equidad aplicadas al mismo modelo.\n- El efecto de quitar (o mantener) la variable protegida, medido y no asumido.\n- Una decisión de equidad declarada por escrito con su justificación.",
             "pasos": [
               "Elige un dataset público con un atributo protegido (por ejemplo el de crédito alemán de UCI).",
               "Entrena un clasificador simple y reporta las métricas globales.",
@@ -6117,16 +6717,16 @@
           "id": "tema-mlia-10-05-privacidad-derechos-autor",
           "titulo": "Privacidad y derechos de autor",
           "minutosEstimados": 135,
-          "resumen": "Dos preguntas legales atraviesan cualquier sistema con IA, y conviene responderlas antes de que las responda un incidente. La primera es la privacidad. Los modelos pueden memorizar: se ha documentado repetidamente que los modelos de lenguaje grandes reproducen, en circunstancias raras, fragmentos literales de sus datos de entrenamiento. Si tu pipeline mezcla datos personales con entrenamiento o ajuste fino, cada copia del modelo es un archivo con esos datos dentro, con vida más larga que cualquier base de datos. Y el segundo frente es el viaje: los datos que envías a un servicio de terceros están sujetos a sus términos — quién puede verlos, cuánto se retienen, si se usan para entrenar — y esos términos cambian; léelos con fecha y vuelve a leerlos de vez en cuando.\n\nEn tu propia aplicación, la receta es minimizar: recoger lo mínimo indispensable, anonimizar o pseudonimizar antes de procesar, limitar la retención con borrado real y controlar qué sale en logs y salidas — el log que guarda prompts completos suele ser la fuga más fácil de prevenir.\n\nLa segunda pregunta son los derechos de autor, y aquí la honestidad primero: la legalidad del entrenamiento con obras protegidas está en litigio en varias jurisdicciones y, a fines de 2026, no hay veredicto cerrado; la Unión Europea exige transparencia sobre los datos de entrenamiento. Para quien construye aplicaciones, lo accionable hoy es concreto: revisar la licencia de cada dataset y de cada modelo — los pesos «abiertos» a veces traen restricciones de uso comercial o de campo —, no incrustar ni reproducir contenido ajeno sin permiso, y hacer que el sistema cite fuentes cuando se apoya en documentos. Las citas no resuelven el fondo legal, pero bajan el riesgo y mejoran la verificabilidad.\n\nEl mínimo profesional: una tabla con cada dato, dataset y modelo, su origen, su licencia y su destino. Si esa tabla no existe, nadie — ni tú — sabe qué hay dentro del sistema.",
+          "resumen": "Dos preguntas legales atraviesan cualquier sistema con IA, y conviene responderlas antes de que las responda un incidente. La primera es la privacidad. Los modelos pueden memorizar parte de los datos con los que se entrenan: bajo ciertas condiciones —sobre todo con ejemplos repetidos o atípicos—, existe riesgo de que filtren o reproduzcan fragmentos muy cercanos a su entrenamiento. Si tu pipeline mezcla datos personales con entrenamiento o ajuste fino, cada copia del modelo es un archivo con ese riesgo de fuga dentro, con vida más larga que cualquier base de datos. Y el segundo frente es el viaje: los datos que envías a un servicio de terceros están sujetos a sus términos — quién puede verlos, cuánto se retienen, si se usan para entrenar — y esos términos cambian; léelos con fecha y vuelve a leerlos de vez en cuando.\n\nEn tu propia aplicación, la receta es minimizar: recoger lo mínimo indispensable, anonimizar o pseudonimizar antes de procesar, limitar la retención con borrado real y controlar qué sale en logs y salidas — el log que guarda prompts completos suele ser la fuga más fácil de prevenir.\n\nLa segunda pregunta son los derechos de autor, y aquí la honestidad primero: la legalidad del entrenamiento con obras protegidas sigue en litigio en varias jurisdicciones y, a fines de 2026, no hay un criterio uniforme cerrado; marcos regulatorios como la Ley de IA de la Unión Europea han introducido obligaciones de transparencia sobre los resúmenes de datos usados en modelos de propósito general, cuyo alcance conviene revisar en la normativa vigente. Para quien construye aplicaciones, lo accionable hoy es concreto: revisar la licencia de cada dataset y de cada modelo — los pesos «abiertos» a veces traen restricciones de uso comercial o de campo —, no incrustar ni reproducir contenido ajeno sin permiso, y hacer que el sistema cite fuentes cuando se apoya en documentos. Las citas no resuelven el fondo legal, pero bajan el riesgo y mejoran la verificabilidad.\n\nEl mínimo profesional: una tabla con cada dato, dataset y modelo, su origen, su licencia y su destino. Si esa tabla no existe, nadie — ni tú — sabe qué hay dentro del sistema.",
           "ideasClave": [
-            "Memorización: los modelos pueden reproducir fragmentos de sus datos de entrenamiento; trata los datos personales como un riesgo de fuga de largo plazo.",
+            "Memorización: existe riesgo de que un modelo filtre o reproduzca información de sus datos de entrenamiento; trata los datos personales como un riesgo de fuga a largo plazo.",
             "Antes de enviar datos a un servicio de terceros, lee sus términos: quién los ve, cuánto se guardan y si se usan para entrenar; y vuelve a leerlos con fecha.",
             "Minimiza y protege: recoge lo mínimo, anonimiza antes de procesar y define retención con borrado real.",
             "Los derechos de autor del entrenamiento están en litigio (a fines de 2026): para tu app, lo accionable son las licencias de datasets y modelos y no reproducir contenido ajeno.",
             "Los pesos «abiertos» no siempre son libres: la licencia puede restringir el uso comercial o exigir atribución."
           ],
           "practica": {
-            "enunciado": "Audita la privacidad y las licencias de tu proyecto — el del módulo 07 o el del 09 — y deja la tabla que permita responder qué hay dentro del sistema.\n\n**Criterios de logro:**\n\n- Una tabla de datos personales que toca tu sistema: dónde entra, dónde queda y cuánto se retiene.\n- Los términos del proveedor externo citados con fecha de consulta.\n- Las licencias de cada dataset y modelo documentadas con enlace y restricciones.\n- Tres mitigaciones concretas priorizadas (minimizar, filtrar, retención).\n- Un párrafo final: qué datos nunca deberían salir de tu control.",
+            "enunciado": "Audita la privacidad y las licencias de tu proyecto — el del módulo 07 o el del 09 — y deja la tabla que permita responder qué hay dentro del sistema.\n\n**Criterios de logro**\n\n- Una tabla de datos personales que toca tu sistema: dónde entra, dónde queda y cuánto se retiene.\n- Los términos del proveedor externo citados con fecha de consulta.\n- Las licencias de cada dataset y modelo documentadas con enlace y restricciones.\n- Tres mitigaciones concretas priorizadas (minimizar, filtrar, retención).\n- Un párrafo final: qué datos nunca deberían salir de tu control.",
             "pasos": [
               "Enumera cada dato personal que tu sistema procesa y su destino.",
               "Lee los términos del proveedor de LLM que usas y guarda la fecha de la consulta.",
@@ -6203,16 +6803,16 @@
           "id": "tema-mlia-10-06-impacto-laboral-regulacion",
           "titulo": "Impacto laboral y regulación",
           "minutosEstimados": 120,
-          "resumen": "El impacto laboral de la IA generativa se mide mejor por tareas que por profesiones: los estudios de exposición encuentran que una fracción grande de las tareas de oficina — redactar, resumir, analizar, atender consultas — puede hacerse o acelerarse con estos modelos, mientras las tareas físicas y las de relación presencial quedan menos expuestas. La evidencia de efectos reales hasta 2025-2026 muestra sobre todo cambios de productividad y redistribución dentro de los equipos, no desaparición masiva de oficios; es evidencia joven que seguirá corrigiéndose, así que cita fecha cada vez que la repitas.\n\nQuien construye el sistema toma las decisiones concretas. Automatizar no es lo mismo que asistir: un sistema que decide — aprueba o rechaza — concentra el impacto y exige controles; uno que asiste — borrador, resumen, sugerencia — redistribuye el trabajo y pide rediseñar roles. La transparencia es la obligación más extendida: si una persona puede creer que habla con un humano, hay que decirle que es un modelo, y las decisiones automatizadas relevantes suelen requerir explicación y revisión humana.\n\nSobre regulación, el marco que marca la tendencia es la Ley de IA de la Unión Europea, aprobada en 2024: ordena los sistemas por niveles de riesgo — prohibido, alto riesgo, riesgo limitado, mínimo — con obligaciones crecientes de documentación, calidad de datos y supervisión humana, y un calendario escalonado que sigue desplegándose (a fines de 2026, las obligaciones principales ya aplican). Fuera de la UE la regulación avanza desigual y cambia rápido: verifica la vigente en tu jurisdicción antes de lanzar.\n\nLo duradero no son los artículos sino los principios que todos los marcos repiten: proporcionalidad al riesgo, transparencia con las personas afectadas, supervisión humana donde el daño es serio y trazabilidad de las decisiones. Si tu sistema cumple esos cuatro aunque la ley local todavía no lo pida, estarás antes que la regulación, que es donde conviene estar.",
+          "resumen": "El impacto laboral de la IA generativa se mide mejor por tareas que por profesiones: los estudios de exposición encuentran que una fracción grande de las tareas de oficina — redactar, resumir, analizar, atender consultas — puede hacerse o acelerarse con estos modelos, mientras las tareas físicas y las de relación presencial quedan menos expuestas. La evidencia de efectos reales hasta 2025-2026 muestra sobre todo cambios de productividad y redistribución dentro de los equipos, no desaparición masiva de oficios; es evidencia joven que seguirá corrigiéndose, así que cita fecha cada vez que la repitas.\n\nQuien construye el sistema toma las decisiones concretas. Automatizar no es lo mismo que asistir: un sistema que decide — aprueba o rechaza — concentra el impacto y exige controles; uno que asiste — borrador, resumen, sugerencia — redistribuye el trabajo y pide rediseñar roles. La transparencia es la obligación más extendida: si una persona puede creer que habla con un humano, hay que decirle que es un modelo, y las decisiones automatizadas relevantes suelen requerir explicación y revisión humana.\n\nSobre regulación, el marco que marca la tendencia es la Ley de IA de la Unión Europea, aprobada en 2024 con aplicación escalonada por obligaciones entre 2025 y 2027: ordena los sistemas por niveles de riesgo — prohibido, alto riesgo, riesgo limitado, mínimo — con exigencias crecientes de documentación, calidad de datos y supervisión humana que entran en vigor por fases (prácticas prohibidas y reglas para modelos de propósito general primero, y obligaciones de alto riesgo después, según el calendario oficial). Fuera de la UE la regulación avanza desigual y cambia rápido: verifica la vigente en tu jurisdicción antes de lanzar.\n\nLo duradero no son los artículos sino los principios que todos los marcos repiten: proporcionalidad al riesgo, transparencia con las personas afectadas, supervisión humana donde el daño es serio y trazabilidad de las decisiones. Si tu sistema cumple esos cuatro aunque la ley local todavía no lo pida, estarás antes que la regulación, que es donde conviene estar.",
           "ideasClave": [
             "El impacto medido hasta ahora es sobre tareas y productividad, no sobre desaparición de profesiones: revisa la evidencia con fecha antes de afirmar.",
             "Diseñar es decidir: automatizar la decisión y asistirla tienen consecuencias distintas para la gente que trabaja con el sistema.",
-            "La Ley de IA de la UE (aprobada en 2024) ordena por riesgo: más riesgo, más obligaciones de documentación y transparencia; su calendario sigue desplegándose.",
+            "La Ley de IA de la UE (aprobada en 2024) ordena por riesgo y se aplica de forma escalonada por obligaciones entre 2025 y 2027.",
             "La regulación cambia rápido y difiere por país: verifica la vigente antes de lanzar; los principios duran más que los artículos.",
             "Si un usuario puede creer que habla con una persona, dilo: la transparencia es la obligación más extendida."
           ],
           "practica": {
-            "enunciado": "Escribe una nota de impacto para un proceso real — el de tu trabajo o uno conocido —: qué tareas expone a la IA generativa, qué decidirías automatizar y qué regulación y transparencias aplicarían.\n\n**Criterios de logro:**\n\n- La clasificación de ocho o más tareas del proceso elegido (automatizable, asistible, humano central).\n- Una decisión de diseño explícita: qué se automatiza, qué se asiste y qué no.\n- La lista de obligaciones de transparencia que aplicarían al sistema.\n- La regulación relevante identificada con fuente oficial y fecha de consulta.",
+            "enunciado": "Escribe una nota de impacto para un proceso real — el de tu trabajo o uno conocido —: qué tareas expone a la IA generativa, qué decidirías automatizar y qué regulación y transparencias aplicarían.\n\n**Criterios de logro**\n\n- La clasificación de ocho o más tareas del proceso elegido (automatizable, asistible, humano central).\n- Una decisión de diseño explícita: qué se automatiza, qué se asiste y qué no.\n- La lista de obligaciones de transparencia que aplicarían al sistema.\n- La regulación relevante identificada con fuente oficial y fecha de consulta.",
             "pasos": [
               "Elige un proceso que conozcas y desgájalo en tareas concretas.",
               "Clasifica cada tarea frente a la IA generativa actual.",

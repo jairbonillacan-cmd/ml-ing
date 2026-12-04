@@ -140,7 +140,9 @@ export function BibliotecaRecursos({
       />
 
       <VStack gap={3}>
-        {grupos.map((grupo) => (
+        {grupos
+          .filter((g) => g.opciones.filter((o) => o.conteo > 0).length >= 2)
+          .map((grupo) => (
           <VStack key={grupo.id} gap={1.5}>
             <Text type="label" color="secondary">
               {grupo.etiqueta}

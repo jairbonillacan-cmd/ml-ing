@@ -12,7 +12,10 @@ import {
 import {Text} from '@astryxdesign/core/Text';
 import {usePathname} from 'next/navigation';
 import type {ReactNode} from 'react';
-import {PanelProgresoPreferencias} from '@/components/PanelProgresoPreferencias';
+import {
+  PanelProgresoPreferencias,
+  PreferenciasDialogProvider,
+} from '@/components/PanelProgresoPreferencias';
 import {
   BotonPaletaComandos,
   PaletaComandosProvider,
@@ -68,69 +71,69 @@ export function AppFrame({
 
   return (
     <PaletaComandosProvider rutas={comandosRutas} temas={comandosTemas}>
-      <AppShell
-        height="auto"
-        contentPadding={6}
-        sideNav={
-          <SideNav
-            header={
-              <SideNavHeading
-                heading="ML-ING"
-                subheading="Aprende a tu ritmo"
-                headingHref="/"
-              />
-            }
-            topContent={<BotonPaletaComandos label="Salto rápido" variant="secondary" size="sm" width="100%" />}
-            footer={<PanelProgresoPreferencias variant="ghost" size="sm" width="100%" />}
-          >
-            <SideNavSection title="Panorama">
-              <SideNavItem label="Inicio" href="/" isSelected={pathname === '/'} />
-              <SideNavItem
-                label="Estudiar (0–5)"
-                href="/estudiar"
-                isSelected={pathname === '/estudiar' || pathname.startsWith('/estudiar/')}
-              />
-              <SideNavItem
-                label="Buscar"
-                href="/buscar"
-                icon="search"
-                selectedIcon="search"
-                isSelected={pathname === '/buscar' || pathname.startsWith('/buscar/')}
-              />
-              <SideNavItem
-                label="Recursos"
-                href="/recursos"
-                isSelected={pathname === '/recursos' || pathname.startsWith('/recursos/')}
-              />
-            </SideNavSection>
-            {secciones.map((seccion) => (
-              <SideNavSection key={seccion.titulo} title={seccion.titulo}>
-                {seccion.rutas.map((ruta) => {
-                  const av = avanceDeTemas(estado, ruta.temaIds);
-                  const pct = Math.round(av.ratio * 100);
-                  return (
-                    <SideNavItem
-                      key={ruta.id}
-                      label={ruta.nombre}
-                      href={ruta.href}
-                      isSelected={rutaActivaId === ruta.id}
-                      endContent={
-                        av.completados > 0 ? (
-                          <Text type="supporting" color="secondary" hasTabularNumbers>
-                            {pct}%
-                          </Text>
-                        ) : undefined
-                      }
-                    />
-                  );
-                })}
+      <PreferenciasDialogProvider>
+        <AppShell
+          height="auto"
+          contentPadding={6}
+          sideNav={
+            <SideNav
+              header={
+                <SideNavHeading
+                  heading="ML-ING"
+                  subheading="Aprende a tu ritmo"
+                  headingHref="/"
+                />
+              }
+              topContent={<BotonPaletaComandos label="Salto rápido" variant="secondary" size="sm" width="100%" />}
+              footer={<PanelProgresoPreferencias variant="ghost" size="sm" width="100%" />}
+            >
+              <SideNavSection title="Panorama">
+                <SideNavItem label="Inicio" href="/" isSelected={pathname === '/'} />
+                <SideNavItem
+                  label="Estudiar (0–5)"
+                  href="/estudiar"
+                  isSelected={pathname === '/estudiar' || pathname.startsWith('/estudiar/')}
+                />
+                <SideNavItem
+                  label="Buscar"
+                  href="/buscar"
+                  isSelected={pathname === '/buscar' || pathname.startsWith('/buscar/')}
+                />
+                <SideNavItem
+                  label="Recursos"
+                  href="/recursos"
+                  isSelected={pathname === '/recursos' || pathname.startsWith('/recursos/')}
+                />
               </SideNavSection>
-            ))}
-          </SideNav>
-        }
-      >
-        {children}
-      </AppShell>
+              {secciones.map((seccion) => (
+                <SideNavSection key={seccion.titulo} title={seccion.titulo}>
+                  {seccion.rutas.map((ruta) => {
+                    const av = avanceDeTemas(estado, ruta.temaIds);
+                    const pct = Math.round(av.ratio * 100);
+                    return (
+                      <SideNavItem
+                        key={ruta.id}
+                        label={ruta.nombre}
+                        href={ruta.href}
+                        isSelected={rutaActivaId === ruta.id}
+                        endContent={
+                          av.completados > 0 ? (
+                            <Text type="supporting" color="secondary" hasTabularNumbers>
+                              {pct}%
+                            </Text>
+                          ) : undefined
+                        }
+                      />
+                    );
+                  })}
+                </SideNavSection>
+              ))}
+            </SideNav>
+          }
+        >
+          {children}
+        </AppShell>
+      </PreferenciasDialogProvider>
     </PaletaComandosProvider>
   );
 }

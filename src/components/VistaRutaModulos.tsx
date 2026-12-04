@@ -44,7 +44,7 @@ export function VistaRutaModulos({
   const [soloPendientes, setSoloPendientes] = useState(false);
   const [filtroTexto, setFiltroTexto] = useState('');
   const [abiertos, setAbiertos] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(modulos.map((m) => [m.id, true])),
+    Object.fromEntries(modulos.map((m, idx) => [m.id, idx === 0])),
   );
 
   const filtroDiferido = useDeferredValue(filtroTexto);
@@ -84,7 +84,7 @@ export function VistaRutaModulos({
       .filter((item) => item.temasFiltrados.length > 0);
   }, [modulos, hayFiltroTexto, palabras, soloPendientes, temaCompletado]);
 
-  const todosAbiertos = modulos.every((m) => abiertos[m.id] !== false);
+  const todosAbiertos = modulos.every((m) => abiertos[m.id] === true);
 
   const alternarTodos = () => {
     const objetivo = !todosAbiertos;
@@ -195,7 +195,7 @@ export function VistaRutaModulos({
               (n, t) => n + (t.minutosEstimados ?? 0),
               0,
             );
-            const estaAbierto = hayFiltroTexto ? true : abiertos[modulo.id] !== false;
+            const estaAbierto = hayFiltroTexto ? true : abiertos[modulo.id] === true;
 
             return (
               <VStack key={modulo.id} gap={3}>
@@ -236,11 +236,6 @@ export function VistaRutaModulos({
                     <Text color="secondary" textWrap="pretty">
                       {modulo.descripcion}
                     </Text>
-                    <AvanceTemas
-                      label={`Avance en ${modulo.nombre}`}
-                      temaIds={idsTemas}
-                      variante="neutral"
-                    />
                     <ListaTemasModulo temas={temasFiltrados} />
                   </VStack>
                 </Collapsible>

@@ -9,6 +9,7 @@ import {
   calcularActividadEstudio,
   estudioVacio,
   extraerCriteriosDeLogro,
+  limpiarInlineMarkdown,
   parsearEstudio,
   serializarEstudio,
 } from '../src/progress/estudio';
@@ -69,9 +70,43 @@ describe('extraerCriteriosDeLogro', () => {
     ]);
   });
 
+  it('reconoce encabezados con dos puntos dentro de negritas y texto plano', () => {
+    const conDosPuntosDentro = [
+      'Entrena un modelo lineal.',
+      '',
+      '**Criterios de logro:**',
+      '- Reporta RMSE en validación.',
+      '- Compara contra una línea base.',
+    ].join('\n');
+    expect(extraerCriteriosDeLogro(conDosPuntosDentro).criterios).toEqual([
+      'Reporta RMSE en validación.',
+      'Compara contra una línea base.',
+    ]);
+
+    const sinNegritas = [
+      'Implementa un filtro de datos.',
+      '',
+      'Criterios de logro:',
+      '- Corre con datos vacíos sin romperse.',
+    ].join('\n');
+    expect(extraerCriteriosDeLogro(sinNegritas).criterios).toEqual([
+      'Corre con datos vacíos sin romperse.',
+    ]);
+  });
+
   it('conserva todo el enunciado si no existe bloque de criterios', () => {
     const texto = 'Escribe un script pequeño para medir tiempos de ejecución.';
     expect(extraerCriteriosDeLogro(texto)).toEqual({introduccion: texto, criterios: []});
+  });
+});
+
+describe('limpiarInlineMarkdown', () => {
+  it('elimina backticks y negritas sin romper snake_case', () => {
+    expect(
+      limpiarInlineMarkdown(
+        'Ejecutas `bash analisis.sh` con **batch_size=32** y *learning_rate* estable.',
+      ),
+    ).toBe('Ejecutas «bash analisis.sh» con batch_size=32 y learning_rate estable.');
   });
 });
 

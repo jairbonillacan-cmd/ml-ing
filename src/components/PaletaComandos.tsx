@@ -116,7 +116,7 @@ export function PaletaComandosProvider({
         label: 'Centro de estudio socrático (0–5)',
         auxiliaryData: {
           group: 'Navegación',
-          subtitulo: 'Repaso espaciado, mapa de dominio y puente socratic-tutor',
+          subtitulo: 'Repaso espaciado, mapa de dominio y práctica guiada',
           textoBusqueda: normalizarTexto('estudiar socratico tutor repaso espaciado quiz diagnostico 0 5'),
           accion: {tipo: 'navegar', href: '/estudiar'},
         },
@@ -352,7 +352,7 @@ export function BotonPaletaComandos({
       onClick={abrir}
     >
       <HStack gap={2} vAlign="center" hAlign="between" width="100%">
-        <Text>{label}</Text>
+        <Text color="inherit">{label}</Text>
         <Kbd keys="mod+k" />
       </HStack>
     </Button>

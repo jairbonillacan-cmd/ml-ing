@@ -17,14 +17,29 @@ export function AvanceTemas({
   label,
   temaIds,
   variante = 'accent',
+  compacto = false,
 }: {
   label: string;
   temaIds: readonly string[];
   variante?: 'accent' | 'success' | 'neutral';
+  compacto?: boolean;
 }) {
   const {progress} = useProgreso();
   const avance = avanceDeTemas(progress ?? {version: 1, updatedAt: '', completados: {}}, temaIds);
-  const porcentaje = Math.round(avance.ratio * 100);
+  const completa = avance.total > 0 && avance.completados === avance.total;
+
+  if (compacto) {
+    return (
+      <ProgressBar
+        label={etiquetaAvance(avance)}
+        value={avance.completados}
+        max={avance.total || 1}
+        hasValueLabel
+        formatValueLabel={(valor, max) => `${Math.round((valor / (max || 1)) * 100)}%`}
+        variant={completa ? 'success' : variante}
+      />
+    );
+  }
 
   return (
     <VStack gap={1}>
@@ -34,10 +49,10 @@ export function AvanceTemas({
         max={avance.total || 1}
         hasValueLabel
         formatValueLabel={(valor, max) => `${Math.round((valor / (max || 1)) * 100)}%`}
-        variant={avance.total > 0 && avance.completados === avance.total ? 'success' : variante}
+        variant={completa ? 'success' : variante}
       />
-      <Text type="supporting" color="secondary">
-        {etiquetaAvance(avance)} · {porcentaje}%
+      <Text type="supporting" color="secondary" hasTabularNumbers>
+        {etiquetaAvance(avance)}
       </Text>
     </VStack>
   );

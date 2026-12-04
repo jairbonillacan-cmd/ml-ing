@@ -25,6 +25,38 @@
             "UCS garantiza la solución de costo mínimo con costos no negativos, siempre que la prueba de meta ocurra al expandir el nodo.",
             "La búsqueda en grafos evita ciclos guardando estados explorados, pero sin pistas hacia la meta explora demasiado espacio."
           ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Un robot debe recoger 5 paquetes repartidos en un almacén de 20×20 casillas y volver a la base. Si defines el estado solo como su coordenada `(x, y)`, ¿qué falla al buscar en grafos y qué información adicional necesitas en el estado?",
+              "abogadoDelDiablo": "Un colega incluye en el estado la lista ordenada de todas las casillas pisadas y el reloj en milisegundos «para no perder contexto». ¿Qué daño provoca esa representación sobre el espacio de estados y la detección de estados repetidos?",
+              "pista": "Guarda únicamente lo mínimo del pasado que determina si ya cumpliste la meta o qué acciones siguen siendo válidas.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Tienes una función única de búsqueda en grafos y cambias la frontera de una cola FIFO a una pila LIFO sin tocar el resto del código. ¿Cómo cambian el orden de exploración, el uso de memoria y la garantía sobre la calidad de la ruta?",
+              "abogadoDelDiablo": "Un compañero sostiene que cuando todas las acciones cuestan 1, BFS y UCS se comportan igual en todo, incluso en rendimiento. ¿En qué difieren en costo por operación de frontera y en el momento en que pueden detenerse al hallar la meta?",
+              "pista": "Compara el costo `O(1)` de una cola frente al `O(log n)` de una cola de prioridad y cuándo podría existir una ruta más barata pendiente.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "En un grafo con factor de ramificación 10 y solución más corta a profundidad 8, ¿por qué BFS suele quedarse sin memoria RAM mucho antes de que el tiempo de CPU sea el límite?",
+              "abogadoDelDiablo": "Un colega propone: «Si BFS consume demasiada memoria, reemplázalo siempre por búsqueda en profundidad iterativa (IDS), que usa memoria lineal y mantiene optimalidad». ¿Qué trabajo repite IDS y en qué tipo de problema deja de garantizar la solución óptima?",
+              "pista": "Compara cuántos nodos conviven en el nivel más profundo frente a los de una sola rama activa, y piensa en costos desiguales.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Al programar UCS, compruebas `is_goal(nxt)` apenas generas un vecino dentro del ciclo `for` en lugar de comprobarlo al sacarlo con `heapq.heappop`. Construye un grafo pequeño de 3 o 4 nodos donde ese atajo devuelva una ruta subóptima.",
+              "abogadoDelDiablo": "Un colega asegura que si pruebas la meta al expandir el nodo, UCS garantiza el costo mínimo incluso cuando algunas transiciones tienen costo negativo (bonificaciones). ¿En qué escenario concreto falla UCS con pesos negativos?",
+              "pista": "Traza un arco directo caro a la meta frente a un desvío de dos pasos más barato, y luego piensa qué rompe el supuesto de que `g(n)` no decrece.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "En una cuadrícula abierta de 1000×1000 con costos unitarios, la meta está exactamente 100 casillas al este del inicio. ¿Por qué UCS expande decenas de miles de nodos aunque el camino óptimo mida solo 100 pasos?",
+              "abogadoDelDiablo": "Alguien dice: «Para evitar ciclos en UCS, marco cada estado como visitado en cuanto lo meto en la frontera y nunca lo vuelvo a insertar». ¿Por qué ese atajo sirve en BFS con costos unitarios pero puede devolver rutas subóptimas en UCS?",
+              "pista": "Visualiza los anillos concéntricos de igual costo alrededor del inicio y pregúntate si el primer descubrimiento de un estado en UCS es siempre el más barato.",
+              "subhabilidad": 4
+            }
+          ],
           "practica": {
             "enunciado": "Implementa en un script de Python (sin librerías externas) un grafo de cuadrícula de 15 por 15 con muros y celdas de distinto costo (terreno normal 1, pantano 5). Programa DFS, BFS y UCS compartiendo una estructura común y resuelve el mismo recorrido con los tres algoritmos. Imprime la ruta sobre la cuadrícula, el costo total, los pasos y la cantidad de nodos expandidos.\n\n**Criterios de logro**\n\n- El script corre de principio a fin y muestra una tabla comparativa con pasos, costo total y nodos expandidos para DFS, BFS y UCS.\n- BFS devuelve la ruta con menos pasos y UCS la de menor costo total (distintas cuando cruzar el pantano acorta pasos).\n- Ningún algoritmo entra en bucle en presencia de ciclos y explicas en un párrafo por qué UCS expande distinto que BFS.",
             "pasos": [
@@ -88,6 +120,38 @@
             "Las mejores heurísticas nacen de problemas relajados: al quitar restricciones el costo exacto nunca supera al original.",
             "El máximo de varias heurísticas admisibles también es admisible y suele podar muchos más estados.",
             "El cuello de botella de A* suele ser la memoria de la frontera, no solo el tiempo de cómputo."
+          ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Una cuadrícula tiene un muro en forma de U entre el inicio y la meta. Compara qué trayectoria explora una búsqueda voraz (`h(n)`) frente a A* (`g(n) + h(n)`) al toparse con esa trampa.",
+              "abogadoDelDiablo": "Un colega afirma: «Si multiplico `h(n)` por cero, A* se rompe; y si la multiplico por 5, acelero la búsqueda gratis». ¿Qué algoritmo exacto recuperas con peso 0 y qué garantía sacrificas cuando el peso es mayor que 1?",
+              "pista": "Observa qué término domina la prioridad de la frontera cuando la influencia de `h(n)` desaparece o aplasta a `g(n)`.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "En una cuadrícula donde moverse en horizontal, vertical o diagonal cuesta siempre 1, alguien usa la distancia Manhattan como heurística de A*. ¿Cumple admisibilidad y qué le puede pasar a la solución encontrada?",
+              "abogadoDelDiablo": "Un estudiante dice: «Cualquier heurística admisible ya es consistente, así que en búsqueda en grafos nunca hace falta reabrir un nodo ya cerrado». Construye un contraejemplo de 4 nodos donde `h` sea admisible pero inconsistente y cerrar estados rompa la optimalidad.",
+              "pista": "Compara el costo de un paso diagonal contra el cambio en Manhattan; en el contraejemplo, haz que dos caminos lleguen a un mismo nodo intermedio.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "En el 8-puzzle, ¿qué restricción física del tablero relajas para obtener la suma de distancias Manhattan y por qué resolver de forma exacta un problema relajado garantiza que `h(n)` sea admisible?",
+              "abogadoDelDiablo": "Un compañero propone relajar el problema al extremo para que `h(n)` tarde nanosegundos, mientras otro quiere una heurística tan precisa que casi resuelve el problema en cada nodo. ¿Dónde falla cada extremo en tiempo total de ejecución?",
+              "pista": "Relaciona el número de nodos expandidos con el costo de evaluar `h(n)` en cada uno de ellos.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Si dispones de dos heurísticas admisibles `h1` y `h2`, ¿por qué `max(h1(n), h2(n))` preserva la admisibilidad y domina a ambas, mientras que `h1(n) + h2(n)` suele romperla?",
+              "abogadoDelDiablo": "Un colega señala: «En el 8-puzzle sumamos la distancia Manhattan de cada ficha y sigue siendo admisible, así que sumar heurísticas sí funciona». ¿Qué condición exacta de independencia permite sumar en ese caso y cuándo deja de valer?",
+              "pista": "Pregúntate si una sola acción del agente puede acercar a la meta el conteo de dos subproblemas a la vez.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Ejecutas A* con una buena heurística admisible sobre el 15-puzzle y el proceso agota la memoria en dos minutos. ¿Por qué crece tanto la frontera de A* y cómo cambia el uso de memoria con IDA*?",
+              "abogadoDelDiablo": "Alguien concluye: «Entonces IDA* siempre conviene más que A*». ¿En qué tipo de grafos con muchos caminos equivalentes hacia el mismo estado (como una cuadrícula abierta) se degrada IDA* de forma severa frente a A*?",
+              "pista": "Piensa qué tabla deja de almacenar IDA* para ocupar memoria lineal cuando existen ciclos o múltiples rutas al mismo nodo.",
+              "subhabilidad": 4
+            }
           ],
           "practica": {
             "enunciado": "Amplía tu cuadrícula del tema anterior o arma un rompecabezas 8-puzzle en Python puro. Implementa UCS, búsqueda voraz y A* con dos heurísticas admisibles: en el 8-puzzle, cantidad de fichas fuera de lugar y suma de distancias Manhattan (o en la cuadrícula, heurística nula, euclidiana y Manhattan escalada por el costo mínimo de paso). Mide nodos expandidos, tiempo y costo de solución sobre 10 instancias.\n\n**Criterios de logro**\n\n- El script resuelve las 10 instancias y muestra una tabla con costo de solución y nodos expandidos por algoritmo y heurística.\n- A* con ambas heurísticas admisibles obtiene el mismo costo óptimo que UCS, expandiendo notablemente menos nodos con la heurística dominante.\n- Incluyes una prueba con una heurística que sobrestima (por ejemplo, multiplicada por 3) y documentas en tres líneas qué ocurrió con la optimalidad y la velocidad.",
@@ -153,6 +217,38 @@
             "MRV («fallar rápido») ordena variables eligiendo la más restringida; LCV ordena valores eligiendo el menos restrictivo.",
             "Los CSP son NP-completos en general: explotar la estructura del grafo de restricciones o usar solvers dedicados es clave a escala."
           ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Necesitas asignar aulas y franjas a 40 cursos sin choques de docentes ni de salones. ¿Cómo defines variables, dominios y restricciones, y por qué el enfoque CSP supera a formularlo como una búsqueda de camino paso a paso?",
+              "abogadoDelDiablo": "Un colega propone tomar las franjas horarias como variables y todos los subconjuntos posibles de cursos como dominio. ¿Por qué dos formulaciones CSP válidas del mismo problema pueden diferir en órdenes de magnitud de velocidad?",
+              "pista": "Fíjate en el tamaño exponencial del dominio por variable y en la aridad de las restricciones resultantes.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "En un CSP de 20 variables binarias, la asignación de las dos primeras ya viola una restricción entre ellas. ¿Por qué el backtracking descarta de inmediato cientos de miles de estados y qué bug aparece si mutas el diccionario de dominios sin deshacerlo al retroceder?",
+              "abogadoDelDiablo": "Alguien afirma que elegir en qué orden asignas las variables durante el backtracking puede hacer que el algoritmo deje de encontrar soluciones que sí existen. ¿Es cierto o falso en un CSP finito? Defiende tu respuesta.",
+              "pista": "Comprueba si la conmutatividad de las asignaciones cambia el conjunto de soluciones completas o solo la forma del árbol recorrido.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "Tienes un triángulo de tres nodos A, B y C con dos colores `{rojo, azul}` y asignas `A = rojo`. Compara exactamente qué detecta forward checking frente a qué logra concluir AC-3 antes de asignar la segunda variable.",
+              "abogadoDelDiablo": "Un estudiante afirma: «Si corro AC-3 al inicio y ningún dominio queda vacío, el CSP tiene solución garantizada sin hacer backtracking». Da un contraejemplo mínimo donde todos los arcos sean consistentes y no exista ninguna solución válida.",
+              "pista": "Prueba el mismo triángulo de tres nodos con dos colores antes de asignar ninguna variable.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "MRV escoge la variable más restringida (la más difícil) mientras LCV escoge el valor menos restrictivo (el más holgado). ¿Por qué dos criterios aparentemente opuestos se complementan dentro del mismo solver?",
+              "abogadoDelDiablo": "Un colega pregunta: «Si el CSP en realidad NO tiene solución, ¿sigue sirviendo LCV para acelerar la prueba de insatisfactibilidad o solo ayuda MRV?». Justifica qué ocurre con todo el árbol de búsqueda.",
+              "pista": "Distingue entre acertar rápido una rama válida y tener que explorar todas las ramas para demostrar que ninguna funciona.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Descubres que el grafo de restricciones de un CSP con 1000 variables es un árbol sin ciclos. ¿Por qué ya no necesitas búsqueda exponencial y en qué orden propagas y asignas para resolverlo en tiempo polinómico?",
+              "abogadoDelDiablo": "Un equipo descarta búsqueda local (`min-conflicts`) para un horario gigante porque «no es completa», aunque su backtracking exacto se cuelga. ¿Por qué `min-conflicts` resuelve N-reinas para N=100 000 en segundos y qué caso exacto sí te impide certificar?",
+              "pista": "Piensa qué pasa si el problema es insatisfactible cuando usas un método incompleto frente a uno exacto.",
+              "subhabilidad": 4
+            }
+          ],
           "practica": {
             "enunciado": "Construye en Python puro un solucionador de Sudoku 9 por 9 (o de horarios escolares con aulas, docentes y franjas) modelado explícitamente como CSP: variables, dominios y restricciones binarias. Implementa tres versiones progresivas: backtracking puro, backtracking con MRV más forward checking, y la misma versión con AC-3 antes y durante la búsqueda. Prueba el solver sobre al menos 5 tableros de distinta dificultad midiendo asignaciones probadas y tiempo.\n\n**Criterios de logro**\n\n- El script resuelve correctamente los 5 tableros y verifica con una función independiente que no haya filas, columnas ni bloques repetidos.\n- La tabla comparativa muestra una caída drástica en asignaciones probadas al pasar de backtracking puro a MRV más propagación.\n- Documentas en un párrafo qué tablero requirió retroceso incluso después de aplicar AC-3 inicial y por qué.",
             "pasos": [
@@ -217,6 +313,38 @@
             "En juegos profundos se corta la búsqueda y se estima la posición con una función de evaluación, lo que introduce el efecto horizonte.",
             "Cuando el oponente actúa con azar o de forma subóptima, expectimax reemplaza el mínimo por el valor esperado."
           ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "En un árbol de juego, la jugada A te da +10 si el rival se equivoca y -5 si juega perfecto; la jugada B te asegura +1 sin importar su respuesta. ¿Qué elige minimax y qué suposición implícita gobierna esa elección?",
+              "abogadoDelDiablo": "Un colega intenta aplicar minimax tal cual a un juego de negociación económica (no suma cero) donde ambos jugadores pueden ganar juntos. ¿Por qué se rompe el modelo cuando la ganancia de un jugador no es la pérdida exacta del otro?",
+              "pista": "Verifica si minimizar tu utilidad coincide con maximizar la utilidad del rival fuera de la suma cero.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Un nodo MAX ya evaluó un primer hijo con valor `alpha = 6`. Al explorar un segundo hijo (un nodo MIN), el primer nieto devuelve `4`. ¿Por qué puede abandonar el resto de los nietos de ese nodo MIN sin perder exactitud?",
+              "abogadoDelDiablo": "Al programar alfa-beta, alguien poda cuando `value >= beta` en vez de `value > beta`. Un colega teme que podar en igualdad altere el valor minimax de la raíz. ¿Cambia el valor exacto de la raíz o solo puede cambiar cuál jugada empatada se escoge?",
+              "pista": "Comprueba si un hijo con valor menor o igual que `alpha` puede mejorar estrictamente lo que MAX ya tiene garantizado.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "Para un árbol de factor de ramificación `b` y profundidad `d`, ¿cuántos nodos visita alfa-beta en el peor orden de jugadas frente al orden ideal, y por qué probar primero columnas centrales en Conecta 4 recorta tantas ramas?",
+              "abogadoDelDiablo": "Alguien objeta: «Para ordenar las jugadas de mejor a peor necesitaría conocer ya sus valores minimax, así que el ordenamiento de jugadas es un círculo vicioso». ¿Cómo rompen ese círculo los motores reales con profundización iterativa o heurísticas rápidas?",
+              "pista": "Piensa en aprovechar el mejor movimiento encontrado a profundidad `d - 1` antes de buscar a profundidad `d`.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Tu motor de ajedrez busca hasta profundidad 6 y está por perder una pieza mayor en dos turnos, pero de golpe entrega un peón en un jaque sin sentido. Explica mediante el efecto horizonte por qué la función de evaluación lo llevó a ese error.",
+              "abogadoDelDiablo": "Un compañero propone eliminar el efecto horizonte subiendo el corte fijo de profundidad 6 a 8. ¿Por qué solo mover el corte no resuelve el problema y qué hace la búsqueda de quietud (quiescence search) en las hojas?",
+              "pista": "Pregúntate si la posición en la profundidad límite está en calma o en medio de capturas encadenadas.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Juegas contra un rival que elige sus jugadas al azar con probabilidad uniforme, o en un entorno con dados. ¿Por qué minimax resulta excesivamente pesimista aquí y qué operación reemplaza al mínimo en expectimax?",
+              "abogadoDelDiablo": "Un ingeniero intenta activar poda alfa-beta estándar dentro de expectimax para acelerar un juego con dados. ¿Por qué ver un solo hijo malo no basta para podar un nodo de azar salvo que conozcas cotas estrictas de las hojas?",
+              "pista": "Contrasta cómo afecta un único hijo extremo a un mínimo frente a cómo afecta a un promedio ponderado.",
+              "subhabilidad": 4
+            }
+          ],
           "practica": {
             "enunciado": "Implementa en Python un agente que juegue Conecta 4 (tablero de 6 por 7) o Gato 4 por 4 con profundidad limitada. Programa minimax puro y minimax con poda alfa-beta, más una función de evaluación heurística propia que puntúe líneas abiertas de dos y tres fichas y control del centro. Haz jugar una partida completa entre tu agente y una línea base aleatoria, y mide nodos visitados por jugada con y sin poda, además de probar ordenar primero las columnas centrales.\n\n**Criterios de logro**\n\n- El script ejecuta partidas completas sin errores y tu agente vence de forma consistente al jugador aleatorio.\n- A igual profundidad, minimax y alfa-beta eligen jugadas con el mismo valor minimax, pero alfa-beta visita menos de la mitad de los nodos.\n- Ordenar primero las columnas centrales reduce todavía más los nodos visitados y explicas en tres líneas por qué ocurre.",
             "pasos": [
@@ -280,6 +408,38 @@
             "A diferencia de alfa-beta, MCTS es anytime y no necesita una función de evaluación manual para arrancar.",
             "Sus simulaciones aleatorias pueden perder secuencias tácticas muy estrechas si el presupuesto de iteraciones es bajo.",
             "AlphaZero unió MCTS con redes de política y valor entrenadas por autojuego, un patrón que hoy inspira búsqueda en tiempo de inferencia."
+          ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Tras 1000 iteraciones de MCTS en un tablero con 30 acciones por turno, dos ramas alcanzan profundidad 12 mientras veinte apenas tienen profundidad 1. ¿Cómo producen las cuatro fases de MCTS ese árbol asimétrico sin reglas manuales de poda?",
+              "abogadoDelDiablo": "Al codificar la retropropagación en un juego de dos jugadores, un compañero suma `+1` en todos los nodos desde la hoja hasta la raíz cada vez que gana el jugador de la raíz. ¿Qué error sutil introduce en los niveles donde mueve el rival?",
+              "pista": "Piensa qué jugador elige la siguiente acción en cada nivel alternado cuando aplica la fórmula de selección.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "En UCB1, el hijo A ganó 7 de 10 visitas y el hijo B ganó 1 de 2, mientras el padre lleva 100 visitas. ¿Qué le sucede al término de exploración de B si el algoritmo ignora a B durante las siguientes 500 iteraciones?",
+              "abogadoDelDiablo": "Un colega fija `c = 0` («hay que explotar siempre la mejor tasa») y otro fija `c = 50` («mejor no perderse nada»). ¿A qué comportamiento degenera MCTS en cada uno de los dos extremos?",
+              "pista": "Analiza qué ocurre con una buena jugada que pierde su primera simulación cuando `c = 0`, y con la asimetría del árbol cuando `c` es gigante.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "Te entregan un juego nuevo con 200 jugadas por turno, sin expertos que escriban una función de evaluación y con un límite estricto de 500 ms por turno. ¿Por qué MCTS encaja mucho mejor que alfa-beta en este problema?",
+              "abogadoDelDiablo": "Al agotarse los 500 ms en MCTS, un colega elige la jugada de la raíz con mayor proporción de victorias (`wins / visits`) en vez de la más visitada (`visits`). ¿En qué caso concreto falla elegir por porcentaje puro?",
+              "pista": "Compara un hijo probado una sola vez con 100 % de éxito por azar frente a otro probado 400 veces con 78 %.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "En una posición táctica aguda solo existe una jugada exacta que evita perder en dos turnos; casi todas las demás respuestas fallan. ¿Por qué MCTS con rollouts aleatorios suele evaluar peor esa posición que alfa-beta?",
+              "abogadoDelDiablo": "Un compañero responde: «Basta con subir el número de rollouts aleatorios de 500 a 5000 para resolver cualquier trampa táctica». ¿Por qué el promediado sobre jugadas aleatorias puede seguir sesgando la evaluación en secuencias forzadas estrechas?",
+              "pista": "Estima la probabilidad de acertar por puro azar 4 jugadas únicas seguidas cuando hay 30 opciones por turno.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "AlphaZero eliminó los rollouts aleatorios hasta el final de la partida. ¿Qué dos cabezas de su red neuronal reemplazaron la simulación y guiaron la selección en MCTS, y por qué el autojuego forma un círculo virtuoso?",
+              "abogadoDelDiablo": "Un colega afirma que una vez entrenada la red de política de AlphaZero, correr MCTS en inferencia sobra porque la red ya aprendió a imitar la búsqueda. ¿Por qué combinar la red con búsqueda sigue siendo mucho más fuerte —y qué paralelo tiene con test-time compute en LLMs?",
+              "pista": "Contrasta el cómputo fijo de una sola pasada hacia adelante con gastar cómputo extra verificando consecuencias concretas del estado actual.",
+              "subhabilidad": 4
+            }
           ],
           "practica": {
             "enunciado": "Implementa MCTS con UCB1 desde cero en Python sobre Conecta 4 (o el juego de tu práctica anterior) sin usar librerías de RL. Ejecuta un torneo de 20 partidas enfrentando tu agente MCTS con 200 y con 1000 simulaciones por turno contra el agente minimax de profundidad limitada del tema anterior y contra un jugador aleatorio. Registra tasa de victorias, tiempo medio por jugada y número de nodos creados en el árbol.\n\n**Criterios de logro**\n\n- El script completa las 20 partidas sin errores y muestra victorias, empates, derrotas y tiempo medio por jugada para cada configuración.\n- MCTS con 1000 simulaciones supera claramente al de 200 simulaciones y vence casi siempre al jugador aleatorio.\n- Escribes un párrafo comparando en qué tipo de posiciones brilló MCTS frente a minimax y qué ocurrió al cambiar la constante de exploración `c`.",

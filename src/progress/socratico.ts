@@ -6,6 +6,7 @@
 // - Repaso espaciado intercalado (fallar un repaso baja el nivel y reencola)
 // - Evaluación final mixta al alcanzar el objetivo en todas las subhabilidades
 // - Renderizado ASCII con bloques █/░ y puente bidireccional `save state` / `resume from:`
+import type {PreguntaSocratica} from '../content/schema';
 
 export const SOCRATICO_VERSION = 1 as const;
 
@@ -65,6 +66,88 @@ export const TIPO_PREGUNTA_META: Record<
     ayuda: 'Si dudas o te equivocas, el nivel bajará un paso para reforzarla a tiempo.',
   },
 };
+
+export interface PreguntaResuelta {
+  titulo: string;
+  consigna: string;
+  ayuda: string;
+  pista?: string;
+  esAutoral: boolean;
+}
+
+function extraerAnclaSinSpoiler(temaTitulo: string, idea: string, indiceSub: number): string {
+  const limpia = idea.replace(/\s+/g, ' ').trim();
+  const dosPuntos = limpia.indexOf(':');
+  if (dosPuntos >= 4 && dosPuntos <= 55) {
+    return `«${limpia.slice(0, dosPuntos).trim()}»`;
+  }
+  return `«${temaTitulo}» (subhabilidad ${indiceSub + 1})`;
+}
+
+export function buscarPreguntaAutoral(
+  preguntasSocraticas: readonly PreguntaSocratica[] | undefined,
+  indiceSub: number,
+): PreguntaSocratica | undefined {
+  if (!preguntasSocraticas || preguntasSocraticas.length === 0) return undefined;
+  const explicita = preguntasSocraticas.find((p) => p.subhabilidad === indiceSub);
+  if (explicita) return explicita;
+  const posicional = preguntasSocraticas[indiceSub];
+  if (posicional && (posicional.subhabilidad === undefined || posicional.subhabilidad === indiceSub)) {
+    return posicional;
+  }
+  return undefined;
+}
+
+/**
+ * Resuelve la pregunta socrática para una subhabilidad:
+ * - Si el tema incluye `preguntasSocraticas` autorales para esa subhabilidad,
+ *   usa la pregunta concreta o el reto de abogado del diablo del autor.
+ * - Si no, genera una consigna contextual sin revelar el inicio de la respuesta.
+ */
+export function obtenerPreguntaSocratica({
+  temaTitulo,
+  ideasClave,
+  indiceSub,
+  tipo,
+  preguntasSocraticas,
+}: {
+  temaTitulo: string;
+  ideasClave: readonly string[];
+  indiceSub: number;
+  tipo: TipoPreguntaSocratica;
+  preguntasSocraticas?: readonly PreguntaSocratica[];
+}): PreguntaResuelta {
+  const meta = TIPO_PREGUNTA_META[tipo];
+  const autoral = buscarPreguntaAutoral(preguntasSocraticas, indiceSub);
+
+  if (autoral) {
+    return {
+      titulo: meta.titulo,
+      consigna: tipo === 'abogado-diablo' ? autoral.abogadoDelDiablo : autoral.pregunta,
+      ayuda: meta.ayuda,
+      pista: autoral.pista,
+      esAutoral: true,
+    };
+  }
+
+  const idea = ideasClave[indiceSub] ?? '';
+  const ancla = extraerAnclaSinSpoiler(temaTitulo, idea, indiceSub);
+
+  const consignasFallback: Record<TipoPreguntaSocratica, string> = {
+    prediccion: `Sobre ${ancla}: antes de mirar la referencia, ¿qué problema resuelve o qué comportamiento esperarías en un caso real?`,
+    explicacion: `Sobre ${ancla}: explícalo con tus propias palabras — ¿por qué funciona así y qué cambiaría si alteraras una pieza?`,
+    aplicacion: `Sobre ${ancla}: ¿cómo lo aplicarías en código o diseño, y qué fallo típico aparece cuando se pasa por alto?`,
+    'abogado-diablo': `Abogado del diablo sobre ${ancla}: ¿en qué caso borde falla una explicación simplificada y cómo defenderías tu postura ante un colega?`,
+    'repaso-espaciado': `Repaso sin mirar apuntes sobre ${ancla}: reconstruye la idea desde cero y da un ejemplo propio.`,
+  };
+
+  return {
+    titulo: meta.titulo,
+    consigna: consignasFallback[tipo],
+    ayuda: meta.ayuda,
+    esAutoral: false,
+  };
+}
 
 export interface SubhabilidadProgreso {
   nivel: NivelDominio;
@@ -502,6 +585,7 @@ export interface ItemColaRepaso {
   nivel: NivelDominio;
   tipo: TipoPreguntaSocratica;
   vencido: boolean;
+  preguntaAutoral?: PreguntaSocratica;
 }
 
 export interface TemaCatalogoSocratico {
@@ -511,6 +595,7 @@ export interface TemaCatalogoSocratico {
   rutaNombre: string;
   moduloNombre: string;
   ideasClave: string[];
+  preguntasSocraticas?: PreguntaSocratica[];
 }
 
 export function construirColaRepaso(
@@ -549,6 +634,7 @@ export function construirColaRepaso(
       // Priorizar primero repasos vencidos de nivel más alto (consolidación),
       // y entre no vencidos los niveles más bajos por debajo del objetivo.
       const prioridad = vencido ? 5 - sub.nivel : 100 + sub.nivel;
+      const preguntaAutoral = buscarPreguntaAutoral(tema.preguntasSocraticas, indiceSub);
       cola.push({
         temaId: tema.id,
         temaTitulo: tema.titulo,
@@ -559,6 +645,7 @@ export function construirColaRepaso(
         nivel: sub.nivel,
         tipo,
         vencido,
+        ...(preguntaAutoral ? {preguntaAutoral} : {}),
         prioridad,
       });
     });

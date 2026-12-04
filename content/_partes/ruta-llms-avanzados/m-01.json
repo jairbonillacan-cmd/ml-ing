@@ -25,6 +25,38 @@
             "Textos fuera de la distribución del tokenizador (otros idiomas, código) cuestan más tokens y por eso cuestan más dinero y contexto.",
             "Los tokens especiales (fin de documento, formato de chat) se reservan aparte, no salen de BPE."
           ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Ya entrenaste tu LLM durante dos semanas sobre 50 mil millones de tokens y notas que una palabra frecuente de tu dominio se parte en cuatro pedazos. ¿Qué pasa si reentrenas el tokenizador con esas fusiones nuevas y enchufas el checkpoint existente encima?",
+              "abogadoDelDiablo": "Un colega dice: «No hace falta reentrenar todo desde cero; basta con redimensionar la tabla de embeddings y hacer unas horas de fine-tuning». ¿Cuándo funciona parcialmente agregar tokens nuevos al final y por qué reentrenar las fusiones BPE de raíz sigue rompiendo las representaciones internas del modelo?",
+              "pista": "Piensa en qué aprende realmente cada fila de la matriz de embeddings y qué ocurre con los identificadores enteros que las capas internas esperan.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Si entrenas BPE sobre bytes UTF-8 en lugar de caracteres Unicode, ¿por qué desaparece el problema del token desconocido y qué detalle del orden de las reglas debes respetar al codificar texto nuevo?",
+              "abogadoDelDiablo": "Alguien implementa `encode` buscando en cada paso el par más frecuente dentro del texto de entrada actual en vez de seguir el orden en que se crearon las fusiones durante el entrenamiento. ¿Produce la misma secuencia de tokens o puede divergir? Demuéstralo con un ejemplo corto.",
+              "pista": "Compara cómo decide el algoritmo cuál par unir primero cuando dos pares se superponen dentro de una misma palabra.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "Estás diseñando un modelo de 500 millones de parámetros con ventana corta y un compañero propone subir el vocabulario de 32 mil a 256 mil entradas para acortar las secuencias. ¿Qué costos ocultos aparecen en parámetros, cómputo de la capa de salida y calidad de los embeddings?",
+              "abogadoDelDiablo": "Tu compañero responde: «Modelos grandes recientes usan más de 100 mil tokens y rinden mejor; entonces un vocabulario enorme siempre conviene». ¿Qué cambia entre un modelo de 500M y uno de 70B que desplaza ese punto de equilibrio?",
+              "pista": "Calcula qué fracción del presupuesto total de parámetros absorbe la tabla de embeddings cuando la dimensión oculta es fija.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Pruebas un LLM cuyo tokenizador se entrenó casi solo en prosa en inglés sobre dos textos del mismo largo en caracteres: un artículo en inglés y un contrato legal en español con JSON incrustado. ¿Cómo cambia la cantidad de tokens y qué tres efectos prácticos tiene eso en inferencia?",
+              "abogadoDelDiablo": "Un product manager argumenta que el idioma del tokenizador da igual mientras el LLM haya visto después suficientes documentos en español durante el entrenamiento. ¿Por qué el problema persiste en latencia, costo y ventana efectiva aunque el modelo entienda perfecto español?",
+              "pista": "Sigue el recorrido desde los bytes de entrada hasta el largo de secuencia que procesa la atención y que factura el servicio.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Un usuario malicioso escribe literalmente la cadena de fin de turno del formato de chat dentro de su mensaje. ¿Qué ocurriría si esos delimitadores se tokenizaran mediante fusiones BPE normales en lugar de reservarse y controlarse como tokens especiales aparte?",
+              "abogadoDelDiablo": "Un desarrollador dice: «Para evitar ese riesgo, basta con filtrar esas cadenas en la entrada del usuario, pero igual puedo dejar que BPE descubra los delimitadores solo sobre el corpus de chat». ¿Por qué falla ese plan al pasar de preentrenamiento a post-training?",
+              "pista": "Distingue entre texto ordinario que un usuario puede teclear y señales estructurales que solo el formateador del sistema debe emitir.",
+              "subhabilidad": 4
+            }
+          ],
           "practica": {
             "enunciado": "Implementa BPE de entrenamiento y de codificación en Python puro (sin librerías de tokenización) y characterízalo sobre dos corpus: uno en inglés y otro en español.\n\n**Criterios de logro**\n\n- El entrenamiento produce el vocabulario pedido (por ejemplo 500 fusiones) y `codificar`/`decodificar` son inversos exactos: decodificar(codificar(texto)) reproduce el texto byte a byte en varios casos, incluidos acentos y emojis.\n- El informe muestra la curva de frecuencia del par más común a lo largo del entrenamiento (decae rápido).\n- El informe compara compresión: promedio de bytes por token en inglés vs. español, con una frase de interpretación.\n- El script corre de principio a fin con corpus pequeños (unos cientos de kilobytes) en una laptop sin GPU.",
             "pasos": [
@@ -90,6 +122,38 @@
             "RoPE codifica la posición como rotaciones de query y key: la atención ve distancias relativas y el contexto escala mejor.",
             "SwiGLU y grouped-query attention son cambios de eficiencia: mejor calidad por parámetro y una caché de inferencia más chica.",
             "El núcleo no cambió: softmax de afinidades query-key y promedio de values, con máscara causal."
+          ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Si quitas las conexiones residuales de un Transformer de 32 bloques manteniendo exactamente los mismos parámetros, ¿qué le ocurre al gradiente y a la representación conforme atraviesan la pila?",
+              "abogadoDelDiablo": "Un colega sostiene que en una red bien inicializada las conexiones residuales solo importan en las primeras iteraciones y luego podrían quitarse porque cada capa ya aprendió su transformación. ¿Cómo refutas esa idea pensando en el «río residual» donde varias capas leen y escriben?",
+              "pista": "Traza el camino directo de la derivada desde la pérdida final hasta las primeras capas cuando cada bloque calcula `x + f(x)`.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "En el Transformer de 2017 la normalización iba después de la suma residual (post-norm), pero casi todos los LLMs actuales ponen RMSNorm antes de cada subcapa (pre-norm). ¿Por qué mover esa normalización cambia tanto la estabilidad al escalar profundidad y qué cálculo elimina RMSNorm frente a LayerNorm?",
+              "abogadoDelDiablo": "Un revisor objeta: «Con pre-norm la norma del flujo residual crece con la profundidad, así que post-norm debería ser más estable si bajas la tasa de aprendizaje». ¿Qué pasa con el gradiente en las capas tempranas en post-norm y qué capa extra suele necesitar pre-norm al final de la pila?",
+              "pista": "Observa si la normalización se interpone o no en el atajo directo de la identidad residual.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "En lugar de sumar un vector posicional aprendido a los embeddings de entrada, RoPE rota las proyecciones `Q` y `K` según su posición. ¿Qué propiedad geométrica del producto punto entre vectores rotados hace que el puntaje de atención dependa solo de la distancia entre tokens?",
+              "abogadoDelDiablo": "Alguien afirma: «Si RoPE depende únicamente de la distancia relativa, entonces un modelo entrenado a 4096 tokens debería generalizar gratis a 64 mil tokens sin ningún ajuste». ¿Por qué falla esa predicción en la práctica y qué requiere extender la ventana con RoPE?",
+              "pista": "Piensa en qué ángulos de rotación y combinaciones de frecuencias nunca observó el modelo más allá de su largo de entrenamiento.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Un bloque SwiGLU usa tres matrices lineales en el MLP en vez de dos, reduciendo su dimensión intermedia a unos dos tercios para mantener los parámetros. ¿Qué aporta esa compuerta al MLP y por qué grouped-query attention abarata la inferencia sin reducir igual el número de cabezas de consulta?",
+              "abogadoDelDiablo": "Un ingeniero propone llevar GQA al extremo de una sola cabeza K/V compartida (MQA) para ahorrar todavía más memoria. ¿Qué compromiso de calidad asume y en qué fase (preentrenamiento o decodificación con contexto largo) se materializa de verdad el ahorro?",
+              "pista": "Separa el costo de cómputo durante el entrenamiento del tamaño de los estados pasados que hay que almacenar por cada token al generar.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Al implementar atención causal olvidas dividir `Q @ K.T` por la raíz de la dimensión de cabeza `d_k`, o aplicas la máscara causal después del softmax en vez de antes. Predice qué falla concreta provoca cada error.",
+              "abogadoDelDiablo": "Un compañero dice: «Si pongo ceros en el triángulo superior después del softmax y renormalizo las filas, obtengo las mismas probabilidades que sumando menos infinito antes del softmax, así que no hay ningún problema». ¿En qué falla esa equivalencia al calcular gradientes o en estabilidad numérica?",
+              "pista": "Revisa qué recibe el gradiente respecto a los tokens futuros y qué ocurre con la saturación exponencial cuando la varianza de los logits crece con `d_k`.",
+              "subhabilidad": 4
+            }
           ],
           "practica": {
             "enunciado": "Implementa un bloque Transformer moderno (pre-norm, RoPE, SwiGLU, atención causal) en PyTorch y verifica que solo puede mirar hacia atrás.\n\n**Criterios de logro**\n\n- El bloque corre un forward con un lote de secuencias y produce salidas del tamaño esperado.\n- La prueba de causalidad pasa: alterar un token de la posición 10 o posterior no cambia las salidas de las posiciones 0 a 9.\n- Un gráfico de parámetros por componente muestra que la mayoría del presupuesto está en los MLP y en la tabla de embeddings.\n- El notebook entrena unas horas sobre texto de caracteres y baja la pérdida de forma monótona.",
@@ -168,6 +232,38 @@
             "bfloat16 sustituyó a float16 en entrenamiento porque su rango evita el escalado de pérdida.",
             "MFU mide qué fracción del pico teórico del hardware realmente usas: sin ella, no sabes si tu código es lento o tu presupuesto mal calculado."
           ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "En regularización L2 clásica dentro de Adam, el decaimiento se suma al gradiente antes de dividir por la varianza móvil; en AdamW se aplica aparte directo sobre los pesos. ¿Cómo cambia ese detalle la fuerza efectiva de la regularización entre parámetros con gradientes grandes y pequeños?",
+              "abogadoDelDiablo": "Un colega afirma que si sustituyes AdamW por SGD con momento y ajustas bien la tasa de aprendizaje, un Transformer converge igual de rápido porque ambos minimizan la misma entropía cruzada. ¿Por qué falla SGD estándar en Transformers con capas y tokens muy heterogéneos?",
+              "pista": "Piensa en cuán distinta es la escala de los gradientes entre tokens frecuentes, tokens raros, embeddings y bloques de atención.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Lanzas un preentrenamiento sin warmup empezando directo en la tasa pico y sin recorte de gradiente. ¿Qué esperas ver en los primeros pasos y cómo agravan la inestabilidad los estimadores iniciales de varianza de Adam?",
+              "abogadoDelDiablo": "Alguien propone mantener tasa constante casi toda la corrida y bajarla de golpe al final, asegurando que el coseno desperdicia pasos. ¿Cuándo funciona ese esquema (WSD) y por qué recortar el gradiente por norma global no equivale a recortar cada coordenada por separado?",
+              "pista": "Comprueba si recortar componente por componente conserva o deforma la dirección del vector gradiente.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "Antes de rentar GPUs, presupuestas un modelo de 1 mil millones de parámetros con AdamW en precisión mixta. ¿De dónde sale el factor 6 en `6ND` FLOPs y cómo se descomponen aproximadamente los 16 bytes de estado por parámetro?",
+              "abogadoDelDiablo": "Un colega calcula `1B × 16 bytes = 16 GB` y asegura que el modelo cabe cómodo en una GPU de 24 GB con secuencias de 8192 tokens y lote 32. ¿Qué consumo enorme omitió y qué técnica reduce ese término sin cambiar los parámetros?",
+              "pista": "Separa la memoria que depende solo del conteo de parámetros de la que escala con lote, capas y largo de contexto.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Tanto `float16` como `bfloat16` ocupan 16 bits por número. ¿Qué intercambia `bfloat16` frente a `float16` en su formato interno y por qué ese intercambio elimina la necesidad de escalar la pérdida (`GradScaler`)?",
+              "abogadoDelDiablo": "Un colega propone: «Si `bfloat16` evita desbordamientos, guardemos también los pesos maestros y los momentos de Adam en `bfloat16` para ahorrar la mitad de memoria». ¿Qué problema silencioso aparece al sumar pasos pequeños de actualización sobre pesos grandes en `bfloat16`?",
+              "pista": "Compara cuántos bits dedica cada formato al exponente (rango) frente a la mantisa (precisión relativa).",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Tu entrenamiento procesa 50 mil tokens por segundo en una GPU de 300 teraFLOPs pico en BF16 para un modelo denso de 1B parámetros. Estima su MFU con `6N` FLOPs por token y diagnostica si el código aprovecha bien el hardware.",
+              "abogadoDelDiablo": "Un ingeniero muestra que `nvidia-smi` marca 98 % de utilización de GPU y concluye que el entrenamiento no tiene cuellos de botella. ¿Por qué `nvidia-smi` puede reportar casi 100 % mientras la MFU real está debajo del 15 %?",
+              "pista": "Distingue entre tener algún kernel corriendo en la GPU y tener los tensor cores haciendo multiplicaciones útiles a ritmo pico.",
+              "subhabilidad": 4
+            }
+          ],
           "practica": {
             "enunciado": "Entrena un Transformer pequeño de caracteres en Colab con su ciclo completo de optimización, y produce un informe de estabilidad y aprovechamiento.\n\n**Criterios de logro**\n\n- La corrida base usa warmup lineal, decaimiento coseno y recorte de gradiente, y la curva de pérdida es monótona después del warmup.\n- El experimento de ruptura muestra qué pasa al quitar el warmup o subir el pico de tasa de aprendizaje tres veces, con la curva incluida.\n- El informe calcula el costo teórico con la aproximación 6N por token y lo compara con el tiempo real medido.\n- El informe reporta la MFU estimada de la corrida y una hipótesis de por qué queda por debajo del pico.",
             "pasos": [
@@ -245,6 +341,38 @@
             "La deduplicación protege dos cosas a la vez: presupuesto de cómputo y privacidad frente a la memorización.",
             "Descontaminar quita del corpus lo que coincide con los benchmarks: sin eso, las métricas de evaluación mienten."
           ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Dos equipos tienen el mismo presupuesto de cómputo: uno dedica el mes a diseñar variantes de atención y el otro a mejorar extracción, filtrado y mezcla de datos sobre un Transformer estándar. ¿Qué equipo suele lograr mayor ganancia real y cómo validarías cambios de datos sin quemar todo el presupuesto?",
+              "abogadoDelDiablo": "Un investigador responde: «A escala de billones de tokens el ruido se promedia solo y un modelo grande aprende a ignorar la basura». ¿Por qué el ruido sistemático del corpus sigue degradando el modelo a presupuesto fijo de cómputo?",
+              "pista": "Recuerda que cada token irrelevante consume los mismos `6N` FLOPs que un token informativo y compite por capacidad en los pesos.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Si descargas snapshots de Common Crawl y entrenas directo sin extraer el HTML ni filtrar por reglas, ¿qué patrones dominan las secuencias que ve tu modelo durante el preentrenamiento?",
+              "abogadoDelDiablo": "Un ingeniero endurece los filtros heurísticos para aceptar únicamente prosa larga con puntuación impecable y dejar el corpus «perfecto». ¿Qué capacidades valiosas puede destruir sin darse cuenta con ese exceso de limpieza?",
+              "pista": "Piensa en la estructura típica del código fuente, las fórmulas matemáticas, las tablas estructuradas o los diálogos breves.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "Pipelines como FineWeb-Edu complementan las reglas heurísticas con un clasificador pequeño que puntúa cada página. ¿Qué clase de contenido de baja calidad detecta un clasificador de este tipo que las reglas de longitud y símbolos dejan pasar?",
+              "abogadoDelDiablo": "Un colega propone quedarse solo con el 5 % mejor puntuado por el clasificador educativo para exprimir la calidad por token. ¿Qué dos problemas serios genera un corte tan agresivo en un LLM generalista?",
+              "pista": "Considera tanto la diversidad de estilos y dominios como el tamaño total de tokens únicos disponibles antes de repetir épocas.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Una plantilla legal o una nota copiada aparece 150 veces en Common Crawl y entra al entrenamiento sin deduplicar. ¿Qué doble daño provoca y por qué el hash exacto de documento no basta sin técnicas aproximadas como MinHash?",
+              "abogadoDelDiablo": "Un compañero objeta: «Muchos equipos entrenan varias épocas sobre datos buenos, así que los duplicados no deberían ser un problema». ¿Qué distingue repetir de forma pareja todo un corpus curado de dejar duplicados descontrolados dentro de una sola época?",
+              "pista": "Contrasta la exposición uniforme de todo el corpus frente a fragmentos puntuales vistos cientos de veces más que el resto.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Tu equipo descontamina quitando coincidencias literales exactas contra MMLU y GSM8K, pero luego descubres que el modelo memorizó varias preguntas del benchmark. ¿Por qué falló el emparejamiento exacto de documento y cómo ayuda la descontaminación por n-gramas?",
+              "abogadoDelDiablo": "Un colega propone usar 5-gramas para descontaminar con máxima seguridad y no dejar escapar ninguna fuga. ¿Qué efecto colateral grave sobre el corpus produce elegir un n-grama demasiado corto?",
+              "pista": "Piensa en cuántas frases normales de 5 palabras se repiten en millones de páginas legítimas ajenas al benchmark.",
+              "subhabilidad": 4
+            }
+          ],
           "practica": {
             "enunciado": "Construye un mini pipeline de datos: parte de una muestra real de un corpus web (por ejemplo un shard de FineWeb en Hugging Face) y aplica extracción, dos filtros, deduplicación exacta y estadísticas.\n\n**Criterios de logro**\n\n- El notebook carga la muestra desde Hugging Face datasets y reporta su tamaño en documentos y en bytes.\n- Los dos filtros (regla heurística y puntuación de calidad) reducen el corpus con porcentajes reportados y ejemplos de lo descartado.\n- La deduplicación exacta encuentra y elimina repeticiones, con conteo reportado.\n- El informe compara estadísticas antes y después (longitud, distribución de idioma) y explica qué etapa cambió qué.",
             "pasos": [
@@ -309,6 +437,38 @@
             "Los modelos actuales se sobreentrenan más allá del óptimo de pérdida porque baratan la inferencia y mejoran las tareas posteriores.",
             "La metodología profesional es entrenar modelos proxy chicos y extrapolar la recta antes de gastar el presupuesto grande."
           ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Al graficar pérdida de validación contra cómputo en escala log-log para cuatro tamaños de modelo obtienes una recta limpia. ¿Por qué existe un piso irreducible en la pérdida y qué te indica la pendiente de esa recta sobre el retorno de invertir más cómputo?",
+              "abogadoDelDiablo": "Un colega ajusta la recta con tres modelos diminutos (5M, 10M y 20M de parámetros) y extrapola la pérdida de un modelo de 70B. ¿Qué efectos propios de la escala pequeña pueden quebrar por completo esa predicción?",
+              "pista": "Revisa qué porcentaje de los parámetros se va a la tabla de embeddings en modelos diminutos frente a modelos grandes.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Con un presupuesto fijo de FLOPs dudas entre entrenar un modelo de 10B con 20B tokens o uno de 3B con 66B tokens. Según Chinchilla, cuál logra menor pérdida de preentrenamiento y qué error cometían los modelos gigantes de 2020-2021?",
+              "abogadoDelDiablo": "Un compañero pregunta: «Si el óptimo es 20 tokens por parámetro, ¿se mantiene exactamente en 20:1 aunque cambie el tokenizador o mejore mucho la calidad del corpus?». ¿Qué tiene de empírica esa proporción?",
+              "pista": "Distingue entre el principio de escalar parámetros y datos juntos y el número exacto ajustado a un corpus y tokenizador concretos.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "Quieres estimar los FLOPs necesarios para entrenar un modelo denso de 7B parámetros durante 1 billón de tokens usando `6ND`. ¿Por qué el paso backward aporta aproximadamente el doble de operaciones que el forward?",
+              "abogadoDelDiablo": "Alguien aplica `C = 6ND` tal cual a un modelo con contexto de 128 mil tokens y a un MoE de 64B totales con 8B activos. ¿En cuál caso `6ND` subestima el cómputo real y en cuál lo sobrestima drásticamente?",
+              "pista": "Piensa en el término cuadrático de la atención en secuencias larguísimas y en cuántos parámetros se multiplican por token en un MoE.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Si Chinchilla demuestra que ~20 tokens por parámetro minimiza la pérdida por FLOP de entrenamiento, ¿por qué los equipos entrenan deliberadamente modelos de 8B con billones de tokens?",
+              "abogadoDelDiablo": "Un directivo lleva esa lógica al extremo: «Entrenemos un modelo de 0.5B con 15 billones de tokens para que servirlo cueste centavos». ¿Dónde choca esa estrategia contra un techo duro?",
+              "pista": "Piensa en la capacidad de compresión de un modelo de tamaño fijo cuando le sigues mostrando más y más datos.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Antes de aprobar una corrida grande, diseñas una serie de modelos proxy chicos para extrapolar tu ley de escala. ¿Qué decisiones experimentales debes mantener consistentes entre proxies para que la recta sea confiable?",
+              "abogadoDelDiablo": "Un ingeniero entrena un solo modelo y toma checkpoints intermedios de esa única corrida para ajustar su ley de escala y ahorrar GPU. ¿Por qué el schedule coseno sesga los puntos intermedios frente a corridas independientes?",
+              "pista": "Recuerda en qué momento del entrenamiento con decaimiento coseno alcanza su mínimo la curva de pérdida.",
+              "subhabilidad": 4
+            }
+          ],
           "practica": {
             "enunciado": "Ajusta tu propia scaling law: entrena una serie de Transformers de caracteres de tamaños crecientes con el mismo dataset y presupuesto por corrida, y extrapola.\n\n**Criterios de logro**\n\n- Se entrenan al menos 4 tamaños de modelo con el mismo corpus y el mismo número de pasos, con curvas de pérdida registradas.\n- El ajuste log-log de pérdida contra parámetros y contra cómputo tiene su recta graficada con el coeficiente estimado.\n- La predicción de pérdida para un quinto tamaño (no entrenado o entrenado después) queda dentro de un margen razonable respecto a la medición real.\n- El informe discute dónde empieza a fallar la recta y por qué.",
             "pasos": [
@@ -359,6 +519,38 @@
             "La mecánica del benchmark (log-probabilidad contra generación con extracción) cambia el resultado: el formato del prompt es parte de la métrica.",
             "Diferencias chicas entre modelos son ruido de prompt y de muestreo hasta que se demuestra lo contrario.",
             "La evaluación honesta es una suite propia, retenida y versionada, corrida igual para todos los modelos que comparas."
+          ],
+          "preguntasSocraticas": [
+            {
+              "pregunta": "Comparas dos modelos sobre el mismo texto de validación: el modelo A logra perplejidad 8.5 con un vocabulario de 32 mil tokens y el modelo B saca 11.2 con un vocabulario de 128 mil. ¿Por qué no puedes afirmar que A es superior?",
+              "abogadoDelDiablo": "Un colega resuelve el cambio de tokenizador midiendo bits por byte (`bpb`) sobre el mismo corpus y dice que ahora sí basta con esa métrica para elegir qué modelo poner en producción. ¿Qué aspectos decisivos del producto siguen sin verse en `bpb`?",
+              "pista": "Piensa en cuánta información predice un token cuando el vocabulario es mayor y qué separa modelar texto de seguir instrucciones.",
+              "subhabilidad": 0
+            },
+            {
+              "pregunta": "Un modelo recién anunciado sube 12 puntos en MMLU respecto a su antecesor, pero en tus pruebas de soporte técnico alucina y falla igual. ¿Qué tres fenómenos propios de los benchmarks públicos explican esa brecha?",
+              "abogadoDelDiablo": "Un equipo decide evaluar solo en un benchmark público recién publicado el mes pasado, confiando en que aún no está contaminado ni saturado. ¿Por qué aun así puede guiarte mal al decidir si el modelo sirve para tu aplicación?",
+              "pista": "Compara la distribución de problemas de un examen académico con los formatos, herramientas y errores costosos de tu dominio real.",
+              "subhabilidad": 1
+            },
+            {
+              "pregunta": "Evalúas un mismo LLM en preguntas de opción múltiple primero por log-probabilidad de las opciones y luego generando texto libre y extrayendo la letra final. ¿Por qué un modelo base y un asistente instruido responden de manera tan distinta a ambos protocolos?",
+              "abogadoDelDiablo": "Alguien arma una tabla comparando el puntaje del paper del modelo X (evaluado con log-probabilidad normalizada por longitud) con su corrida local del modelo Y (evaluado por generación con otra plantilla). ¿Por qué la comparación carece de validez aunque las preguntas sean las mismas?",
+              "pista": "Analiza cómo afectan el sesgo por longitud de opción y los separadores del prompt a las probabilidades asignadas.",
+              "subhabilidad": 2
+            },
+            {
+              "pregunta": "Sobre un conjunto de 100 preguntas, el modelo B logra 74 % y el modelo A logra 72 %. Antes de declarar ganador a B, ¿qué dos fuentes de ruido debes verificar?",
+              "abogadoDelDiablo": "Un compañero pone temperatura 0 (decodificación greedy) y argumenta: «Ya no hay aleatoriedad, así que 74 % contra 72 % es un resultado definitivo». ¿Por qué el determinismo de la corrida no convierte una brecha de 2 preguntas en evidencia estadísticamente sólida?",
+              "pista": "Separa la varianza de muestreo al generar de la varianza estadística de elegir una muestra finita de 100 preguntas y una plantilla concreta.",
+              "subhabilidad": 3
+            },
+            {
+              "pregunta": "Construyes tu suite interna de evaluación para comparar modelos cada semana. ¿Por qué debe quedar retenida y versionada fuera de todo ajuste, y qué riesgo corres si modificas el modelo mirando cada fallo de esa suite?",
+              "abogadoDelDiablo": "Un ingeniero plantea un dilema: «Si nunca inspecciono los errores de la suite retenida, no sé qué mejorar; pero si los inspecciono, la contamino». ¿Cómo diseñas tus particiones de evaluación para resolver esa tensión?",
+              "pista": "Piensa en separar un conjunto de desarrollo/diagnóstico auditable de un conjunto ciego reservado para decisiones de lanzamiento.",
+              "subhabilidad": 4
+            }
           ],
           "practica": {
             "enunciado": "Arma la suite de evaluación de tu modelo de caracteres (el del tema de entrenamiento): perplejidad retenida, un set propio de opción múltiple y un chequeo de contaminación.\n\n**Criterios de logro**\n\n- La suite calcula perplejidad sobre un corpus retenido que jamás entró al entrenamiento, y lo documenta.\n- El set propio tiene al menos 50 preguntas de opción múltiple en formato fijo, con precisión reportada por log-probabilidad de las opciones.\n- El chequeo de contaminación compara (por solapamiento de n-gramas) el set de evaluación contra el corpus de entrenamiento y reporta el nivel de solapamiento.\n- La suite corre completa con un comando y produce un informe en un solo archivo.",

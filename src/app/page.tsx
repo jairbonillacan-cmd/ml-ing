@@ -2,17 +2,14 @@
 // con racha, avance global y galería interactiva de las 4 rutas.
 import type {Metadata} from 'next';
 import {Heading, Text} from '@astryxdesign/core/Text';
-import {VStack, HStack} from '@astryxdesign/core/Layout';
+import {VStack} from '@astryxdesign/core/Layout';
 import {Section} from '@astryxdesign/core/Section';
 import {Divider} from '@astryxdesign/core/Divider';
-import {Button} from '@astryxdesign/core/Button';
 import {getCatalogo} from '@/content/load';
 import {construirBiblioteca} from '@/content/recursos';
 import {formatearDuracion, pluralizar} from '@/content/formato';
 import {AvanceTemas} from '@/components/AvanceTemas';
 import {ContinuarEstudio} from '@/components/ContinuarEstudio';
-import {PanelProgresoPreferencias} from '@/components/PanelProgresoPreferencias';
-import {BotonPaletaComandos} from '@/components/PaletaComandos';
 import {
   TarjetasRutasInicio,
   type AreaFiltroResumen,
@@ -76,34 +73,17 @@ export default function PaginaInicio() {
           <Heading level={1} type="display-3" textWrap="balance">
             Aprende Ingeniería de Software, ML e IA
           </Heading>
-          <Text type="large" textWrap="pretty">
-            Cada tema empieza con una síntesis clara en español, tarjetas de repaso activo y una
-            práctica comprobable paso a paso. Cuando quieras ir más hondo, tienes enlaces
-            verificados a las fuentes universitarias originales.
+          <Text type="large" color="secondary" textWrap="pretty">
+            Síntesis claras en español, preguntas socráticas (0–5), práctica comprobable paso a paso
+            y enlaces verificados a las fuentes universitarias originales.
           </Text>
           <Text type="supporting" color="secondary" hasTabularNumbers>
             {pluralizar(catalogo.rutas.length, 'ruta', 'rutas')} ·{' '}
             {pluralizar(todosLosTemas.length, 'tema', 'temas')} ·{' '}
             {pluralizar(totalRecursosUnicos, 'recurso verificado', 'recursos verificados')}
             {totalMinutos > 0 ? ` · ≈ ${formatearDuracion(totalMinutos)} de estudio` : ''} ·
-            Progreso y notas 100% locales en tu navegador.
+            Progreso 100% local en tu navegador.
           </Text>
-          <HStack gap={2} wrap="wrap" vAlign="center">
-            <BotonPaletaComandos
-              label="Salto rápido o cambiar tema"
-              variant="primary"
-              size="md"
-            />
-            <Button label="Estudio socrático (0–5)" variant="secondary" size="md" href="/estudiar" />
-            <Button label="Búsqueda completa" variant="secondary" size="md" href="/buscar" />
-            <Button
-              label={`Biblioteca de recursos (${totalRecursosUnicos})`}
-              variant="secondary"
-              size="md"
-              href="/recursos"
-            />
-            <PanelProgresoPreferencias variant="ghost" size="md" />
-          </HStack>
         </VStack>
 
         <ContinuarEstudio temas={indiceContinuar} />

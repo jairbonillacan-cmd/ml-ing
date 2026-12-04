@@ -35,26 +35,26 @@ export const viewport: Viewport = {
   colorScheme: 'light dark',
 };
 
+const ETIQUETAS_CORTAS_NAV: Record<string, string> = {
+  'ruta-ml-ia-programadores': 'ML e IA para programadores',
+  'ruta-ia-clasica-refuerzo': 'IA clásica y refuerzo',
+  'ruta-llms-avanzados': 'LLMs avanzados',
+  'ruta-ingenieria-software': 'Ingeniería de Software',
+};
+
 export default function RootLayout({children}: {children: React.ReactNode}) {
   const catalogo = getCatalogo();
-  const secciones: SeccionNav[] = catalogo.areas
-    .map((area) => ({
-      titulo: area.nombre,
-      rutas: area.pathIds.flatMap((pathId) => {
-        const ruta = catalogo.rutaPorId.get(pathId);
-        return ruta
-          ? [
-              {
-                id: ruta.id,
-                nombre: ruta.nombre,
-                href: `/rutas/${ruta.id}`,
-                temaIds: ruta.modulos.flatMap((m) => m.temas.map((t) => t.id)),
-              },
-            ]
-          : [];
-      }),
-    }))
-    .filter((seccion) => seccion.rutas.length > 0);
+  const secciones: SeccionNav[] = [
+    {
+      titulo: 'Rutas',
+      rutas: catalogo.rutas.map((ruta) => ({
+        id: ruta.id,
+        nombre: ETIQUETAS_CORTAS_NAV[ruta.id] ?? ruta.nombre,
+        href: `/rutas/${ruta.id}`,
+        temaIds: ruta.modulos.flatMap((m) => m.temas.map((t) => t.id)),
+      })),
+    },
+  ];
 
   const temaARuta: Record<string, string> = {};
   for (const [temaId, ubicacion] of catalogo.temaPorId) {
