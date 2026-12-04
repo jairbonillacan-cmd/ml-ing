@@ -1,0 +1,15 @@
+// robots.txt estático para motores de búsqueda.
+import type {MetadataRoute} from 'next';
+
+export const dynamic = 'force-static';
+
+export default function robots(): MetadataRoute.Robots {
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://ml-ing.local').replace(/\/$/, '');
+  return {
+    rules: {
+      userAgent: '*',
+      allow: '/',
+    },
+    sitemap: `${baseUrl}/sitemap.xml`,
+  };
+}

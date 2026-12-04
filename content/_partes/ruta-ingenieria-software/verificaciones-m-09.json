@@ -1,0 +1,34 @@
+{
+  "verificaciones": [
+    {
+      "url": "https://owasp.org/Top10/2025/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://cheatsheetseries.owasp.org/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://cs155.stanford.edu/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://hpbn.co/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://docs.github.com/en/actions",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    }
+  ]
+}

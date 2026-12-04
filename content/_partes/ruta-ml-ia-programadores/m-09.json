@@ -1,0 +1,557 @@
+{
+  "id": "ruta-ml-ia-programadores",
+  "nombre": "ML e IA para programadores",
+  "descripcion": "De «sé programar» a «construyo y pongo en producción un sistema con machine learning»: intuiciones, matemáticas justas, ML clásico, deep learning desde el código, modelos de lenguaje, aplicaciones con LLMs, agentes y puesta en producción.",
+  "publico": "Personas que ya programan en algún lenguaje y quieren trabajar con machine learning e IA; los ejemplos usan Python.",
+  "requisitos": [
+    "Programar con soltura en algún lenguaje (idealmente Python básico)",
+    "Matemáticas de secundaria: álgebra y funciones; el resto se aprende en la ruta"
+  ],
+  "modulos": [
+    {
+      "id": "modulo-mlia-09-del-modelo-al-producto",
+      "nombre": "Del modelo al producto",
+      "descripcion": "El salto de notebook a sistema: código probado y revisado, experimentos trazables, pipelines y despliegue automatizados, monitoreo de la deriva y una cadena de suministro verificada. Al terminar, tu proyecto tiene pruebas, CI, una API servida y un plan de monitoreo."
+      , "temas": [
+        {
+          "id": "tema-mlia-09-01-del-notebook-al-producto",
+          "titulo": "Del notebook al producto",
+          "minutosEstimados": 180,
+          "resumen": "Un notebook es un cuaderno de laboratorio: perfecto para explorar, pésimo para operar. Si el notebook se convierte en la aplicación, heredas sus problemas: celdas ejecutadas fuera de orden que dejan un estado que nadie puede reconstruir, rutas absolutas del disco de quien lo escribió, hiperparámetros editados a mano en medio del archivo y credenciales pegadas en el código. El primer paso de «del modelo al producto» es un refactor: separar la exploración, que se queda en el notebook como bitácora, de la implementación, que se muda a un paquete de Python con módulos importables.\n\nUn proyecto serio tiene una forma reconocible:\n\n```\nproyecto/\n  src/mi_paquete/\n    datos.py      # ingesta y preparación\n    features.py   # transformaciones\n    entrenar.py   # entrenamiento\n    evaluar.py    # métricas\n  scripts/entrenar.py   # punto de entrada\n  configs/entrenar.yaml # configuración fuera del código\n  tests/\n  requirements.txt\n```\n\nTres decisiones lo sostienen. Configuración fuera del código: hiperparámetros, rutas y semillas viven en un archivo o en variables de entorno que el punto de entrada lee. Un punto de entrada por tarea: entrenar, evaluar y servir se invocan con comandos, no ejecutando celdas. Entorno reproducible: dependencias con versión exacta, de modo que «instala y corre» funcione en otra máquina.\n\nPiensa además en ciclo de vida, no en línea recta: se define el alcance, se trabaja los datos, se modela, se despliega y se vuelve a empezar, porque el sistema vivo pide iteración constante. Y una regla de diseño que evita la mayoría del dolor futuro: las partes que cambian por razones distintas no viven en el mismo archivo; ingesta, preparación, entrenamiento y evaluación se tocan en momentos distintos y a veces por personas distintas.\n\nLos errores típicos: refactorizar todo de golpe sin pruebas, dejar la lógica en funciones de 300 líneas y creer que «funciona» porque corrió una vez en tu laptop. La prueba de madurez es simple: una persona nueva clona el repositorio, instala y, con un comando, obtiene el mismo modelo.",
+          "ideasClave": [
+            "El notebook sirve para explorar; el producto vive en módulos importables con funciones que se pueden probar.",
+            "Configuración fuera del código: hiperparámetros, rutas y semillas en archivos o variables de entorno, nunca editados a mano en medio del entrenamiento.",
+            "Un proyecto de ML tiene ciclo de vida propio — alcance, datos, modelado, despliegue, mantenimiento — y vuelve a empezar con cada iteración.",
+            "Reproducibilidad mínima: dependencias fijadas, semillas fijas y un solo comando que reentrena todo desde cero.",
+            "Las partes que cambian por razones distintas no viven en el mismo archivo."
+          ],
+          "practica": {
+            "enunciado": "Refactoriza tu proyecto del módulo 4 (o del módulo 6) como si fuera a producción: repositorio con paquete de Python, puntos de entrada por comando y configuración externa.\n\n**Criterios de logro:**\n\n- En un clon limpio del repositorio, instalar dependencias y ejecutar un solo comando reproduce el entrenamiento y sus métricas.\n- No queda ninguna ruta absoluta, credencial ni hiperparámetro editado a mano dentro del código fuente.\n- Entrenar, evaluar y (si aplica) servir se invocan como comandos separados.\n- El notebook original solo contiene exploración e importa el paquete nuevo.",
+            "pasos": [
+              "Toma el proyecto del módulo 4 (o 6) y escribe el README: qué hace, cómo se instala y cómo se ejecuta.",
+              "Extrae la lógica a un paquete con módulos por responsabilidad: datos, features, entrenamiento y evaluación.",
+              "Mueve hiperparámetros, rutas y semillas a un archivo de configuración que lee el punto de entrada.",
+              "Fija las dependencias con versiones exactas y comprueba que un clon limpio reinstala y reentrena con un comando.",
+              "Deja el notebook original como bitácora de exploración, importando el paquete nuevo."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Made With ML",
+              "url": "https://madewithml.com",
+              "provider": "Goku Mohandas / Anyscale",
+              "kind": "bootcamp",
+              "access": "free",
+              "license": { "spdx": "MIT" },
+              "roles": ["summary", "practice"],
+              "idioma": "en",
+              "entryPoints": "Sección Design y lecciones de Testing y Production.",
+              "descripcion": "Curso de MLOps que cubre diseño, desarrollo, pruebas y producción; aquí sirve de mapa del paso de notebook a proyecto mantenible.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "MLOps Zoomcamp",
+              "url": "https://github.com/DataTalksClub/mlops-zoomcamp",
+              "provider": "DataTalks.Club",
+              "kind": "bootcamp",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["practice"],
+              "idioma": "en",
+              "entryPoints": "Módulos 1 y 2: introducción a MLOps y experiment tracking.",
+              "descripcion": "Curso gratuito de 9 semanas con homeworks y proyecto final; su introducción define el mapa MLOps que este módulo recorre.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Machine Learning Systems (mlsysbook)",
+              "url": "https://mlsysbook.ai/",
+              "provider": "Vijay Janapa Reddi (Harvard)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 4.0" },
+              "roles": ["summary", "depth"],
+              "idioma": "en",
+              "entryPoints": "Vol. I: capítulos del ciclo de vida de sistemas de ML.",
+              "descripcion": "Libro abierto que presenta el ciclo de vida completo de un sistema de ML antes de bajar al detalle de cada pieza.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-09-02-diseno-sistemas-ml",
+          "titulo": "Diseño de sistemas de ML",
+          "minutosEstimados": 255,
+          "resumen": "Un sistema con ML es, ante todo, un sistema de software: hay personas que lo usan, servicios que lo alimentan y presupuesto que lo limita. El modelo es una pieza pequeña de ese conjunto, pero es la que introduce lo nuevo: comportamiento que depende de datos del mundo real, degradación silenciosa cuando el mundo cambia y decisiones con consecuencias sobre la gente. Diseñar el sistema significa responder preguntas que no aparecen en un notebook.\n\nPrimero, requisitos: no solo la métrica del modelo, sino latencia, costo por predicción, disponibilidad, equidad y privacidad, declarados y medibles, porque se contradicen entre sí y alguien tiene que elegir qué manda. Segundo, datos: un mapa de dependencias que diga quién produce cada dato, quién lo transforma y quién lo consume; la mayoría de los accidentes de ML nace de un cambio aguas arriba que nadie notó. Tercero, fronteras de decisión: ¿el sistema decide o sugiere?, ¿qué hace cuando no está seguro?, ¿quién revisa sus errores?\n\nUna regla útil antes de escribir código: si una heurística simple resuelve el problema, no entrenes un modelo. El ML se justifica cuando el patrón a capturar es demasiado complejo o cambiante para escribirlo a mano; ese argumento conviene escribirlo, porque es el que vas a necesitar cuando alguien pregunte por qué la precisión no sube.\n\nLos errores clásicos de diseño se ven en producción, no en la demo: optimizar la métrica offline mientras el negocio mide otra cosa; no pensar qué hace el sistema con entradas fuera de lo visto en entrenamiento; y descubrir que la «precisión del 95%» era sobre una población que ya no existe. La distinción que deberías llevarte es calidad del sistema frente a calidad del modelo: el modelo se evalúa aparte, pero se diseña junto con todo lo demás.",
+          "ideasClave": [
+            "El modelo es una parte pequeña del sistema; los requisitos se definen para el sistema completo, no para la métrica.",
+            "La calidad tiene muchas dimensiones — precisión, latencia, costo, equidad, privacidad — y alguien debe declarar cuáles mandan.",
+            "Las dependencias de datos son las más frágiles: un cambio aguas arriba rompe features en silencio.",
+            "Antes de entrenar, pregunta si una heurística o una regla simple resolvería el problema: el ML se justifica por adaptación, no por moda.",
+            "Decide de antemano qué hace el sistema cuando el modelo no está seguro: umbral, abstenerse o escalar a una persona."
+          ],
+          "practica": {
+            "enunciado": "Diseña en un documento, sin código, el sistema completo para un caso tuyo con ML: contexto, requisitos medibles, datos, fronteras de decisión y modos de fallo.\n\n**Criterios de logro:**\n\n- El documento abre con el problema, la decisión que tomará el sistema y quién la usa.\n- Hay al menos tres requisitos no funcionales medibles (latencia, costo, disponibilidad, privacidad).\n- Un mapa de datos indica el origen de cada feature clave y qué pasa si se rompe aguas arriba.\n- Está escrito qué hace el sistema cuando el modelo no está seguro (umbral, abstenerse o escalar a una persona).\n- Se describe una heurística sin ML que sirva de baseline y en qué casos bastaría con ella.",
+            "pasos": [
+              "Elige un caso real que conozcas donde un modelo podría decidir o sugerir algo.",
+              "Escribe primero las heurísticas sin ML y qué lograrían.",
+              "Define requisitos medibles del sistema completo, no solo la métrica del modelo.",
+              "Dibuja el mapa de dependencias de datos: quién produce cada dato, quién lo transforma y quién lo consume.",
+              "Cierra con los modos de fallo: qué pasa cuando el modelo se equivoca o no está seguro."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Machine Learning in Production / AI Engineering (CMU 17-445)",
+              "url": "https://ckaestne.github.io/seai/",
+              "provider": "Christian Kästner (CMU)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0" },
+              "roles": ["summary", "depth"],
+              "idioma": "en",
+              "entryPoints": "Lectura «Quality attributes of ML components» y la bibliografía anotada de la edición Spring 2023.",
+              "descripcion": "El curso universitario de referencia en ingeniería de software para sistemas con ML; sus notas definen requisitos y calidad más allá de la métrica.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Stanford CS329S: Machine Learning Systems Design",
+              "url": "https://stanford-cs329s.github.io",
+              "provider": "Stanford University (Chip Huyen)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "idioma": "en",
+              "entryPoints": "Notas de las semanas de data engineering y deployment.",
+              "descripcion": "Notas del primer curso universitario de diseño de sistemas de ML; base del libro Designing Machine Learning Systems.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Machine Learning Systems (mlsysbook)",
+              "url": "https://mlsysbook.ai/",
+              "provider": "Vijay Janapa Reddi (Harvard)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 4.0" },
+              "roles": ["summary"],
+              "idioma": "en",
+              "entryPoints": "Vol. I: capítulos del ciclo de vida y de optimización.",
+              "descripcion": "Libro abierto que conecta el diseño del sistema con su costo de cómputo, desde el hardware hacia arriba.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-09-03-pruebas-codigo-datos-modelos",
+          "titulo": "Pruebas de código, datos y modelos",
+          "minutosEstimados": 285,
+          "resumen": "Las pruebas de un sistema con ML viven en tres niveles, y el primero no es nuevo para ti. El código de preparación, features y entrenamiento se prueba como cualquier código: funciones pequeñas con casos límite — una fila vacía, una fecha futura, una categoría nueva.\n\nEl segundo nivel son los datos. La entrada de un modelo cambia sin que cambies tu código: un proveedor renombra una columna, un campo se vuelve opcional, una campaña nueva llena el rango de edades que nunca viste. Por eso los datos se prueban con expectativas: esquema, tipos, rangos, proporción de nulos, frescura y balance de clases. Si el conjunto no cumple, el pipeline se detiene antes de entrenar o servir basura.\n\n```python\n# tests/test_datos.py — expectativas mínimas sobre el set de entrenamiento\ndef test_esquema_y_rangos(df):\n    assert set(df.columns) == COLUMNAS_ESPERADAS\n    assert df[\"edad\"].between(18, 100).all()\n    assert df[\"clase\"].isin([0, 1]).all()\n    assert df[\"clase\"].mean() < 0.95  # algo de balance\n```\n\nEl tercer nivel es el modelo, que no tiene un oráculo sencillo: la salida correcta no siempre se conoce y el error es gradual. Lo que sí se puede probar: humo (¿supera el baseline sobre un conjunto congelado?), regresión (¿la versión nueva empeora casos que ya se habían corregido?) y comportamiento (invarianzas: cambiar el nombre no debe cambiar la predicción; y equidad por grupo: el error no debe duplicarse en un subgrupo).\n\nDos hábitos sostienen todo: semillas fijas, para que una corrida sea repetible y las pruebas no dependan del azar, y un conjunto de evaluación congelado que solo se mira al final. El error más común es confiar en la métrica global de entrenamiento como si fuera una prueba: no lo es, porque no compara contra nada y se calcula sobre datos que el modelo ya vio.",
+          "ideasClave": [
+            "Tres niveles: prueba el código como siempre, prueba los datos con expectativas de esquema y distribución, y prueba el modelo contra baseline y casos.",
+            "Los datos son una entrada que cambia sin que cambies tu código: valida esquema, rangos y frescura antes de entrenar o servir.",
+            "Un modelo sin baseline no se puede probar: toda versión nueva se compara contra la anterior y contra una heurística tonta.",
+            "Las pruebas de comportamiento — invarianzas y errores por grupo — capturan lo que la métrica promedio esconde.",
+            "Fija semillas y congela un conjunto de evaluación: una prueba que varía en cada corrida no es una prueba."
+          ],
+          "practica": {
+            "enunciado": "Agrega una suite de pruebas al repositorio del tema 01, con un nivel por pieza: datos, código y modelo.\n\n**Criterios de logro:**\n\n- pytest corre en segundos, sin internet y con datos de prueba propios, sin depender de descargas.\n- Existe al menos una prueba de datos: si rompes el esquema a propósito, la suite falla.\n- Hay pruebas unitarias de las funciones de preparación y features con casos límite.\n- Hay una prueba de humo del modelo: sobre un conjunto congelado, supera el baseline.\n- Hay una prueba de comportamiento de invarianza documentada: cambiar un atributo irrelevante no cambia la salida.",
+            "pasos": [
+              "Congela un pequeño conjunto de evaluación (30 a 100 filas) y guárdalo junto al repositorio.",
+              "Escribe las pruebas de datos: esquema, rangos, nulos y frescura.",
+              "Escribe pruebas unitarias de cada función de preparación con casos límite.",
+              "Escribe la prueba de humo del modelo contra el baseline y la prueba de invarianza que elijas.",
+              "Corre la suite completa y arregla lo que descubra."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Machine Learning in Production / AI Engineering (CMU 17-445)",
+              "url": "https://ckaestne.github.io/seai/",
+              "provider": "Christian Kästner (CMU)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0" },
+              "roles": ["summary", "depth"],
+              "idioma": "en",
+              "entryPoints": "Lectura «Testing ML components».",
+              "descripcion": "La lectura clásica sobre qué se puede probar de un componente de ML y cómo, más allá del test unitario tradicional.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "MIT 6.102: Software Construction",
+              "url": "https://mit.edu/6.102",
+              "provider": "MIT EECS",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "practice"],
+              "idioma": "en",
+              "entryPoints": "Lecturas Testing y Code Review de la edición Spring 2026.",
+              "descripcion": "El curso de construcción de software del MIT; sus lecturas de testing y code review son la referencia clásica de cómo se prueba y revisa código.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Software Engineering at Google",
+              "url": "https://abseil.io/resources/swe-book",
+              "provider": "Google (Winters, Manshreck y Wright)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-ND 4.0" },
+              "roles": ["depth"],
+              "idioma": "en",
+              "entryPoints": "Capítulos Testing Overview y Testing Culture.",
+              "descripcion": "Libro abierto de Google sobre ingeniería de software a escala; sus capítulos de testing cubren tamaño, estructura y cultura de las pruebas.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Google Engineering Practices",
+              "url": "https://google.github.io/eng-practices/",
+              "provider": "Google",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY 3.0" },
+              "roles": ["practice", "depth"],
+              "idioma": "en",
+              "entryPoints": "«How to do a code review» y «Writing CL Descriptions».",
+              "descripcion": "La guía de revisión de código de Google; una checklist concreta para revisar cambios, útil en la práctica de este tema.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-09-04-experimentacion-trazabilidad-pipelines",
+          "titulo": "Experimentación, trazabilidad y pipelines",
+          "minutosEstimados": 285,
+          "resumen": "Entrenar modelos es hacer ciencia barata: cambias algo, mides y decides. El problema es la memoria. Sin registro, la cuarta corrida borra a la primera y el «mejor modelo» resulta ser aquel cuyas condiciones nadie puede reconstruir. La trazabilidad empieza con un registro por corrida: parámetros, métricas, artefactos y dos identificadores que lo atan todo — el commit de Git (qué código) y la versión del dataset (qué datos). Con eso, cualquier resultado se puede volver a producir o descartar con evidencia.\n\n```python\nimport mlflow\n\nwith mlflow.start_run():\n    mlflow.log_param(\"modelo\", \"logreg\")\n    mlflow.log_param(\"C\", 0.1)\n    mlflow.log_param(\"dataset_version\", \"2026-11-20\")\n    mlflow.log_metric(\"f1_prueba\", 0.87)\n    mlflow.log_artifact(\"modelos/logreg.pkl\")\n```\n\nLa disciplina de laboratorio importa tanto como la herramienta: cambia un factor por corrida, o no sabrás qué causó la mejora; escribe qué esperabas antes de mirar el resultado, para no caer en el sesgo de confirmación; y guarda también los fracasos, que enseñan tanto como los aciertos.\n\nEl segundo paso es convertir el proceso manual en un pipeline: preparar, entrenar y evaluar encadenados como pasos de un grafo que corre con un comando y deja artefactos versionados entre paso y paso. Al principio basta un script o un Makefile; cuando hay varios modelos, horarios y reintentos, entran los orquestadores. La idea durable no es la herramienta sino la estructura: pasos declarados, entradas y salidas explícitas, y reintentos ante fallos.\n\nLa automatización crece por niveles: primero, que todo corra con un comando; después, que corra solo, programado o disparado por datos nuevos; al final, que una corrida que supera las pruebas se publique. ¿Qué nivel te toca? El que tu equipo pueda mantener: un pipeline que nadie entiende es más frágil que el comando manual que reemplazó.",
+          "ideasClave": [
+            "Cada experimento deja registro: parámetros, métricas, commit de Git y versión de los datos; sin eso, no aprendes de tus corridas.",
+            "Cambia un factor por corrida: comparar experimentos solo sirve si sabes qué cambió.",
+            "Un pipeline convierte tu proceso manual en un grafo de pasos reproducible: mismo comando, mismo resultado.",
+            "La trazabilidad responde la pregunta clave: ¿qué datos y qué código produjeron este modelo que está en producción?",
+            "Automatiza por niveles: primero reentrenar con un comando, luego de forma programada; publicar automáticamente llega al final."
+          ],
+          "practica": {
+            "enunciado": "Agrega registro de experimentos y un pipeline reproducible a tu proyecto: cada corrida queda trazada y el proceso completo corre con un comando.\n\n**Criterios de logro:**\n\n- Cada corrida registra parámetros, métricas y el commit de Git con el que se ejecutó.\n- Se registraron al menos cinco corridas variando un solo factor cada vez.\n- La corrida ganadora puede repetirse y arroja, dentro de la variación esperada, la misma métrica.\n- El pipeline completo — de datos crudos a modelo evaluado — corre con un solo comando.\n- Un breve informe compara las corridas y justifica la elección.",
+            "pasos": [
+              "Instala una herramienta de tracking local (por ejemplo MLflow) y registra tu primera corrida.",
+              "Agrega el commit de Git como parámetro de cada corrida.",
+              "Corre cinco experimentos cambiando un hiperparámetro o una decisión de datos por vez.",
+              "Encadena los pasos (preparar, entrenar, evaluar) en un script o comando único.",
+              "Escribe el informe comparativo y elige la corrida ganadora."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "MLOps Zoomcamp",
+              "url": "https://github.com/DataTalksClub/mlops-zoomcamp",
+              "provider": "DataTalks.Club",
+              "kind": "bootcamp",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["practice", "summary"],
+              "idioma": "en",
+              "entryPoints": "Módulos 1 y 2: introducción a MLOps y experiment tracking con MLflow.",
+              "descripcion": "El curso práctico donde el experiment tracking y la orquestación se aprenden haciendo, con homeworks guiados.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Made With ML",
+              "url": "https://madewithml.com",
+              "provider": "Goku Mohandas / Anyscale",
+              "kind": "bootcamp",
+              "access": "free",
+              "license": { "spdx": "MIT" },
+              "roles": ["summary", "practice"],
+              "idioma": "en",
+              "entryPoints": "Sección Design y lecciones de Testing y Production.",
+              "descripcion": "Curso de MLOps con licencia MIT que muestra cómo el registro y las pruebas sostienen la reproducibilidad de un proyecto real.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Stanford CS329S: Machine Learning Systems Design",
+              "url": "https://stanford-cs329s.github.io",
+              "provider": "Stanford University (Chip Huyen)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "idioma": "en",
+              "entryPoints": "Notas de las semanas de data engineering y deployment.",
+              "descripcion": "Notas universitarias sobre pipelines de datos y despliegue; profundización sobre cómo se conectan los pasos del proceso.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-09-05-despliegue-lote-api-streaming",
+          "titulo": "Despliegue: lote, API y streaming",
+          "minutosEstimados": 285,
+          "resumen": "Un modelo en un notebook no sirve a nadie: hay que ponerlo donde el resto del sistema pueda preguntarle. La forma depende de cuán rápido se necesita la respuesta. En lote: predices todo por adelantado (cada noche, todos los clientes) y el sistema lee el resultado precalculado; es simple, barato y perfecto cuando la decisión no es urgente. Bajo demanda: el modelo vive detrás de un endpoint HTTP y responde en milisegundos; trae requisitos nuevos: latencia, escalado y un contrato de entrada y salida. En streaming: la predicción se dispara por eventos continuos — transacciones, lecturas de sensores — con colas y procesamiento en tiempo casi real; es el más potente y el más caro de mantener.\n\n```python\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel\n\nclass Entrada(BaseModel):\n    edad: int\n    ingreso_mensual: float\n\napp = FastAPI()\n\n@app.post(\"/predecir\")\ndef predecir(x: Entrada):\n    proba = modelo.predict_proba([[x.edad, x.ingreso_mensual]])[0][1]\n    return {\"probabilidad\": round(float(proba), 4), \"version\": MODELO_VERSION}\n```\n\nDos reglas evitan los desastres clásicos. Primera: el modelo viaja con su preprocesamiento. Si en entrenamiento escalaste y rellenaste de una manera y en producción lo haces de otra, el modelo recibe un mundo distinto del que aprendió: eso es el training-serving skew, y se evita compartiendo el mismo código de transformación. Segunda: valida la entrada en el borde con un esquema; lo que no cumple se rechaza con un error claro antes de llegar al modelo.\n\nY una táctica que vale por sí sola: la versión nueva corre primero en sombra (recibe tráfico real, pero no decide) o por canary (decide para un porcentaje pequeño). Mientras tanto, la versión vigente sigue respondiendo y hay un camino de vuelta. Un despliegue sin rollback no es un despliegue: es una apuesta.",
+          "ideasClave": [
+            "Lote, API y streaming: elige según cuán rápido se necesita la predicción y cuánta complejidad puedes mantener.",
+            "El modelo viaja con su preprocesamiento: si las transformaciones difieren entre entrenamiento y producción, el sistema miente (training-serving skew).",
+            "Valida la entrada en el borde con un esquema: lo que la API no entiende se rechaza antes de llegar al modelo.",
+            "La versión nueva se prueba sin arriesgar: sombra o canary antes de que decida en serio.",
+            "Un endpoint de modelo es un servicio más: necesita latencia medida, logs y una forma de hacer rollback."
+          ],
+          "practica": {
+            "enunciado": "Convierte tu modelo en una API servida localmente: contrato de esquema, endpoint de predicción y una comparación escrita de lote contra API para tu caso.\n\n**Criterios de logro:**\n\n- La API responde predicciones en menos de 500 ms en tu máquina.\n- Una entrada inválida recibe un error de validación claro (por ejemplo 422) y no llega al modelo.\n- La respuesta incluye la versión del modelo junto a la probabilidad.\n- Cada respuesta queda registrada en logs con su versión y latencia.\n- Un documento breve compara lote contra API para tu caso y declara el criterio de elección.",
+            "pasos": [
+              "Define el contrato de entrada y salida con un esquema (por ejemplo Pydantic).",
+              "Carga el modelo al arrancar el servicio, no en cada petición.",
+              "Implementa el endpoint y pruébalo desde la terminal con curl.",
+              "Registra en cada respuesta la versión del modelo y la latencia.",
+              "Escribe la comparación lote contra API y el criterio que usarías para elegir."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "MLOps Zoomcamp",
+              "url": "https://github.com/DataTalksClub/mlops-zoomcamp",
+              "provider": "DataTalks.Club",
+              "kind": "bootcamp",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["practice"],
+              "idioma": "en",
+              "entryPoints": "Secciones de deployment del curso (web service, batch y streaming).",
+              "descripcion": "Las tres formas de despliegue se practican aquí con homeworks: servicio web, trabajo por lotes y flujo de eventos.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Machine Learning in Production / AI Engineering (CMU 17-445)",
+              "url": "https://ckaestne.github.io/seai/",
+              "provider": "Christian Kästner (CMU)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0" },
+              "roles": ["summary", "depth"],
+              "idioma": "en",
+              "entryPoints": "Lectura «Model deployment».",
+              "descripcion": "Las decisiones de ingeniería detrás del despliegue: requisitos, patrones y riesgos, desde la universidad que enseña este tema formalmente.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Stanford CS329S: Machine Learning Systems Design",
+              "url": "https://stanford-cs329s.github.io",
+              "provider": "Stanford University (Chip Huyen)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "idioma": "en",
+              "entryPoints": "Notas de la semana de deployment.",
+              "descripcion": "Notas universitarias sobre cómo se sirve un modelo en producción y qué cambia respecto al entrenamiento.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Made With ML",
+              "url": "https://madewithml.com",
+              "provider": "Goku Mohandas / Anyscale",
+              "kind": "bootcamp",
+              "access": "free",
+              "license": { "spdx": "MIT" },
+              "roles": ["practice"],
+              "idioma": "en",
+              "entryPoints": "Lecciones de la sección Production.",
+              "descripcion": "El despliegue visto por código: servicio, contenedor y despliegue gradual en un proyecto que se puede imitar.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-09-06-contenedores-ci-cd",
+          "titulo": "Contenedores y CI/CD",
+          "minutosEstimados": 255,
+          "resumen": "«En mi máquina funciona» es el síntoma; el contenedor es la cura: una imagen que empaqueta la aplicación con su intérprete, sus dependencias y su configuración base, y que corre idéntica en tu laptop y en el servidor. Un Dockerfile describe cómo construirla: imagen base, copia del código, instalación de dependencias y comando de arranque. Cada instrucción forma una capa que se cachea; por eso se copia primero el archivo de dependencias y después el resto del código: lo que menos cambia, más arriba.\n\n```dockerfile\nFROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY src/ src/\nCMD [\"uvicorn\", \"mi_paquete.api:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n```\n\nEl segundo ingrediente es el CI/CD: una máquina limpia que, en cada cambio, ejecuta lo que un humano olvidaría. Integración continua (CI): instalar, correr las pruebas, validar los datos y construir la imagen; si algo falla, el cambio no se fusiona. Despliegue continuo (CD): la imagen que pasó las pruebas se publica en un registro y se despliega; lo que probaste es exactamente lo que corre en producción, porque la imagen no se reconstruye en el camino.\n\n```yaml\nname: ci\non: [push]\njobs:\n  pruebas:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: \"3.12\"\n      - run: pip install -r requirements.txt\n      - run: pytest\n```\n\nEn ML, el pipeline de CI puede hacer una pasada más: reentrenar con los datos vigentes y comparar la métrica contra el modelo publicado antes de aprobar. Dos reglas cierran el tema: los secretos — claves, credenciales — viven en el gestor del CI, jamás en el repositorio ni dentro de la imagen; y las versiones se fijan siempre, porque un build que descarga «lo último» no es reproducible ni auditable.",
+          "ideasClave": [
+            "Un contenedor empaqueta la aplicación con su entorno: la misma imagen corre idéntica en tu laptop y en producción.",
+            "El CI es una máquina limpia que corre tus pruebas en cada cambio: si no pasan, no se fusiona.",
+            "La imagen de producción se construye una vez y se promueve: lo que probaste es lo que despliegas.",
+            "Los secretos viven en el gestor del CI, jamás en el repositorio ni dentro de la imagen.",
+            "Para ML, el CI también puede reentrenar y comparar contra el modelo vigente antes de publicar."
+          ],
+          "practica": {
+            "enunciado": "Dockeriza la API del tema 05 y automatiza su verificación: un workflow de CI que corra las pruebas y construya la imagen, y la imagen publicada en un registro público.\n\n**Criterios de logro:**\n\n- docker build y docker run levantan la API y responden igual que en tu máquina.\n- El Dockerfile fija versiones y usa .dockerignore para no copiar de más.\n- En tu repositorio de GitHub, el workflow corre las pruebas y construye la imagen en cada push.\n- Romper una prueba a propósito deja el workflow en rojo y bloquea la fusión.\n- La imagen quedó publicada en un registro público con etiqueta de versión.",
+            "pasos": [
+              "Escribe un Dockerfile mínimo para la API del tema 05 y pruébalo localmente.",
+              "Crea el workflow de GitHub Actions con pasos de instalación, pytest y build de la imagen.",
+              "Sube el repositorio y sigue la primera corrida del workflow.",
+              "Configura el registro de imágenes (por ejemplo GHCR) y publica con una etiqueta de versión.",
+              "Rompe una prueba en una rama y comprueba que el workflow la bloquea."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Documentación oficial de Docker",
+              "url": "https://docs.docker.com/",
+              "provider": "Docker, Inc.",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "Apache-2.0" },
+              "roles": ["summary", "practice"],
+              "idioma": "en",
+              "entryPoints": "Guías Docker Build y Docker Compose.",
+              "descripcion": "Documentación oficial de Docker; escribir tu primer Dockerfile y componer servicios con las guías oficiales.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Documentación oficial de GitHub Actions",
+              "url": "https://docs.github.com/en/actions",
+              "provider": "GitHub",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC-BY 4.0" },
+              "roles": ["summary", "practice"],
+              "idioma": "en",
+              "entryPoints": "«Quickstart for GitHub Actions» y «Understanding GitHub Actions».",
+              "descripcion": "Documentación oficial de la CI más usada en repos públicos; del primer workflow a secrets y despliegues.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "MLOps Zoomcamp",
+              "url": "https://github.com/DataTalksClub/mlops-zoomcamp",
+              "provider": "DataTalks.Club",
+              "kind": "bootcamp",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["practice"],
+              "idioma": "en",
+              "entryPoints": "Módulo de best practices: testing y CI/CD con GitHub Actions.",
+              "descripcion": "El lugar donde contenedores y CI se practican en el contexto concreto de un proyecto de ML.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-09-07-monitoreo-deriva",
+          "titulo": "Monitoreo y deriva",
+          "minutosEstimados": 285,
+          "resumen": "Desplegar no termina el trabajo: empieza el otro. El modelo queda congelado y el mundo sigue moviéndose, y esa diferencia se llama deriva. Hay dos clases que duelen distinto: deriva de datos, cuando cambia la distribución de las entradas (se abre un mercado nuevo, la población de clientes envejece), y deriva de concepto, cuando cambia la relación entre entradas y salida (una crisis redefine qué predice un impago). En ambos casos el modelo no avisa: sigue respondiendo con confianza mientras se equivoca cada vez más.\n\nEl monitoreo tiene dos capas. La primera es la de siempre: latencia, tasa de errores, volumen y costos del servicio. La segunda es la del modelo: comparar la distribución de las entradas y de las predicciones actuales contra la del entrenamiento, y calcular métricas de calidad cuando la verdad llega — que suele llegar tarde, semanas después de la decisión. Mientras tanto se vigila lo que sí está disponible: proporción de abstenciones, distribución de scores, volumen de quejas o reversiones.\n\nDos trampas merecen nombre propio. El bucle de retroalimentación: el modelo altera el mundo que luego observa — un filtro agresivo elimina el spam evidente y el que llega ya no se parece al que aprendió —, así que las distribuciones que ves ya fueron moldeadas por tu propio sistema. Y la pérdida de contexto: sin registro de qué versión respondió cada predicción, ninguna queja se puede auditar ni ningún error atribuir.\n\nEl remedio es reentrenar, y la pregunta de diseño es cuándo: por calendario (simple, pero desperdicia), por disparador (cuando la deriva cruza un umbral) o cuando llegan datos nuevos. Lo que no es negociable: cada reentrenamiento pasa por las mismas pruebas y evaluación que el original, y el reemplazo se hace como cualquier despliegue — en sombra o gradual, con vuelta atrás. Un modelo que se actualiza sin pruebas no se mantiene: se juega la suerte.",
+          "ideasClave": [
+            "El modelo se degrada en silencio: el mundo cambia y los pesos no.",
+            "Deriva de datos (cambia la entrada) y deriva de concepto (cambia la relación): se detectan distinto y ambas duelen.",
+            "Monitorea dos capas: la del sistema (latencia, errores) y la del modelo (distribuciones y métricas con la verdad que llega tarde).",
+            "El modelo desplegado cambia el mundo que observa: los bucles de retroalimentación distorsionan los datos futuros.",
+            "Guarda qué versión respondió cada predicción: sin ese registro no puedes auditar ni volver atrás."
+          ],
+          "practica": {
+            "enunciado": "Agrega observabilidad mínima y detección de deriva a tu proyecto: logs estructurados, comparación de distribuciones contra el entrenamiento y un plan de reentrenamiento escrito.\n\n**Criterios de logro:**\n\n- Cada respuesta queda logueada con versión del modelo, probabilidad y latencia.\n- Un script compara las distribuciones de entrada recientes contra el set de entrenamiento, columna por columna.\n- La deriva simulada (otra distribución en las entradas) dispara la alerta, y sin deriva no dispara nada.\n- Un breve documento distingue deriva de datos y de concepto con un ejemplo de tu caso.\n- Hay un plan escrito de reentrenamiento: qué lo dispara, quién lo aprueba y qué pruebas debe pasar.",
+            "pasos": [
+              "Agrega logs estructurados a la API del tema 05: versión, predicción y latencia.",
+              "Genera tráfico de prueba: primero con la distribución original y luego con una alterada.",
+              "Escribe el script de comparación de distribuciones con un umbral sencillo por columna.",
+              "Verifica que la alerta solo se dispara con la distribución alterada.",
+              "Escribe el plan de reentrenamiento y el documento de deriva."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Machine Learning in Production / AI Engineering (CMU 17-445)",
+              "url": "https://ckaestne.github.io/seai/",
+              "provider": "Christian Kästner (CMU)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0" },
+              "roles": ["summary", "depth"],
+              "idioma": "en",
+              "entryPoints": "Lectura «Monitoring».",
+              "descripcion": "Qué vigilar en un sistema con ML y por qué el monitoreo del modelo es distinto al del servicio.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "MLOps Zoomcamp",
+              "url": "https://github.com/DataTalksClub/mlops-zoomcamp",
+              "provider": "DataTalks.Club",
+              "kind": "bootcamp",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["practice"],
+              "idioma": "en",
+              "entryPoints": "Sección de monitoring del curso (Evidently, Prometheus, Grafana).",
+              "descripcion": "La práctica de monitoreo con herramientas concretas: dashboards de servicio y detección de deriva en tableros.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Made With ML",
+              "url": "https://madewithml.com",
+              "provider": "Goku Mohandas / Anyscale",
+              "kind": "bootcamp",
+              "access": "free",
+              "license": { "spdx": "MIT" },
+              "roles": ["summary"],
+              "idioma": "en",
+              "entryPoints": "Lecciones de la sección Production.",
+              "descripcion": "El ciclo completo de producción — incluyendo iteración tras monitoreo — contado con el código de un proyecto real.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-09-08-seguridad-cadena-suministro-ml",
+          "titulo": "Seguridad de la cadena de suministro de ML",
+          "minutosEstimados": 270,
+          "resumen": "Tu sistema no empieza desde cero: depende de decenas de librerías, un dataset y al menos un modelo que alguien más publicó. Esa colección de piezas de terceros es la cadena de suministro, y cada eslabón es una puerta de entrada. La edición 2025 del OWASP Top 10 lo reconoce explícitamente: los fallos de cadena de suministro entraron directo al tercer puesto de los riesgos más críticos de aplicaciones.\n\nLos riesgos concretos del ML: paquete malicioso o suplantado (un nombre casi igual al popular en el registro público); una versión comprometida que ya está fijada en tus requirements; un modelo que ejecuta código al cargarse — los formatos de serialización genéricos de Python (pickle y amigos) contienen código arbitrario que se ejecuta en tu proceso cuando los abres; y un dataset envenenado, que mete el problema en el entrenamiento, donde ninguna prueba de despliegue lo va a ver.\n\nLas defensas son aburridas y funcionan. Inventario y justificación: cada dependencia con versión exacta y una razón de existir; lo que no se justifica, se elimina. Fijación: lockfiles y versiones exactas, porque un build que resuelve «lo último» no es reproducible ni auditable. Formato seguro: para pesos de modelos, prefiere formatos que solo contienen tensores frente a archivos con código ejecutable; si tienes que cargar un formato con código, hazlo en un entorno aislado y solo de fuentes que verificaste. Escaneo automático de dependencias e imágenes en el CI, en cada cambio. Y procedencia documentada: quién publica el modelo o dataset, con qué licencia y qué restricciones de uso.\n\nEl principio que ata todo: la confianza se verifica, no se hereda. «Lo subió una cuenta con muchos seguidores» no es verificación; lo son una fuente conocida, una licencia leída, un formato seguro y un escaneo que corre solo. Una hora de auditoría evita la semana de incidente.",
+          "ideasClave": [
+            "Cada dependencia — librería, dataset o modelo de terceros — es una puerta de entrada que hay que verificar.",
+            "Cargar un modelo puede ejecutar código: desconfía de formatos de serialización arbitrarios de fuentes desconocidas.",
+            "Fija versiones y usa lockfiles: un build sin versiones exactas no es reproducible ni auditable.",
+            "Un dataset envenenado compromete el modelo desde el entrenamiento: la seguridad empieza antes del despliegue.",
+            "El CI es el lugar para escanear dependencias e imágenes, automáticamente, en cada cambio."
+          ],
+          "practica": {
+            "enunciado": "Audita la cadena de suministro de tu proyecto: inventario de dependencias, procedencia documentada del dataset y del modelo, y escaneo automático activado.\n\n**Criterios de logro:**\n\n- El repositorio tiene versiones exactas de cada dependencia (lockfile o equivalentes fijados).\n- Cada dependencia está justificada en una línea del README y las innecesarias se eliminaron.\n- La procedencia del dataset y del modelo está documentada: fuente, autor, licencia y formato de los pesos.\n- Un escaneo automático de dependencias corre en el CI y sus hallazgos están atendidos o agendados.\n- Queda escrito qué formato de modelo usas y por qué es seguro cargarlo.",
+            "pasos": [
+              "Lista cada dependencia con su versión y para qué sirve.",
+              "Elimina las que no uses y fija versiones exactas de las demás.",
+              "Documenta la procedencia del dataset y del modelo que usas, con su licencia.",
+              "Activa un escaneo automático de dependencias (por ejemplo pip-audit o dependabot) en el repositorio.",
+              "Atiende los hallazgos y deja escrito el criterio para aceptar o rechazar una dependencia nueva."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "OWASP Top 10:2025",
+              "url": "https://owasp.org/Top10/2025/",
+              "provider": "OWASP Foundation",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0" },
+              "roles": ["summary", "depth"],
+              "idioma": "en",
+              "entryPoints": "A03:2025 (Software Supply Chain Failures) y A08 (Software/Data Integrity Failures).",
+              "descripcion": "El estándar de referencia de seguridad de aplicaciones; su edición 2025 eleva la cadena de suministro al tercer riesgo más crítico.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "OWASP Cheat Sheet Series",
+              "url": "https://cheatsheetseries.owasp.org/",
+              "provider": "OWASP Foundation",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0" },
+              "roles": ["practice", "depth"],
+              "idioma": "en",
+              "entryPoints": "«Docker Security Cheat Sheet».",
+              "descripcion": "Guías cortas y prácticas de seguridad; la de Docker aplica directamente al contenedor que construiste en el tema 06.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Software Engineering at Google",
+              "url": "https://abseil.io/resources/swe-book",
+              "provider": "Google (Winters, Manshreck y Wright)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-ND 4.0" },
+              "roles": ["depth"],
+              "idioma": "en",
+              "entryPoints": "Capítulo Dependency Management.",
+              "descripcion": "Cómo piensa Google la gestión de dependencias a escala: políticas de versiones, actualización y riesgo.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

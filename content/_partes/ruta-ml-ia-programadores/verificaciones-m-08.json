@@ -1,0 +1,52 @@
+{
+  "verificaciones": [
+    {
+      "url": "https://huyenchip.com/2025/01/07/agents.html",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L (HEAD) HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://huggingface.co/learn/agents-course/en/unit0/introduction",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L (HEAD) HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://github.com/microsoft/ai-agents-for-beginners",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L (HEAD) HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://llmagents-learning.org/sp25",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L (HEAD) HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://huggingface.co/learn/mcp-course/unit0/introduction",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L (HEAD) HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://cheatsheetseries.owasp.org/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L (HEAD) HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://huggingface.co/learn/context-course/unit0/introduction",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L (HEAD) HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://www.promptingguide.ai/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L (HEAD) HTTP 200",
+      "status": "verified"
+    }
+  ]
+}

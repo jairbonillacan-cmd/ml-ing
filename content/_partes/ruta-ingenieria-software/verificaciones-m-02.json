@@ -1,0 +1,28 @@
+{
+  "verificaciones": [
+    {
+      "url": "https://web.stanford.edu/~ouster/cgi-bin/book.php",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://mit.edu/6.102",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://refactoring.guru/es",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://missing.csail.mit.edu/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    }
+  ]
+}

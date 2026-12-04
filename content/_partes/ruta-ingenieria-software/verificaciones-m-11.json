@@ -1,0 +1,46 @@
+{
+  "verificaciones": [
+    {
+      "url": "https://61040.github.io/fa26/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200; WebFetch: estructura del sitio, concept design y uso de LLMs/agentes confirmados en la página",
+      "status": "verified"
+    },
+    {
+      "url": "https://missing.csail.mit.edu/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200; WebFetch: edición 2026 y lecture «Agentic Coding» confirmadas en la página",
+      "status": "verified"
+    },
+    {
+      "url": "https://mit.edu/6.102",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200 (redirige a web.mit.edu/6.102/www/sp26/)",
+      "status": "verified"
+    },
+    {
+      "url": "https://google.github.io/eng-practices/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://cheatsheetseries.owasp.org/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200; WebFetch: títulos exactos de cheat sheets de IA (LLM Prompt Injection Prevention, Secure Coding with AI, AI Agent Security) confirmados en el índice",
+      "status": "verified"
+    },
+    {
+      "url": "https://owasp.org/Top10/2025/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200 (redirige a top10.owasp.org/2025); WebFetch: lista de Top 10:2025 con A03 Software Supply Chain Failures confirmada",
+      "status": "verified"
+    }
+  ]
+}

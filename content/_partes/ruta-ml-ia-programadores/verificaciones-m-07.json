@@ -1,0 +1,58 @@
+{
+  "verificaciones": [
+    {
+      "url": "https://www.promptingguide.ai/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L (HEAD) HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://developers.openai.com/api/docs/guides/prompt-engineering",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L (HEAD) HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L (HEAD) HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://github.com/openai/openai-cookbook",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L (HEAD) HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://github.com/microsoft/generative-ai-for-beginners",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L (HEAD) HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://www.deeplearning.ai/short-courses/chatgpt-prompt-engineering-for-developers/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L (HEAD) HTTP 200; redirige a https://www.deeplearning.ai/courses/chatgpt-prompt-eng",
+      "status": "verified"
+    },
+    {
+      "url": "https://github.com/anthropics/courses",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L (HEAD) HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://academy.claude.com/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L (HEAD) HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://huggingface.co/learn/smol-course/en/unit0/1",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L (HEAD) HTTP 200",
+      "status": "verified"
+    }
+  ]
+}

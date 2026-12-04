@@ -1,0 +1,52 @@
+{
+  "verificaciones": [
+    {
+      "url": "https://www.statlearning.com/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200; TOC revisado con WebFetch",
+      "status": "verified"
+    },
+    {
+      "url": "https://developers.google.com/machine-learning/crash-course",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200; módulos revisados con WebFetch",
+      "status": "verified"
+    },
+    {
+      "url": "https://mlu-explain.github.io/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200; ensayos revisados con WebFetch",
+      "status": "verified"
+    },
+    {
+      "url": "https://www.deeplearning.ai/specializations/machine-learning",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200 (URL final tras redirección del sitio)",
+      "status": "verified"
+    },
+    {
+      "url": "https://github.com/DataTalksClub/machine-learning-zoomcamp",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200; módulos revisados con WebFetch",
+      "status": "verified"
+    },
+    {
+      "url": "https://cs229.stanford.edu/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://scikit-learn.org/stable/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://d2l.ai/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    }
+  ]
+}

@@ -1,0 +1,326 @@
+{
+  "id": "ruta-llms-avanzados",
+  "nombre": "LLMs avanzados: construir y entrenar modelos",
+  "descripcion": "Continuación de la ruta ML e IA para programadores para quien quiere llegar al fondo: construir un LLM completo, sistemas de deep learning, NLP avanzado, razonamiento y post-training, la frontera de la investigación y eficiencia en inferencia.",
+  "publico": "Personas que terminaron la ruta ML e IA para programadores, o tienen el equivalente, y quieren entrenar y optimizar modelos de lenguaje a fondo.",
+  "requisitos": [
+    "El contenido de la ruta ML e IA para programadores o equivalente: PyTorch, entrenamiento, tokenización y Transformers",
+    "Acceso a GPU para las prácticas avanzadas"
+  ],
+  "modulos": [
+    {
+      "id": "modulo-llma-02-sistemas-de-deep-learning",
+      "nombre": "Sistemas de deep learning",
+      "descripcion": "La maquinaria que hay debajo de PyTorch, construida pieza a pieza: la anatomía de un framework, autodiff, kernels para GPU, entrenamiento eficiente y paralelismo distribuido. Es el enfoque de CMU 10-414/714 y del libro Machine Learning Systems.",
+      "temas": [
+        {
+          "id": "tema-llma-02-01-anatomia-framework",
+          "titulo": "Anatomía de un framework de deep learning",
+          "minutosEstimados": 90,
+          "resumen": "PyTorch se siente como una caja mágica hasta que entrenas en serio: entonces cada error de gradientes raros, de memoria o de velocidad te obliga a saber qué hay debajo. Un framework de deep learning es una pila de cinco capas, y construirlas es el proyecto central de CMU 10-414/714 (la librería Needle) y de TinyTorch (Harvard).\n\nDe abajo hacia arriba: la librería de tensores (un NDArray propio) que maneja memoria, strides, broadcasting, tipos y dispositivos (CPU y GPU) — es un numpy con conciencia de hardware. Encima, los operadores: funciones elementales (matmul, relu, softmax) implementadas como kernels para cada dispositivo. Tercero, el grafo computacional: cada vez que llamas un operador, el resultado guarda la referencia a sus entradas; el grafo se construye al ejecutar (define-by-run), que es lo que hace la depuración en Python posible. Cuarto, el motor de autodiff que recorrerá ese grafo hacia atrás (tema siguiente). Quinto, la API de alto nivel: módulos con parámetros, optimizadores, carga de datos y gestión de dispositivo.\n\nEl corte clave del diseño es el límite entre el front-end flexible (Python, donde defines el modelo) y el back-end rápido (C++ y CUDA, donde se ejecuta). Las capas se notan entre sí: un operador mal escrito en el back-end vuelve lento el modelo más elegante del front-end, y una decisión de layout de memoria (contiguo o por strides) decide si un reshape copia datos o solo cambia etiquetas. Entender la pila cambia cómo depuras: sabes si un bug está en tu lógica de modelo, en un operador mal diferenciado o en el transporte de datos al GPU. Errores típicos: asumir que un operador no materializa memoria intermedia (casi todos lo hacen), y mezclar tensores de CPU y GPU sin control.",
+          "ideasClave": [
+            "Un framework son cinco capas: tensores, operadores, grafo computacional, autodiff y API de alto nivel.",
+            "El grafo se construye al ejecutar (define-by-run): por eso puedes depurar el modelo con prints de Python.",
+            "El front-end en Python existe por flexibilidad; el back-end en C++/CUDA existe por velocidad.",
+            "Saber qué capa falla (modelo, operador o transporte de datos) es la mitad de la depuración en deep learning.",
+            "Construir tu propia librería pequeña es la forma más rápida de entender la que usas a diario."
+          ],
+          "practica": {
+            "enunciado": "Escribe el núcleo de tu propia librería: una clase Tensor sobre NumPy con las operaciones básicas y el registro del grafo (sin gradientes todavía).\n\n**Criterios de logro**\n\n- La clase Tensor soporta suma, producto matricial, broadcasting, reshape y producto por escalar, y las operaciones devuelven tensores nuevos.\n- Cada tensor resultado guarda referencias a sus entradas y al operador que lo creó: el grafo se puede recorrer desde la salida hasta las hojas.\n- Un test verifica que el grafo de una expresión compuesta tiene la forma esperada (número de nodos y conexiones).\n- El código corre en Python puro con NumPy, sin PyTorch, y los tests pasan con un solo comando.",
+            "pasos": [
+              "Diseña la clase Tensor: datos en NumPy, lista de padres y operador creador.",
+              "Implementa las operaciones pedidas como funciones que crean tensores nuevos y registran padres.",
+              "Escribe el test de forma del grafo para una expresión compuesta.",
+              "Agrega casos límite: broadcasting y reshape, verificando las formas.",
+              "Deja el repositorio listo para el tema siguiente, que agregará backward a esta estructura."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "CMU 10-414/714: Deep Learning Systems",
+              "url": "https://dlsyscourse.org/",
+              "provider": "Carnegie Mellon University",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "practice", "depth"],
+              "entryPoints": "Lecture 1 (introducción y la imagen completa del framework) y HW0 (repaso y softmax regression).",
+              "idioma": "en",
+              "descripcion": "El curso donde construyes una librería de deep learning completa (Needle); es la espina dorsal de este módulo.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Machine Learning Systems",
+              "url": "https://mlsysbook.ai/",
+              "provider": "Vijay Janapa Reddi (Harvard)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 4.0" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Volumen I (edición MIT Press 2026) y la serie TinyTorch: el mini-framework que se construye en 20 módulos.",
+              "idioma": "en",
+              "descripcion": "El libro abierto que une hardware y ML; TinyTorch es la segunda vía para construir un framework propio.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        },
+        {
+          "id": "tema-llma-02-02-autograd",
+          "titulo": "Autodiff: backpropagation automática",
+          "minutosEstimados": 120,
+          "resumen": "Backpropagation no es una receta por capa: es un algoritmo general sobre el grafo computacional que ya construiste. El motor de autodiff por modo inverso (reverse mode) hace dos pasadas: en el forward cada operador calcula su salida y guarda lo necesario (entradas y formas); en el backward el grafo se recorre en orden topológico inverso y cada operador multiplica el gradiente que llega por su derivada local, usando la regla de la cadena. El resultado: una sola pasada hacia atrás entrega el gradiente de la pérdida escalar respecto de todos los parámetros a la vez.\n\nEse es el porqué del modo inverso: con millones de parámetros y una sola salida, el modo inverso cuesta unas dos a tres veces el forward y cubre todo; el modo directo (jacobianos-vector, forward mode) es eficiente cuando hay pocas salidas y muchas entradas, y es el fundamento de los autodiffs de sistemas. Las reglas locales son pocas: la suma deja pasar el gradiente; el producto multiplica por la otra entrada; el producto matricial produce dos productos transpuestos; el broadcasting suma el gradiente de vuelta a la forma original; un nodo con varias salidas acumula los gradientes que llegan por cada una.\n\nEl hábito profesional es verificar: gradientes por diferencias finitas en tensores chicos detectan casi cualquier bug de implementación. Errores típicos: olvidar el acumulador en nodos con ramas (el gradiente se sobrescribe), confundir la derivada de softmax con la de log-softmax (la segunda es más simple y estable), y no cuidar los tipos al mezclar float32 y float64 en los tests. La práctica: agregar backward() a tu Tensor y validarla con diferencias finitas.",
+          "ideasClave": [
+            "Backpropagation es modo inverso de autodiff: una pasada reverse-topológica que aplica la regla de la cadena con derivadas locales.",
+            "El modo inverso conviene cuando hay una salida y millones de entradas: todos los gradientes en unas 2 a 3 veces el costo del forward.",
+            "Las reglas locales son pocas y reutilizables: suma, producto, matmul, broadcasting y acumulación en ramas.",
+            "Diferencias finitas en tensores chicos es el test que detecta bugs de autodiff antes de entrenar.",
+            "Log-softmax con pérdida cruzada tiene una derivada más simple y estable que softmax por separado: úsala como una sola pieza."
+          ],
+          "practica": {
+            "enunciado": "Agrega el motor de autodiff a tu clase Tensor del tema anterior: backward() con orden topológico inverso y las reglas locales de cada operador, validado con diferencias finitas.\n\n**Criterios de logro**\n\n- backward() computa gradientes para suma, producto por escalar, producto matricial, broadcasting, reshape, tanh o relu, y log-softmax con pérdida cruzada.\n- La validación por diferencias finitas coincide con los gradientes dentro de tolerancia en al menos tres expresiones compuestas distintas.\n- Un test de ramas verifica que un nodo usado dos veces acumula los gradientes de ambos caminos.\n- Con el motor listo, una regresión logística de dos capas entrena y su pérdida baja, sin usar PyTorch.",
+            "pasos": [
+              "Implementa el recorrido topológico inverso desde la salida marcada como pérdida.",
+              "Escribe la regla local backward de cada operador, incluyendo broadcasting y reshape.",
+              "Agrega el acumulador de gradientes y el test de ramas.",
+              "Valida todo con diferencias finitas en float64.",
+              "Entrena la regresión logística de dos capas y grafica la pérdida."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "CMU 10-414/714: Deep Learning Systems",
+              "url": "https://dlsyscourse.org/",
+              "provider": "Carnegie Mellon University",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "HW1 (automatic differentiation framework): implementar autodiff sobre tu propia librería, exactamente la práctica del tema.",
+              "idioma": "en",
+              "descripcion": "La tarea guiada de construir el motor de autodiff, con el marco teórico de las clases de backpropagation.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Neural Networks: Zero to Hero",
+              "url": "https://karpathy.ai/zero-to-hero.html",
+              "provider": "Andrej Karpathy",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["practice", "depth"],
+              "entryPoints": "«The spelled-out intro to neural networks and backpropagation: micrograd»: un autodiff escalar completo desde cero.",
+              "idioma": "en",
+              "descripcion": "La construcción más clara del motor de backpropagation en vivo; complementa la tarea de CMU con intuición paso a paso.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "CS231n notes",
+              "url": "https://cs231n.github.io/",
+              "provider": "Stanford University",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "MIT" },
+              "roles": ["depth"],
+              "entryPoints": "El módulo de backpropagation: reglas locales por operador con ejemplos numéricos.",
+              "idioma": "en",
+              "descripcion": "Las notas de referencia de Stanford para las derivadas locales operador por operador.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        },
+        {
+          "id": "tema-llma-02-03-hardware-kernels",
+          "titulo": "Hardware y kernels: código que la GPU corre rápido",
+          "minutosEstimados": 120,
+          "resumen": "Una GPU no acelera cualquier código: acelera el que respeta su jerarquía de memoria. Cerca del núcleo están los registros; luego la memoria compartida de cada bloque (rápida y chica); después la caché L2; al final la memoria de vídeo (HBM), grande pero decenas de veces más lenta que los registros. Como mover datos cuesta más que calcular, la pregunta central de rendimiento es la intensidad aritmética: FLOPs por byte leído. Por debajo del techo del hardware, tu kernel está limitado por memoria; por encima, por cómputo (la idea del modelo roofline).\n\nEl entrenamiento y la inferencia de LLMs suelen estar limitados por memoria: los pesos y activaciones fluyen de la HBM y los cálculos esperan. De ahí la regla más rentable: la fusión. Cada kernel lanzado lee y escribe a HBM, así que encadenar muchos kernels chicos (normalización, activación, multiplicación) mueve los mismos datos varias veces; un kernel fusionado los procesa en SRAM sin tocar la memoria principal.\n\nEl ejemplo canónico es FlashAttention (2022): la atención naive escribe la matriz completa de afinidades de tamaño contexto por contexto a la HBM; FlashAttention la calcula por bloques dentro de la memoria rápida, sin materializarla nunca, y gana velocidad y memoria a la vez. Escribir estos kernels es un oficio propio: Triton (2021) permite programarlos casi en Python con primitivas de tiling, y es el estándar práctico para kernels de atención. Errores típicos: optimizar sin medir, y confundir cómputo teórico del modelo con lo que el hardware realmente ejecuta. La práctica: medir y comparar implementaciones de atención en una GPU gratuita de Colab.",
+          "ideasClave": [
+            "La jerarquía de memoria (registros, SRAM, L2, HBM) decide el rendimiento: mover datos cuesta más que calcular.",
+            "La intensidad aritmética (FLOPs por byte) dice si tu kernel está limitado por cómputo o por memoria.",
+            "Fusionar operadores evita escrituras intermedias a HBM: es la optimización más rentable del entrenamiento.",
+            "FlashAttention calcula la atención por bloques en SRAM sin materializar la matriz de contexto por contexto.",
+            "Triton permite escribir kernels de GPU casi en Python: la puerta de entrada práctica a este oficio."
+          ],
+          "practica": {
+            "enunciado": "Mide para creerte: en una GPU gratuita de Colab, compara una implementación naive de atención con la implementación fusionada de PyTorch, y produce un informe de tiempos y memoria.\n\n**Criterios de logro**\n\n- El notebook implementa la atención naive (con la matriz completa de afinidades) y la corre con contextos crecientes.\n- La comparación con la atención fusionada de PyTorch (scaled dot-product attention con backend flash) reporta tiempo y memoria pico para cada tamaño de contexto.\n- El informe muestra en qué tamaño de contexto la naive deja de caber o se vuelve impracticable.\n- Cada medición se repite con calentamiento y promedio de varias corridas, y el método está descrito en el informe.",
+            "pasos": [
+              "Abre un Colab con GPU (T4 gratuita sirve) y verifica el dispositivo.",
+              "Implementa la atención naive y la función de medición de tiempo y memoria.",
+              "Corre la serie de contextos crecientes para ambas implementaciones.",
+              "Grafica tiempo y memoria contra tamaño de contexto.",
+              "Escribe el informe con el método de medición y tus conclusiones."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Stanford CS336: Language Modeling from Scratch",
+              "url": "https://cs336.stanford.edu/",
+              "provider": "Stanford University",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth", "practice"],
+              "entryPoints": "Lectures 5 y 6 (GPUs/TPUs y kernels con Triton) y Assignment 2 (assignment2-systems: FlashAttention-2 en Triton).",
+              "idioma": "en",
+              "descripcion": "El curso que enseña a escribir kernels para LLMs con Triton; la asignación implementa FlashAttention-2.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "CMU 10-414/714: Deep Learning Systems",
+              "url": "https://dlsyscourse.org/",
+              "provider": "Carnegie Mellon University",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["practice", "depth"],
+              "entryPoints": "HW3 (NDArray library con backends de CPU y CUDA): cómo un framework organiza la ejecución por dispositivo.",
+              "idioma": "en",
+              "descripcion": "La tarea donde el backend de ejecución por dispositivo deja de ser magia y se implementa.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Machine Learning Systems",
+              "url": "https://mlsysbook.ai/",
+              "provider": "Vijay Janapa Reddi (Harvard)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 4.0" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Los capítulos de hardware y optimización del Volumen I: jerarquía de memoria y roofline aplicados a ML.",
+              "idioma": "en",
+              "descripcion": "El libro que conecta la anatomía del hardware con las decisiones de software de ML, con notebooks.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        },
+        {
+          "id": "tema-llma-02-04-entrenamiento-eficiente",
+          "titulo": "Entrenamiento eficiente: memoria, precisión y perfilado",
+          "minutosEstimados": 105,
+          "resumen": "El límite duro de entrenar es la memoria, y saber en qué se gasta es la mitad del problema. La contabilidad de estado es casi lineal: en precisión mixta con AdamW, unos 16 bytes por parámetro antes de pensar en activaciones (2 del peso en bf16, 2 del gradiente, y 12 de los estados en float32: la copia maestra y los dos acumuladores del optimizador). Lo que suele sorprender es el resto: las activaciones crecen con batch por contexto por número de capas, y en Transformers grandes dominan el presupuesto.\n\nLos remedios estándar, ordenados por costo de implementación: gradiente acumulado, que agranda el batch efectivo sin gastar memoria (menos pasos por época, mismo entrenamiento); rematerialización o activation checkpointing, que no guarda las activaciones intermedias de un bloque sino que las recalcula en el backward, cambiando cómputo por memoria; y kernels fusionados para el optimizador, que actualizan todos los estados sin materializar pasos intermedios. La precisión es decisión de sistema, no detalle: bf16 para forward y backward por su rango, float32 para los estados que acumulan.\n\nAntes de cualquier optimización: perfilar. El perfilador de PyTorch da la línea de tiempo (carga de datos, forward, backward, optimizador) y los picos de memoria por operación. La regla profesional es no optimizar lo que no está medido; la segunda, medir el aprovechamiento del hardware (MFU) para saber si el problema es tu código o la tarea. Errores típicos: culpar al GPU cuando el dataloader se quedó atrás, y aplicar rematerialización donde el cuello era la carga de datos. La práctica: perfilar, contabilizar y optimizar una corrida chico reportando los deltas.",
+          "ideasClave": [
+            "El estado de entrenamiento pesa unos 16 bytes por parámetro con AdamW en precisión mixta, antes de las activaciones.",
+            "Las activaciones crecen con batch, contexto y profundidad: en Transformers grandes son el grueso de la memoria.",
+            "Gradiente acumulado agranda el batch efectivo sin gastar memoria; rematerialización cambia cómputo por memoria.",
+            "bf16 para forward y backward, float32 para los estados del optimizador: la precisión es una decisión de sistema.",
+            "Perfilar antes de optimizar: la línea de tiempo delata si el cuello es el dataloader, el forward o el backward."
+          ],
+          "practica": {
+            "enunciado": "Perfil y optimización medida: toma una corrida de entrenamiento chico (el modelo de caracteres del módulo 1 sirve), contabiliza su memoria, aplica dos optimizaciones y reporta los deltas.\n\n**Criterios de logro**\n\n- El perfil del PyTorch profiler produce la línea de tiempo con el reparto de tiempo entre carga de datos, forward, backward y optimizador.\n- El informe contabiliza la memoria teórica del estado (16 bytes por parámetro) y la compara con la memoria pico medida.\n- Las dos optimizaciones aplicadas (gradiente acumulado y rematerialización de activaciones) reportan su efecto en memoria pico y tiempo por paso.\n- La pérdida final no se degrada respecto a la corrida base, y el notebook corre en Colab gratuito.",
+            "pasos": [
+              "Corre la base con el profiler y guarda la línea de tiempo y la memoria pico.",
+              "Calcula la contabilidad teórica de estado y actívala contra la memoria medida.",
+              "Aplica gradiente acumulado para duplicar el batch efectivo y mide de nuevo.",
+              "Aplica rematerialización de activaciones y mide de nuevo.",
+              "Escribe el informe con los tres estados de la corrida y sus deltas."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Stanford CS336: Language Modeling from Scratch",
+              "url": "https://cs336.stanford.edu/",
+              "provider": "Stanford University",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Lecture 2 (resource accounting) y la parte de profiling de Assignment 2.",
+              "idioma": "en",
+              "descripcion": "La contabilidad de FLOPs y memoria del entrenamiento tal como se usa para presupuestar y perfilar en la práctica.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Machine Learning Systems",
+              "url": "https://mlsysbook.ai/",
+              "provider": "Vijay Janapa Reddi (Harvard)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 4.0" },
+              "roles": ["summary", "depth", "practice"],
+              "entryPoints": "Los capítulos de eficiencia y optimización del Volumen I, con los ejercicios de TinyTorch asociados.",
+              "idioma": "en",
+              "descripcion": "El tratamiento de eficiencia de entrenamiento desde el hardware hacia arriba, con ejercicios guiados.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "The Little Book of Deep Learning",
+              "url": "https://fleuret.org/lbdl/",
+              "provider": "François Fleuret (Universidad de Ginebra)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC no comercial" },
+              "roles": ["depth"],
+              "entryPoints": "La sección de entrenamiento a gran escala añadida en la v1.3 (2026): precisión, memoria y reparto.",
+              "idioma": "en",
+              "descripcion": "La síntesis breve y rigurosa de los conceptos de esta lección, para consultar sin leer un curso completo.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        },
+        {
+          "id": "tema-llma-02-05-paralelismo-distribuido",
+          "titulo": "Paralelismo: entrenar en muchas GPU",
+          "minutosEstimados": 120,
+          "resumen": "Con los modelos actuales, una GPU se queda corto por dos motivos independientes: el modelo no cabe en su memoria, y el entrenamiento tardaría meses. El paralelismo responde con cuatro estrategias que se distinguen por lo que reparten.\n\nParalelismo de datos: cada GPU tiene el modelo completo y procesa un micro-batch distinto; al final de cada paso los gradientes se promedian con un all-reduce colectivo (el algoritmo en anillo es la referencia). La comunicación por paso crece con el tamaño del modelo, y por eso se solapa con el backward. Fragmentación de estados (ZeRO / FSDP): en vez de réplicas completas, cada GPU guarda un trozo de pesos, gradientes y estados del optimizador, y los reúne por capa cuando toca usarlos; la memoria por GPU cae casi en proporción al número de GPUs. Paralelismo de tensores: se parte una matriz grande del interior de la atención o del MLP entre GPUs que deben estar muy conectadas (dentro del mismo nodo), porque las comunicaciones son por paso de operador. Paralelismo de pipeline: las capas se reparten en etapas y varios micro-batches avanzan en cascada para llenar las burbujas de espera.\n\nLas configuraciones reales combinan las cuatro (el famoso 3D). Las reglas de decisión duraderas: empieza por datos mientras el modelo quepa fragmentado; tensor dentro del nodo; pipeline entre nodos. Errores típicos: calcular la comunicación solo en bytes sin contar las veces que se repite por capa, y asumir que más GPUs escala linealmente siempre. La práctica: promediar gradientes entre procesos reales con la CPU de tu laptop, y calcular volúmenes de comunicación por papel.",
+          "ideasClave": [
+            "El paralelismo resuelve dos problemas distintos: que el modelo no quepa y que el entrenamiento tarde demasiado.",
+            "Paralelismo de datos replica el modelo y promedia gradientes con all-reduce; la comunicación crece con el tamaño del modelo.",
+            "FSDP/ZeRO fragmenta pesos, gradientes y estados del optimizador: la memoria por GPU cae casi en proporción al número de GPUs.",
+            "Tensor parallelism necesita interconexión muy rápida (dentro del nodo); pipeline parallelism atraviesa nodos y su costo son las burbujas.",
+            "Las configuraciones reales combinan estrategias; la pregunta siempre es qué se reparte y cuánta comunicación cuesta por paso."
+          ],
+          "practica": {
+            "enunciado": "Distribuido sin GPU: implementa el ciclo de paralelismo de datos entre dos o más procesos reales de CPU con torch.distributed (backend gloo), y calcula por papel los volúmenes de comunicación de una configuración grande.\n\n**Criterios de logro**\n\n- El script lanza dos procesos con torchrun, cada uno procesa la mitad del batch, y los gradientes se promedian con all-reduce.\n- El modelo entrenado con dos procesos converge igual que la corrida de un solo proceso con el batch doble (pérdidas comparables).\n- El informe calcula, para un modelo de referencia elegido por ti, los bytes comunicados por paso en paralelismo de datos y en FSDP, con la fórmula escrita.\n- Todo corre en CPU de laptop, sin GPU y sin costo.",
+            "pasos": [
+              "Escribe el script de entrenamiento con init de proceso gloo y all-reduce de gradientes.",
+              "Lanza dos procesos con torchrun y verifica que convergen como la corrida single-proceso.",
+              "Elige un modelo de referencia (parámetros y capas) y escribe las fórmulas de volumen de comunicación por paso.",
+              "Compara los volúmenes de paralelismo de datos contra FSDP en tu cálculo.",
+              "Escribe el informe con las fórmulas, los números y qué estrategia elegirías y por qué."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Stanford CS336: Language Modeling from Scratch",
+              "url": "https://cs336.stanford.edu/",
+              "provider": "Stanford University",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth", "practice"],
+              "entryPoints": "Lectures 7 y 8 (Parallelism) y la parte distribuida de Assignment 2: datos, tensor y pipeline con sus costos.",
+              "idioma": "en",
+              "descripcion": "El tratamiento más completo y práctico del paralelismo para LLMs, con la comunicación contada paso a paso.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "CMU 11-711: Advanced NLP (Fall 2025)",
+              "url": "https://cmu-l3.github.io/anlp-fall2025/",
+              "provider": "Carnegie Mellon University",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Lecture 18, «Scaling: Parallelism and Distributed Training» (6 de noviembre de 2025).",
+              "idioma": "en",
+              "descripcion": "La vista del paralelismo desde un curso de modelado, útil para conectarlo con el entrenamiento de LLMs.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Machine Learning Systems",
+              "url": "https://mlsysbook.ai/",
+              "provider": "Vijay Janapa Reddi (Harvard)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 4.0" },
+              "roles": ["depth"],
+              "entryPoints": "Volumen II, «Scaling Machine Learning Systems» (en preview, MIT Press 2027): el escalado como tema de sistema.",
+              "idioma": "en",
+              "descripcion": "El libro de referencia para el escalado distribuido visto como sistema completo, no como truco de entrenamiento.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

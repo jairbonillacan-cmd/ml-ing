@@ -1,0 +1,583 @@
+{
+  "id": "ruta-ml-ia-programadores",
+  "nombre": "ML e IA para programadores",
+  "descripcion": "De «sé programar» a «construyo y pongo en producción un sistema con machine learning»: intuiciones, matemáticas justas, ML clásico, deep learning desde el código, modelos de lenguaje, aplicaciones con LLMs, agentes y puesta en producción.",
+  "publico": "Personas que ya programan en algún lenguaje y quieren trabajar con machine learning e IA; los ejemplos usan Python.",
+  "requisitos": [
+    "Programar con soltura en algún lenguaje (idealmente Python básico)",
+    "Matemáticas de secundaria: álgebra y funciones; el resto se aprende en la ruta"
+  ],
+  "modulos": [
+    {
+      "id": "modulo-mlia-04-ml-clasico",
+      "nombre": "ML clásico",
+      "descripcion": "Los algoritmos clásicos supervisados y no supervisados, con la disciplina para evaluarlos bien. Al terminar entrenas y comparas varios modelos sobre datos reales con scikit-learn y defiendes tu resultado con validación cruzada y métricas honestas.",
+      "temas": [
+        {
+          "id": "tema-mlia-04-01-regresion-lineal-y-logistica",
+          "titulo": "Regresión lineal y logística",
+          "minutosEstimados": 405,
+          "resumen": "Son los dos modelos de partida de todo el ML supervisado y comparten esqueleto: una suma ponderada de las entradas más un sesgo, `puntaje = w1*x1 + ... + wn*xn + b`. La regresión lineal usa ese puntaje como predicción de un número y entrena minimizando el error cuadrático medio. La logística pega el mismo puntaje a una sigmoide, `1 / (1 + e**-puntaje)`, que lo aplasta al intervalo entre 0 y 1: ahora es la probabilidad de una clase, y la pérdida es la cross-entropy. Por eso la logística, pese al nombre, es un clasificador.\n\nAmbas pérdidas se justifican con máxima verosimilitud (tema anterior): MSE es MLE con ruido gaussiano, cross-entropy es MLE con Bernoulli. Ambos modelos entrenan con descenso de gradiente (o, en datos chicos, con soluciones directas). Y ambos son la línea base obligatoria: si un modelo de estos no supera a un ensemble de árboles con el mismo preprocesamiento, sospecha del pipeline antes de celebrar al ensemble.\n\n```python\nfrom sklearn.linear_model import LinearRegression, LogisticRegression\n\nmodelo = LogisticRegression(max_iter=1000)\nmodelo.fit(X_train, y_train)                 # aprende w y b\nprobs = modelo.predict_proba(X_test)[:, 1]   # probabilidad de la clase positiva\npreds = modelo.predict(X_test)               # clase con umbral 0.5\n```\n\nLa diferencia práctica más importante es la interpretación. En la lineal, cada w dice cuánto cambia la predicción si esa variable sube una unidad, con las demás fijas. En la logística, `exp(w)` es el factor por el que se multiplican las probabilidades de clase (el odds ratio), y los coeficientes se leen limpio solo si las variables están escaladas. Errores típicos: usar accuracy como única métrica con clases desbalanceadas (eso lo ataca el tema de validación y métricas), olvidar escalar features cuando hay regularización, y aplicar regresión lineal a un problema de clasificación: predecir 0 o 1 con una recta produce predicciones fuera de rango y fronteras peores.",
+          "ideasClave": [
+            "Los dos modelos comparten el esqueleto suma ponderada: la lineal predice el número, la logística lo pasa por sigmoide y devuelve probabilidad.",
+            "Las pérdidas no son arbitrarias: MSE es máxima verosimilitud con ruido gaussiano; cross-entropy lo es con Bernoulli.",
+            "Son la línea base obligatoria: todo modelo más complejo debe demostrar que los supera.",
+            "En la lineal cada coeficiente es un efecto por unidad; en la logística, exp(w) es un odds ratio sobre las probabilidades.",
+            "Regresión lineal no sirve para clasificar: la sigmoide existe justo para eso."
+          ],
+          "practica": {
+            "enunciado": "Entrena los dos modelos sobre datos reales e interpreta el resultado como lo harías frente a un cliente. Usa un dataset tabular accesible (el conjunto de diabetes de scikit-learn para el objetivo numérico, y uno binario de churn o titanic para la clasificación), separa train/test antes de tocar nada, entrena una regresión lineal y una logística, y reporta métricas junto con la lectura de coeficientes.\n\n**Criterios de logro**\n- El split train/test está hecho antes de cualquier transformación que aprenda de los datos.\n- La regresión reporta RMSE y R² en test; la logística reporta accuracy y al menos una métrica por clase.\n- Interpretas en una línea por coeficiente qué significa su signo y su magnitud (en odds para la logística).\n- Comparas contra el baseline tonto y documentas cuánto mejoró cada modelo.",
+            "pasos": [
+              "Carga o descarga los dos datasets y explora columnas, nulos y rangos.",
+              "Separa train/test con semilla fija y proporción 80/20.",
+              "Entrena ambos modelos con scikit-learn y calcula sus métricas sobre test.",
+              "Extrae los coeficientes y escribe su lectura en español llano.",
+              "Compara con el baseline (media para regresión, clase mayoritaria para clasificación)."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "An Introduction to Statistical Learning (ISL / ISLP)",
+              "url": "https://www.statlearning.com/",
+              "provider": "James, Witten, Hastie, Tibshirani y Taylor",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Capítulos 3 y 4 (regresión y clasificación) con sus labs en Python.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Los PDF son gratuitos pero «All Rights Reserved»: solo se enlaza, nunca se adapta.",
+              "idioma": "en",
+              "descripcion": "El libro estándar de introducción estadística al ML: teoría de ambos modelos más labs en Python para practicar."
+            },
+            {
+              "titulo": "Machine Learning Crash Course (Google)",
+              "url": "https://developers.google.com/machine-learning/crash-course",
+              "provider": "Google",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Módulos «Linear Regression» y «Logistic Regression».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Lecciones cortas con ejercicios interactivos: el primer contacto rápido con ambos modelos."
+            },
+            {
+              "titulo": "MLU-Explain",
+              "url": "https://mlu-explain.github.io/",
+              "provider": "Amazon Machine Learning University",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0", "sourceUrl": "https://github.com/aws-samples/aws-mlu-explain/blob/main/LICENSE" },
+              "roles": ["summary"],
+              "entryPoints": "Los ensayos «Linear Regression» y «Logistic Regression».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Visual essays interactivos que hacen tangible el ajuste de cada modelo."
+            },
+            {
+              "titulo": "Machine Learning Specialization (DeepLearning.AI + Stanford Online)",
+              "url": "https://www.deeplearning.ai/specializations/machine-learning",
+              "provider": "DeepLearning.AI y Stanford Online (Andrew Ng)",
+              "kind": "course-video",
+              "access": "free-account",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Curso 1 «Supervised Machine Learning: Regression and Classification».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Auditoría gratuita con registro en Coursera; el certificado es de pago. URL final tras la redirección del sitio.",
+              "idioma": "en",
+              "descripcion": "El curso de introducción a ML más tomado de la historia: los videos de Ng profundizan la intuición de ambos modelos."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-04-02-regularizacion-ridge-y-lasso",
+          "titulo": "Regularización ridge y lasso",
+          "minutosEstimados": 270,
+          "resumen": "Cuando un modelo lineal tiene muchas variables o variables correlacionadas, los coeficientes pueden crecer sin control: la recta se vuelve una montaña rusa que clava el error de entrenamiento y falla fuera de la muestra. La regularización ataca eso directamente: agrega a la pérdida una multa por el tamaño de los coeficientes. Ridge (L2) suma el cuadrado de cada w: encoge los coeficientes hacia cero sin alcanzarlo, reparte el peso entre variables correlacionadas y es muy estable. Lasso (L1) suma el valor absoluto: la multa tiene esquinas, y eso permite que la optimización llegue a coeficientes exactamente cero; lasso entonces selecciona variables mientras ajusta y te deja la lista de las que importan.\n\nEl hiperparámetro alpha controla el balance: en cero vuelves a la regresión sin regularizar; con un alpha gigante todos los coeficientes mueren y el modelo predice una constante. El alpha bueno se elige con validación cruzada, nunca mirando el test. Y hay una condición no negociable: escalar las variables antes; si una está en millones y otra en centímetros, la multa las castiga desigual solo por su unidad de medida. ¿Y si no te decides entre las dos multas? ElasticNet las combina (L1 más L2) y queda disponible en scikit-learn como modelo aparte, útil cuando hay muchas variables correlacionadas y quieres algo de selección y algo de estabilidad a la vez.\n\nEn scikit-learn, Ridge y Lasso reemplazan a LinearRegression con un parámetro alpha; RidgeCV y LassoCV corren la búsqueda del alpha con validación cruzada incorporada. La idea de penalizar el tamaño del modelo para ganar generalización no se queda aquí: reaparece en redes neuronales (weight decay), en árboles (limitar profundidad) y en boosting (early stopping).",
+          "ideasClave": [
+            "La regularización multa el tamaño de los coeficientes: menos overfitting a cambio de un poco más de sesgo.",
+            "Ridge (L2) encoge y estabiliza; lasso (L1) además deja coeficientes en cero exacto y selecciona variables.",
+            "El alpha se elige con validación cruzada sobre entrenamiento; el test no participa en ninguna elección.",
+            "Escalar variables antes de regularizar es obligatorio: la multa no distingue unidades de medida.",
+            "La misma idea reaparece en redes (weight decay) y en árboles (limitar profundidad): simplicidad pagada a propósito."
+          ],
+          "practica": {
+            "enunciado": "Observa la regularización funcionando en un dataset con muchas variables (el dataset de diabetes de scikit-learn sirve, o un dataset de precios con 20 o más columnas): entrena la regresión lineal sin regularizar, ridge y lasso para una grilla de alphas, grafica cómo se mueven los coeficientes y el error de validación cruzada, y elige el alpha de cada uno con RidgeCV y LassoCV.\n\n**Criterios de logro**\n- La gráfica de coeficientes de lasso muestra varios llegando exactamente a cero al crecer alpha.\n- El error de validación cruzada tiene forma de U y el alpha elegido queda cerca de su mínimo.\n- El modelo final, evaluado una sola vez en test, supera al lineal sin regularizar.\n- Reportas la lista de variables que lasso eliminó y una hipótesis de por qué.",
+            "pasos": [
+              "Carga el dataset, escala las variables (StandardScaler) y separa train/test.",
+              "Entrena el lineal sin regularizar como referencia.",
+              "Haz el barrido de alphas con RidgeCV y LassoCV sobre entrenamiento.",
+              "Grafica coeficientes contra alpha y error de CV contra alpha.",
+              "Evalúa los dos modelos elegidos en test y compáralos contra el lineal."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "An Introduction to Statistical Learning (ISL / ISLP)",
+              "url": "https://www.statlearning.com/",
+              "provider": "James, Witten, Hastie, Tibshirani y Taylor",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Capítulo 6 (linear model selection and regularization: ridge, lasso y elección de hiperparámetros) y su lab en Python.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Los PDF son gratuitos pero «All Rights Reserved»: solo se enlaza, nunca se adapta.",
+              "idioma": "en",
+              "descripcion": "El tratamiento canónico de ridge y lasso, con el lab de Python que muestra los coeficientes en acción."
+            },
+            {
+              "titulo": "Machine Learning Crash Course (Google)",
+              "url": "https://developers.google.com/machine-learning/crash-course",
+              "provider": "Google",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary"],
+              "entryPoints": "Módulo «Datasets, Generalization, and Overfitting», sección de regularización L2.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La intuición de por qué penalizar pesos evita el overfitting, con ejercicios cortos."
+            },
+            {
+              "titulo": "Dive into Deep Learning (d2l.ai)",
+              "url": "https://d2l.ai/",
+              "provider": "Zhang, Lipton, Li y Smola",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0", "sourceUrl": "https://d2l.ai/" },
+              "roles": ["practice"],
+              "entryPoints": "Parte «Basics»: sección de weight decay con notebooks ejecutables.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Texto CC BY-SA 4.0 y código bajo licencia MIT modificada, según declara el propio sitio.",
+              "idioma": "en",
+              "descripcion": "La misma penalización L2 implementada y entrenada en código, lista para reaparecer en redes neuronales."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-04-03-arboles-y-ensembles",
+          "titulo": "Árboles y ensembles",
+          "minutosEstimados": 345,
+          "resumen": "Un árbol de decisión aprende preguntas: ¿ingresos mayores a 3000?, ¿edad menor o igual a 34? Cada respuesta baja por una rama hasta una hoja que predice. El algoritmo elige en cada nodo la pregunta (variable y umbral) que más limpia el desorden, medido con Gini o entropía en clasificación y con varianza en regresión. Son fáciles de leer y de explicar, pero un árbol solo se sobreajusta de forma espectacular: crece hasta memorizar el set de entrenamiento.\n\nLa solución no es un árbol mejor: son muchos árboles mediocres que votan. Bagging (Random Forest): cada árbol se entrena con una muestra con reemplazo del set y solo ve una porción aleatoria de las variables en cada pregunta; el promedio de mil árboles ruidosos es mucho más estable que uno solo. Boosting (gradient boosting, XGBoost, LightGBM): va al revés, secuencial: cada árbol nuevo se concentra en los errores que dejaron los anteriores; el resultado es una suma ponderada que suele ser el mejor modelo disponible para datos tabulares sin hacer nada exótico. A fines de 2026, gradient boosting sigue siendo el caballo de batalla de las tablas, y las redes dominan sobre todo en texto e imágenes.\n\nCómo elegir: Random Forest es robusto y casi no necesita sintonía; boosting gana en métrica pero tiene más perillas (tasa de aprendizaje, profundidad, early stopping) y menos paciencia con el sobreajuste. Ambos entregan importancias de variables, útiles como pistas (no como causalidad). Errores típicos: confiar en importancias con variables correlacionadas (el crédito se reparte caprichosamente entre ellas) y dejar crecer árboles sin límites pensando que más árbol es mejor modelo.",
+          "ideasClave": [
+            "Un árbol aprende preguntas if/else ordenadas por cuánto limpian el desorden (Gini o entropía); solo, memoriza el entrenamiento.",
+            "Bagging (Random Forest) promedia árboles entrenados en muestras distintas: más estabilidad por democracia.",
+            "Boosting entrena secuencialmente concentrándose en los errores previos: suele ganar en datos tabulares.",
+            "Las importancias de variables son pistas, no causalidad, y se distorsionan con variables correlacionadas.",
+            "Random Forest casi no necesita sintonía; boosting gana métrica pero pide control de profundidad y de tasa."
+          ],
+          "practica": {
+            "enunciado": "Compara las tres formas de árbol sobre el mismo dataset de clasificación (un dataset de churn o una competencia de Kaggle accesible): un árbol sin límites, un Random Forest y un gradient boosting (el de scikit-learn o XGBoost). Entrena con validación cruzada, reporta las métricas en un set de test que abres una sola vez, y extrae las importancias de variables del mejor modelo.\n\n**Criterios de logro**\n- El árbol sin límites muestra la brecha clásica: accuracy de entrenamiento casi perfecta y de test claramente peor.\n- Random Forest y boosting superan al árbol solo y quedan cerca entre sí.\n- Los hiperparámetros de profundidad y tasa se eligen con validación cruzada, sin tocar el test.\n- El notebook reporta las 5 variables más importantes del mejor modelo con una lectura corta.",
+            "pasos": [
+              "Prepara el dataset y el split train/test con semilla fija.",
+              "Entrena el árbol sin límites y documenta su sobreajuste.",
+              "Sintoniza Random Forest y boosting con GridSearchCV sobre entrenamiento.",
+              "Evalúa los tres modelos en test y compila la tabla de métricas.",
+              "Extrae las importancias y escribe su interpretación."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "An Introduction to Statistical Learning (ISL / ISLP)",
+              "url": "https://www.statlearning.com/",
+              "provider": "James, Witten, Hastie, Tibshirani y Taylor",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Capítulo 8 (tree-based methods: árboles, bagging, random forest y boosting) y su lab en Python.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Los PDF son gratuitos pero «All Rights Reserved»: solo se enlaza, nunca se adapta.",
+              "idioma": "en",
+              "descripcion": "El capítulo de referencia de árboles y ensembles, con el lab de Python listo para correr."
+            },
+            {
+              "titulo": "MLU-Explain",
+              "url": "https://mlu-explain.github.io/",
+              "provider": "Amazon Machine Learning University",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0", "sourceUrl": "https://github.com/aws-samples/aws-mlu-explain/blob/main/LICENSE" },
+              "roles": ["summary"],
+              "entryPoints": "Los ensayos «Decision Trees» y «Random Forest».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Visual essays que muestran cómo un árbol divide el espacio y cómo el bosque corrige sus errores."
+            },
+            {
+              "titulo": "ML Zoomcamp (DataTalksClub)",
+              "url": "https://github.com/DataTalksClub/machine-learning-zoomcamp",
+              "provider": "DataTalks.Club (Alexey Grigorev)",
+              "kind": "bootcamp",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["practice"],
+              "entryPoints": "Módulo 6 «Decision Trees and Ensemble Learning»: random forest y XGBoost sobre el proyecto de churn.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Bootcamp gratuito con homeworks: práctica guiada de ensembles sobre un problema real de churn."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-04-04-svm-y-kernels",
+          "titulo": "SVM y kernels",
+          "minutosEstimados": 270,
+          "resumen": "La máquina de vectores de soporte (SVM) busca la frontera que deja más margen: en vez de cualquier recta que separe las clases, la que maximiza el aire a ambos lados. Solo unos cuantos puntos, los vectores de soporte, definen esa frontera; los demás podrían borrarse sin cambiarla. Cuando las clases se traslapan, el margen se vuelve soft: el hiperparámetro C mide cuántas violaciones toleras, y decide entre una frontera rígida que sobreajusta y una tolerante que se equivoca a propósito.\n\nLa idea más potente es el truco del kernel. Para separar clases que no se separan con una recta, un camino es transformar los datos a más dimensiones a mano; el truco es darse cuenta de que el algoritmo solo necesita productos punto, y que existe una función de kernel (como el RBF, que mide cercanía entre puntos) que produce esos productos como si la transformación se hubiera hecho. El resultado: fronteras curvas muy flexibles sin calcular transformaciones gigantes. Dos perillas gobiernan el RBF: C (tolerancia al error) y gamma (qué tan local es la influencia de cada punto; gamma alta dibuja islas alrededor de cada punto y sobreajusta).\n\n¿Cuándo usarlo hoy? Con datasets chicos o medianos y alta dimensión (texto representado en miles de columnas, por ejemplo) es competitivo y rápido de entrenar; en tabulares grandes, boosting suele ganarle. Pero los kernels enseñan algo que reaparece en deep learning y en embeddings: representar similitud como producto punto. Errores típicos: usar RBF sin escalar las variables (el kernel mide distancias y las unidades lo contaminan) y dejar gamma por defecto sin mirar la frontera aprendida.",
+          "ideasClave": [
+            "La SVM busca la frontera con más margen; solo los vectores de soporte la definen.",
+            "C controla la tolerancia al traslape de clases: mucha rigidez sobreajusta, mucha laxitud se rinde.",
+            "El truco del kernel calcula fronteras no lineales sin transformar los datos: sustituye productos punto por una función de similitud.",
+            "En el kernel RBF, gamma alta dibuja islas alrededor de cada punto: el sobreajuste se ve en la frontera graficada.",
+            "Escalar variables es requisito del kernel: mide distancias y las unidades lo contaminan."
+          ],
+          "practica": {
+            "enunciado": "Domina las perillas del kernel: usa los datasets sintéticos de scikit-learn (make_moons o make_circles), entrena una SVM lineal y una con kernel RBF, y grafica la frontera de decisión aprendida para varias combinaciones de C y gamma. Después repite el mejor ajuste sobre un dataset real pequeño (el de vinos de scikit-learn sirve) con validación cruzada.\n\n**Criterios de logro**\n- La grilla de gráficas muestra claramente el efecto de gamma: fronteras rígidas con gamma baja, islas con gamma alta.\n- Identificas la combinación de C y gamma que sobreajusta y la que subajusta, con la accuracy de CV como evidencia.\n- El pipeline con StandardScaler mejora al kernel sin escalar, y cuantificas la mejora.\n- En el dataset real reportas el mejor modelo con accuracy de validación cruzada y su desvío.",
+            "pasos": [
+              "Genera make_moons con ruido y grafica los datos.",
+              "Escribe una función que grafica la frontera de decisión con contornos.",
+              "Haz el barrido de C y gamma documentando al menos 6 combinaciones con su gráfica.",
+              "Repite el mejor modelo sobre el dataset de vinos dentro de un Pipeline escalado.",
+              "Reporta la CV media ± desvío para el kernel lineal y el RBF."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "An Introduction to Statistical Learning (ISL / ISLP)",
+              "url": "https://www.statlearning.com/",
+              "provider": "James, Witten, Hastie, Tibshirani y Taylor",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Capítulo 9 (support vector machines y kernels) con su lab en Python.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Los PDF son gratuitos pero «All Rights Reserved»: solo se enlaza, nunca se adapta.",
+              "idioma": "en",
+              "descripcion": "La explicación accesible de referencia para márgenes, C y el truco del kernel, con lab incluido."
+            },
+            {
+              "titulo": "Stanford CS229: Machine Learning (Course Notes)",
+              "url": "https://cs229.stanford.edu/",
+              "provider": "Stanford University",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Las notas oficiales compiladas (main_notes.pdf): la parte de SVMs y kernels dentro del aprendizaje supervisado.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Los documentos del sitio actual requieren login de Stanford; el PDF de Course Notes compilado es público.",
+              "idioma": "en",
+              "descripcion": "La derivación formal de la SVM y de los kernels: la teoría completa para quien quiere el fondo matemático."
+            },
+            {
+              "titulo": "scikit-learn (documentación)",
+              "url": "https://scikit-learn.org/stable/",
+              "provider": "scikit-learn",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "BSD-3-Clause", "sourceUrl": "https://scikit-learn.org/stable/about.html" },
+              "roles": ["practice"],
+              "entryPoints": "User guide: sección «Support Vector Machines», con ejemplos de ajuste de C y gamma.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La referencia práctica de SVC, sus hiperparámetros y los ejemplos de fronteras que sirve la propia librería."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-04-05-validacion-cruzada-y-metricas",
+          "titulo": "Validación cruzada y métricas",
+          "minutosEstimados": 330,
+          "resumen": "La pregunta que decide si un modelo sirve es: ¿qué tan bien va en datos que nunca vio? Una sola partición train/test responde, pero con ruido: la suerte del split. La validación cruzada k-fold reparte el set de entrenamiento en k pedazos, entrena k veces dejando cada vez uno fuera para validar, y promedia: el resultado tiene media y desvío, y ese desvío dice si la diferencia entre dos modelos es real o está dentro del ruido del experimento. En scikit-learn, cross_val_score y GridSearchCV lo hacen en pocas líneas; el set de test sigue intocado hasta el final, para una única lectura.\n\nLa otra mitad del tema es con qué medir. La matriz de confusión destila todo: verdaderos y falsos positivos y negativos. De ahí salen precisión (de lo que marqué positivo, ¿cuánto era?), recall (de lo positivo que existía, ¿cuánto encontré?) y F1 (su media armónica, que castiga los extremos). Con clases desbalanceadas, accuracy miente: si el 99% es negativo, responder siempre «no» acierta el 99% de las veces. La métrica correcta la dicta el costo del error: en fraude o diagnóstico un falso negativo cuesta caro y prioriza recall; en un filtro que borra correos prioriza precisión. La curva ROC y su AUC comparan modelos sin amarrarse a un umbral. En regresión: MAE (el error en unidades reales), RMSE (que castiga los errores grandes) y R² (la fracción de varianza explicada).\n\nErrores típicos: elegir hiperparámetros con el test (lo corrompe), reportar solo la media de la CV sin su desvío, y adoptar accuracy como métrica de proyecto sin preguntar qué costo tiene cada tipo de error.",
+          "ideasClave": [
+            "La validación cruzada k-fold promedia k entrenamientos: media y desvío en lugar de la suerte de un solo split.",
+            "El set de test se abre una sola vez, al final: cada lectura extra lo convierte en otra variable de entrenamiento.",
+            "La matriz de confusión es la verdad completa; precisión, recall y F1 son preguntas distintas sobre ella.",
+            "Con clases desbalanceadas el accuracy miente; la métrica correcta la dicta el costo de cada tipo de error.",
+            "ROC-AUC compara modelos sin amarrarse a un umbral; en regresión, MAE y RMSE cuentan historias distintas."
+          ],
+          "practica": {
+            "enunciado": "Monta la maquinaria de evaluación completa sobre un dataset de clasificación desbalanceado (detección de fraude o churn): pipeline con preprocesamiento, búsqueda de hiperparámetros con GridSearchCV sobre entrenamiento, comparación de dos modelos con CV media ± desvío, y un reporte final en test con matriz de confusión, precisión, recall, F1 y curva ROC.\n\n**Criterios de logro**\n- El test se usa exactamente una vez, al final, y el notebook lo documenta.\n- La comparación de modelos reporta CV media ± desvío, no un solo número.\n- El reporte final incluye la matriz de confusión y una línea sobre qué error cuesta más caro en este problema.\n- Con un umbral ajustado (0.3 en vez de 0.5) muestras cómo se mueven precisión y recall en direcciones opuestas.",
+            "pasos": [
+              "Elige un dataset desbalanceado y construye el split train/test.",
+              "Arma el Pipeline (escala más modelo) y la grilla de GridSearchCV con scoring explícito.",
+              "Corre la búsqueda sobre entrenamiento y reporta CV media ± desvío por candidato.",
+              "Evalúa al ganador en test: matriz de confusión, precisión, recall, F1 y ROC-AUC.",
+              "Mueve el umbral y grafica la curva precisión-recall."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "MLU-Explain",
+              "url": "https://mlu-explain.github.io/",
+              "provider": "Amazon Machine Learning University",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0", "sourceUrl": "https://github.com/aws-samples/aws-mlu-explain/blob/main/LICENSE" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Los ensayos «Train, Test, And Validation Sets», «Cross-Validation», «Precision & Recall» y «ROC & AUC».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Las cuatro visualizaciones que hacen tangible el split de datos y las métricas de clasificación."
+            },
+            {
+              "titulo": "An Introduction to Statistical Learning (ISL / ISLP)",
+              "url": "https://www.statlearning.com/",
+              "provider": "James, Witten, Hastie, Tibshirani y Taylor",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Capítulo 5 (resampling methods: cross-validation y bootstrap) y su lab en Python.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Los PDF son gratuitos pero «All Rights Reserved»: solo se enlaza, nunca se adapta.",
+              "idioma": "en",
+              "descripcion": "La teoría del resampling y su lab: por qué la validación cruzada mide mejor que un solo split."
+            },
+            {
+              "titulo": "Machine Learning Crash Course (Google)",
+              "url": "https://developers.google.com/machine-learning/crash-course",
+              "provider": "Google",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary"],
+              "entryPoints": "Módulo «Classification»: umbrales, matriz de confusión y ROC/AUC.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Ejercicios interactivos para leer la matriz de confusión y elegir umbrales con criterio."
+            },
+            {
+              "titulo": "scikit-learn (documentación)",
+              "url": "https://scikit-learn.org/stable/",
+              "provider": "scikit-learn",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "BSD-3-Clause", "sourceUrl": "https://scikit-learn.org/stable/about.html" },
+              "roles": ["practice"],
+              "entryPoints": "User guide: sección «Model evaluation» (cross-validation y métricas).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La referencia práctica de cross_val_score, GridSearchCV y cada métrica disponible."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-04-06-sesgo-y-varianza",
+          "titulo": "Sesgo y varianza en modelos",
+          "minutosEstimados": 240,
+          "resumen": "Todo error de generalización se descompone en dos fuerzas opuestas: sesgo y varianza. El sesgo es el error de un modelo demasiado simple: le falta flexibilidad para capturar el patrón, entrena mal y prueba igual de mal (underfitting). La varianza es el error de un modelo demasiado flexible: se adapta al ruido de tu muestra específica, entrena brillante y prueba mal (overfitting). En el medio hay un punto dulce, y la tarea central del ML clásico es encontrarlo con evidencia, no con intuición.\n\nLa evidencia son curvas. La curva de complejidad entrena la misma familia de modelos a distintas capacidades (profundidad de un árbol, grado de un polinomio, alpha de la regularización) y grafica el error de entrenamiento y el de test: la forma de U es la firma del tradeoff, train baja siempre y test sube cuando el modelo ya está memorizando. Las learning curves grafican el error contra el tamaño del set de entrenamiento: si las dos curvas convergen alto, falta modelo (sesgo); si quedan separadas, faltan datos o regularización (varianza).\n\nLos remedios salen del diagnóstico: para sesgo, más features, más capacidad, menos regularización; para varianza, más datos, regularización, ensembling o simplificar. Un matiz que conviene conocer: con modelos enormemente sobreparametrizados (redes profundas) la relación clásica en U se rompe en partes, fenómeno llamado double descent; es sobre todo un tema de deep learning, y en tabulares con scikit-learn la U clásica manda.\n\nConéctalo con el módulo de matemáticas: es la misma pareja sesgo-varianza de los estimadores, ahora sobre modelos en vez de sobre medias.",
+          "ideasClave": [
+            "Sesgo = modelo demasiado simple que entrena mal; varianza = modelo demasiado flexible que memoriza el ruido.",
+            "La curva de complejidad (error de train y de test contra capacidad) muestra la U: el punto dulce está en el fondo.",
+            "Learning curves convergentes y altas indican falta de modelo; separadas, falta de datos o de regularización.",
+            "El diagnóstico dicta el remedio: al sesgo se le ataca con capacidad, a la varianza con datos, regularización o ensembles.",
+            "Con modelos sobreparametrizados aparece double descent: la U clásica tiene matices que importan sobre todo en deep learning."
+          ],
+          "practica": {
+            "enunciado": "Diagnostica y corrige: sobre un dataset de regresión con ruido, genera las dos curvas del tema (la de complejidad, barriendo la profundidad de un DecisionTreeRegressor, y las learning curves con train_sizes sobre learning_curve de scikit-learn), identifica numéricamente los puntos de overfitting y de underfitting, y corrige cada extremo (más capacidad en uno, regularización o más datos en el otro) mostrando la mejora.\n\n**Criterios de logro**\n- La curva de complejidad muestra la U: train que baja siempre y test que sube tras su mínimo.\n- Identificas la profundidad que minimiza el error de test y la justificas con el número en la gráfica.\n- Las learning curves permiten clasificar el modelo inicial como sesgado o variable, con la brecha entre curvas como evidencia.\n- El caso corregido mejora el error de test respecto del diagnóstico inicial.",
+            "pasos": [
+              "Genera o elige un dataset de regresión con ruido suficiente.",
+              "Barre profundidades de 1 a 20 registrando el error de train y de test en cada punto.",
+              "Calcula las learning curves del árbol en la profundidad elegida.",
+              "Escribe el diagnóstico: ¿sesgo o varianza? ¿qué remedio corresponde?",
+              "Aplica el remedio y documenta la mejora en test."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "MLU-Explain",
+              "url": "https://mlu-explain.github.io/",
+              "provider": "Amazon Machine Learning University",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0", "sourceUrl": "https://github.com/aws-samples/aws-mlu-explain/blob/main/LICENSE" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Los ensayos «The Bias Variance Tradeoff» y «Double Descent: A Visual Introduction».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El tradeoff como visualización interactiva, incluido el matiz moderno del double descent."
+            },
+            {
+              "titulo": "An Introduction to Statistical Learning (ISL / ISLP)",
+              "url": "https://www.statlearning.com/",
+              "provider": "James, Witten, Hastie, Tibshirani y Taylor",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary"],
+              "entryPoints": "Capítulo 2 (statistical learning): evaluación de modelos, overfitting y el tradeoff sesgo-varianza.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Los PDF son gratuitos pero «All Rights Reserved»: solo se enlaza, nunca se adapta.",
+              "idioma": "en",
+              "descripcion": "El marco conceptual del capítulo 2: por qué un modelo más flexible no siempre es un modelo mejor."
+            },
+            {
+              "titulo": "Stanford CS229: Machine Learning (Course Notes)",
+              "url": "https://cs229.stanford.edu/",
+              "provider": "Stanford University",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Las notas oficiales compiladas (main_notes.pdf): la sección sobre bias-variance tradeoff y regularización.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Los documentos del sitio actual requieren login de Stanford; el PDF de Course Notes compilado es público.",
+              "idioma": "en",
+              "descripcion": "La descomposición formal del error en sesgo, varianza y ruido, con las derivaciones completas."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-04-07-clustering-y-pca",
+          "titulo": "Clustering y PCA",
+          "minutosEstimados": 300,
+          "resumen": "Sin etiquetas, el aprendizaje no supervisado busca estructura escondida: grupos y dimensiones. K-means es el clustering de entrada: fija k centros, asigna cada punto al más cercano, recoloca cada centro en la media de su grupo y repite. El resultado depende de k, que no conoces: el método del codo (graficar la inercia contra k y buscar el quiebre) y el score de silhouette (que va de -1 a 1 y premia los grupos cohesionados y bien separados) son las brújulas habituales. Límites que conviene saber: k-means asume grupos más o menos redondos y de tamaño parecido, y el resultado depende de la inicialización (por eso k-means++ y varias corridas son el estándar). Si tu estructura no es de grupos redondos, existen alternativas (clustering jerárquico, DBSCAN) a un import de distancia en scikit-learn.\n\nPCA ataca el otro problema: demasiadas columnas. Busca las direcciones del espacio en que los datos se estiran más (los eigenvectors de la matriz de covarianza: la conexión directa con el módulo de álgebra lineal) y proyecta los datos sobre las primeras: dos o tres componentes guardan buena parte de la varianza total. Sirve para visualizar en 2D, para reducir ruido, para acelerar entrenamientos posteriores y como diagnóstico de variables redundantes. Condiciones: estandarizar antes (las unidades dominan la varianza) y aceptar que cada componente combina todas las variables: se gana compresión y se pierde lectura directa.\n\nErrores típicos: usar clustering como si fuera clasificación (los grupos que encuentra k-means no tienen por qué coincidir con ninguna etiqueta real) y reportar componentes de PCA sin su varianza explicada (nadie sabe cuánta información quedó fuera).",
+          "ideasClave": [
+            "K-means alterna asignar al centro más cercano y recolocar centros; k se elige con codo o silhouette, nunca por fe.",
+            "k-means asume grupos redondos y parecidos: si tu estructura es otra, el cluster no la va a ver.",
+            "PCA proyecta sobre las direcciones de máxima varianza (eigenvectors de la covarianza): comprime y limpia.",
+            "Estandarizar antes de PCA y de k-means es obligatorio: las unidades dominan distancias y varianzas.",
+            "Los clusters encontrados no son etiquetas: describen estructura, no categorías verdaderas."
+          ],
+          "practica": {
+            "enunciado": "Explora un dataset sin usar sus etiquetas: carga uno con clases reales conocidas (el de vinos o iris de scikit-learn sirve), corre k-means para k de 2 a 8, elige k con codo y silhouette, y compara tus clusters contra las etiquetas reales solo al final. Complementa con PCA a 2 componentes y grafica los datos coloreados por cluster y por etiqueta real.\n\n**Criterios de logro**\n- Las gráficas de codo y de silhouette justifican el k elegido con números.\n- El scatter de PCA reporta la varianza explicada de las dos componentes en su título.\n- La comparación cluster contra etiqueta usa una tabla cruzada y comenta si la estructura coincide con las clases.\n- El notebook aclara en qué momento usó las etiquetas (solo al final, para comparar).",
+            "pasos": [
+              "Carga el dataset, aparta las etiquetas y estandariza las variables.",
+              "Haz el barrido de k con k-means y grafica inercia y silhouette por k.",
+              "Elige k, entrena y construye la tabla cruzada contra las etiquetas reales.",
+              "Ajusta PCA a 2 componentes y grafica por cluster y por etiqueta.",
+              "Escribe tres líneas: ¿la estructura encontrada coincide con las clases?"
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "An Introduction to Statistical Learning (ISL / ISLP)",
+              "url": "https://www.statlearning.com/",
+              "provider": "James, Witten, Hastie, Tibshirani y Taylor",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Capítulo 12 (unsupervised learning: PCA y clustering) y su lab en Python.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Los PDF son gratuitos pero «All Rights Reserved»: solo se enlaza, nunca se adapta.",
+              "idioma": "en",
+              "descripcion": "El capítulo de referencia del aprendizaje no supervisado, con el lab de Python para practicar PCA y k-means."
+            },
+            {
+              "titulo": "scikit-learn (documentación)",
+              "url": "https://scikit-learn.org/stable/",
+              "provider": "scikit-learn",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "BSD-3-Clause", "sourceUrl": "https://scikit-learn.org/stable/about.html" },
+              "roles": ["practice"],
+              "entryPoints": "User guide: secciones «Clustering» (KMeans) y «Decomposition» (PCA), con ejemplos ejecutables.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La referencia práctica de KMeans y PCA, con los ejemplos gráficos que sirve la propia librería."
+            },
+            {
+              "titulo": "Stanford CS229: Machine Learning (Course Notes)",
+              "url": "https://cs229.stanford.edu/",
+              "provider": "Stanford University",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Las notas oficiales compiladas (main_notes.pdf): la parte de aprendizaje no supervisado (k-means y PCA).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Los documentos del sitio actual requieren login de Stanford; el PDF de Course Notes compilado es público.",
+              "idioma": "en",
+              "descripcion": "La derivación formal de ambos algoritmos para quien quiere el fondo matemático completo."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-04-08-pipeline-de-proyecto-con-scikit-learn",
+          "titulo": "El pipeline de un proyecto con scikit-learn",
+          "minutosEstimados": 330,
+          "resumen": "El orden del proyecto es parte del modelo. El flujo que se sostiene solo: define la pregunta y la métrica antes de abrir el notebook; consigue y explora los datos; separa train/test en el primer minuto (con semilla); construye un Pipeline que encadena preprocesamiento y modelo; corre validación cruzada y búsqueda de hiperparámetros solo sobre entrenamiento; abre el test una vez; reporta y guarda el modelo.\n\nEl Pipeline no es decoración: es la maquinaria anti-fuga. Cada transformación que aprende algo de los datos (medias de imputación, escalas, vocabularios de one-hot) debe aprenderse solo con entrenamiento; encadenada en un Pipeline con el modelo, la validación cruzada re-ajenta las transformaciones en cada fold y las fugas se vuelven estructuralmente imposibles. ColumnTransformer suma el orden: columnas numéricas con escalado e imputación, categóricas con one-hot, en un solo objeto que sabe qué hacer con cada tipo.\n\n```python\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.preprocessing import StandardScaler, OneHotEncoder\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.linear_model import LogisticRegression\n\nnumerico = Pipeline([('imputa', SimpleImputer(strategy='median')),\n                     ('escala', StandardScaler())])\ncategorico = Pipeline([('imputa', SimpleImputer(strategy='most_frequent')),\n                       ('onehot', OneHotEncoder(handle_unknown='ignore'))])\npre = ColumnTransformer([('num', numerico, cols_num), ('cat', categorico, cols_cat)])\nmodelo = Pipeline([('pre', pre), ('clf', LogisticRegression(max_iter=1000))])\n```\n\nAnti-patrones que arruinan proyectos: mirar el test durante el desarrollo; ajustar transformaciones con todo el dataset; reportar métricas sin baseline tonto al lado; y no guardar el modelo entrenado (joblib) con las versiones de las librerías anotadas, para que otra persona pueda reproducir el resultado. La práctica de este tema es exactamente ese flujo completo sobre un dataset real, y el proyecto que se retomará más adelante cuando el modelo llegue a producción.",
+          "ideasClave": [
+            "Separa train/test en el primer minuto del proyecto y no vuelvas a mirar el test hasta el reporte final.",
+            "Un Pipeline encadena transformaciones y modelo: se re-ajentan en cada fold y las fugas de datos se vuelven imposibles.",
+            "ColumnTransformer asigna a cada tipo de columna su tratamiento: imputación y escalado para números, one-hot para categorías.",
+            "El baseline tonto va al lado de cada resultado: sin esa comparación, ninguna métrica dice nada.",
+            "Guarda el modelo con joblib y anota versiones: un resultado que otra persona no puede reproducir no está terminado."
+          ],
+          "practica": {
+            "enunciado": "El proyecto final del módulo: un modelo de principio a fin sobre un dataset real con columnas numéricas y categóricas y valores faltantes (titanic, churn o similar). Un solo Pipeline con ColumnTransformer, baseline tonto comparado, búsqueda de hiperparámetros con GridSearchCV, evaluación única en test y modelo guardado con joblib.\n\n**Criterios de logro**\n- Todo el flujo (imputación, codificación, modelo) vive dentro de un Pipeline que corre en cross_val_score sin filtraciones.\n- El baseline (clase mayoritaria) queda reportado al lado de la métrica final.\n- La elección de modelo e hiperparámetros usa CV sobre entrenamiento; el test se abre una sola vez.\n- El notebook termina con el modelo serializado, que al recargarse reproduce la métrica de test exacta.",
+            "pasos": [
+              "Explora el dataset: tipos de columnas, nulos y balance de clases.",
+              "Separa train/test con semilla y define la métrica del proyecto.",
+              "Arma el Pipeline con ColumnTransformer y corre el baseline.",
+              "Corre GridSearchCV sobre entrenamiento con la métrica elegida.",
+              "Evalúa en test una vez, guarda el modelo con joblib y verifica que la recarga reproduce la métrica."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "scikit-learn (documentación)",
+              "url": "https://scikit-learn.org/stable/",
+              "provider": "scikit-learn",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "BSD-3-Clause", "sourceUrl": "https://scikit-learn.org/stable/about.html" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "«Getting Started» y el user guide de «Pipelines and composite estimators».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La referencia oficial de Pipeline y ColumnTransformer, con ejemplos de uso que se copian al proyecto."
+            },
+            {
+              "titulo": "ML Zoomcamp (DataTalksClub)",
+              "url": "https://github.com/DataTalksClub/machine-learning-zoomcamp",
+              "provider": "DataTalks.Club (Alexey Grigorev)",
+              "kind": "bootcamp",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["practice"],
+              "entryPoints": "Módulos 1 y 2 (introducción y regresión): el proyecto guiado de predicción de precios con el flujo completo.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El proyecto guiado más completo y gratuito: de la exploración al modelo entrenado, con homeworks para autoevaluarse."
+            },
+            {
+              "titulo": "An Introduction to Statistical Learning (ISL / ISLP)",
+              "url": "https://www.statlearning.com/",
+              "provider": "James, Witten, Hastie, Tibshirani y Taylor",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Capítulo 2 (statistical learning): el marco conceptual que sostiene todo el flujo.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Los PDF son gratuitos pero «All Rights Reserved»: solo se enlaza, nunca se adapta.",
+              "idioma": "en",
+              "descripcion": "El por qué conceptual de cada paso del flujo, desde la estimación de f hasta la evaluación honesta."
+            },
+            {
+              "titulo": "Machine Learning Crash Course (Google)",
+              "url": "https://developers.google.com/machine-learning/crash-course",
+              "provider": "Google",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary"],
+              "entryPoints": "Módulo «Datasets, Generalization, and Overfitting»: separación de datos y sus errores.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El repaso corto de por qué separar bien los datos decide la validez de todo el proyecto."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

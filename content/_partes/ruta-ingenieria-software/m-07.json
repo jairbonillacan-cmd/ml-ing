@@ -1,0 +1,385 @@
+{
+  "id": "ruta-ingenieria-software",
+  "nombre": "Ingeniería de Software",
+  "descripcion": "Para subir de nivel en el oficio, con o sin ML: herramientas, diseño y calidad de código, pruebas, desarrollo web, bases de datos, arquitectura de sistemas, sistemas operativos y redes, sistemas distribuidos, seguridad, cómputo paralelo y GPU, y diseño de software con IA.",
+  "publico": "Personas que ya programan y quieren las bases de ingeniería de software que enseñan las universidades de referencia.",
+  "requisitos": [
+    "Programar con soltura en algún lenguaje",
+    "Ganas de leer código y de construir sistemas completos"
+  ],
+  "modulos": [
+    {
+      "id": "modulo-isw-07-sistemas-operativos-y-redes",
+      "nombre": "Sistemas operativos y redes",
+      "descripcion": "Al terminar, la persona entiende cómo el sistema operativo administra procesos, memoria, hilos y discos, y cómo la red mueve datos entre máquinas: puede rastrear syscalls, medir rendimiento de memoria y disco, y explicar de punta a punta qué pasa cuando una petición HTTP sale de un programa y llega a otro.",
+      "temas": [
+        {
+          "id": "tema-isw-07-01-procesos-e-hilos",
+          "titulo": "Procesos e hilos: lo que ejecuta el SO",
+          "minutosEstimados": 90,
+          "resumen": "El sistema operativo (operating system) es un programa con privilegios que convierte una máquina en muchas: varios procesos corriendo «a la vez» sobre pocos núcleos, y memoria protegida entre ellos. Ese truco se llama virtualización (virtualization): cada proceso ve una ilusión privada de CPU y memoria, y el sistema operativo hace que la ilusión sea real.\n\nLa abstracción central es el proceso (process): un programa en ejecución, con su código y datos en memoria, su pila de llamadas, sus registros y sus archivos abiertos. Para manejar procesos, el sistema operativo ofrece una API pequeña: crear, esperar y terminar (en Unix, fork, exec y wait). Cuando un proceso necesita algo que solo el sistema puede dar —leer un archivo, pedir memoria, mandar un paquete— hace una llamada al sistema (system call o syscall): el programa entra al kernel, este atiende con privilegios y regresa. La herramienta strace muestra esa conversación en vivo y es la forma más directa de dejar de creer que un programa «solo corre».\n\nEl planificador (scheduler) decide qué proceso usa cada núcleo y cuándo. Pasar de uno a otro exige guardar los registros del saliente y cargar los del entrante: un cambio de contexto (context switch) que cuesta microsegundos. Las políticas van de lo simple (colas fijas, round-robin) a lo astuto (priorizar procesos interactivos, estimar duraciones); la idea que permanece es que el planificador negocia siempre entre rendimiento total, equidad y respuesta rápida al usuario.\n\nDentro de un proceso pueden vivir varios hilos (threads): líneas de ejecución que comparten la memoria del proceso (heap y variables globales) pero cada una con su propia pila y registros. Por eso hablar entre hilos es trivial —escriben en las mismas variables— y también peligroso: eso es el tema de la concurrencia. Cambiar entre hilos de un mismo proceso es más barato que cambiar entre procesos.\n\nErrores típicos: asumir paralelismo real donde no lo hay (en Python, los hilos no ejecutan CPU en paralelo por el GIL), usar procesos pesados donde hilos bastan, o al revés cuando importa el aislamiento: si un proceso muere, los demás siguen.",
+          "ideasClave": [
+            "El SO virtualiza el hardware: cada proceso cree tener su CPU y su memoria privados.",
+            "Un proceso es un programa en ejecución: memoria, registros, pila y archivos abiertos.",
+            "La syscall es la única puerta al kernel: leer un archivo o pedir memoria pasa por ahí.",
+            "El scheduler reparte el CPU y cada cambio de contexto cuesta tiempo real.",
+            "Los hilos comparten la memoria del proceso: comunicación barata, riesgo de estorbarse.",
+            "Para cálculo pesado en Python usa procesos (el GIL bloquea el paralelismo de hilos)."
+          ],
+          "practica": {
+            "enunciado": "Desde una terminal de Linux (sirve WSL, macOS o Colab), explora los procesos y las syscalls de tu propia máquina y produce un reporte breve (texto o notebook) con comandos, salidas y explicaciones en tus palabras.\n\n**Criterios de logro**\n- Un comando lista los cinco procesos que más CPU usan y otro los que más memoria, con PID y estado visibles.\n- El reporte traza las syscalls de un comando simple (por ejemplo `ls`) y explica las tres más frecuentes.\n- Un proceso que solo duerme y otro que calcula en un bucle muestran estados distintos en `top` (R frente a S), y el reporte dice por qué.\n- El reporte explica por qué dos hilos de un proceso comparten memoria y dos procesos no.",
+            "pasos": [
+              "Abre una terminal Linux (WSL o Colab sirven) y practica con ps y top.",
+              "Ordena los procesos por CPU y por memoria y guarda ambas salidas.",
+              "Traza las syscalls de un comando simple con strace -c (en macOS, dtruss) y anota el conteo.",
+              "Lanza un proceso dormido y otro en bucle de cálculo; compara sus estados en top.",
+              "Redacta el reporte respondiendo cada criterio con la salida correspondiente."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Operating Systems: Three Easy Pieces (OSTEP)",
+              "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+              "provider": "Remzi y Andrea Arpaci-Dusseau (Universidad de Wisconsin-Madison)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Capítulos «The Abstraction: The Process», «Interlude: Process API», «Mechanism: Direct Execution» y los de planificación: «Scheduling: Introduction» y «Scheduling: Multi-Level Feedback Queue».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El libro gratuito de sistemas operativos más usado en universidades; los capítulos de procesos y planificación sostienen este resumen."
+            },
+            {
+              "titulo": "OSTEP Homeworks y simuladores",
+              "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/Homework/homework.html",
+              "provider": "Remzi y Andrea Arpaci-Dusseau (Universidad de Wisconsin-Madison)",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["practice"],
+              "entryPoints": "Simulador process-run.py: estados de proceso y decisiones del scheduler paso a paso.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Simuladores y ejercicios que acompañan cada capítulo; permiten practicar el planificador sin escribir un kernel."
+            },
+            {
+              "titulo": "MIT 6.1810: Operating System Engineering",
+              "url": "https://pdos.csail.mit.edu/6.828/",
+              "provider": "MIT CSAIL (Frans Kaashoek, Robert Morris)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "CC BY 3.0 US" },
+              "roles": ["practice", "depth"],
+              "entryPoints": "Lab System calls: agregar syscalls propias al kernel xv6 (RISC-V).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El curso del MIT donde se modifica un kernel real (xv6); tocar las syscalls deja claro qué hace el sistema operativo."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-07-02-memoria-virtual",
+          "titulo": "Memoria virtual: paginación y rendimiento",
+          "minutosEstimados": 90,
+          "resumen": "La memoria virtual (virtual memory) es la segunda gran ilusión del sistema operativo: cada proceso ve un espacio de direcciones (address space) propio —código, pila y montículo o heap— que empieza siempre igual y no tiene vecinos. El hardware de traducción (la MMU) y el sistema operativo convierten cada dirección virtual en una física en cada acceso, y de paso protegen: un proceso no puede leer ni escribir la memoria de otro.\n\nLa técnica dominante es el paginado (paging): la memoria se parte en bloques de tamaño fijo (páginas, típicamente de 4 KB) y una tabla de páginas por proceso registra qué marco físico usa cada página virtual. Traducir cada acceso sin ayuda sería carísimo, así que el CPU lleva un caché de traducciones, el TLB: acertarle es la diferencia entre un acceso rápido y uno lento. Cuando falta RAM, el sistema puede mover páginas a disco (swapping) y traerlas al vuelo; un acceso a una página sin traducción válida dispara un page fault y el sistema decide: traerla desde el respaldo, o matar el proceso si la dirección no es suya (el clásico segmentation fault).\n\nPara quien programa, esto deja de ser teoría en cuanto se mide: la diferencia entre la pila (stack), pequeña y fija, y el heap, grande y administrado por malloc o por el recolector de basura; por qué el acceso secuencial gana al aleatorio (localidad: se traen páginas enteras); y por qué «cabe» no significa «rápido»: cuando el conjunto de trabajo (working set) excede la RAM, el programa se arrastra por thrashing aunque nada falle.\n\nErrores típicos: confundir overflow de pila con fugas de heap (son problemas distintos en lugares distintos), creer que la memoria virtual hace el programa «inagotable» (el swap a disco cuesta órdenes de magnitud), y medir memoria mirando solo el RSS sin entender lo que falta en la cuenta.",
+          "ideasClave": [
+            "La memoria virtual da a cada proceso su espacio de direcciones: aislamiento más la ilusión de memoria abundante.",
+            "Páginas y tabla de páginas traducen direcciones virtuales a físicas en cada acceso.",
+            "El TLB cachea traducciones: sin localidad, cada acceso puede costar muchísimo más.",
+            "Un page fault no siempre es error: el SO trae la página; el segfault es cuando la dirección no es válida.",
+            "Stack y heap crecen distinto: desborde de pila y fuga de heap se diagnostican diferente.",
+            "Si el working set no cabe en RAM, el thrashing desploma el rendimiento aunque todo «funcione»."
+          ],
+          "practica": {
+            "enunciado": "Haz dos experimentos y júntalos en un reporte: (1) en Linux, mide cuánta memoria residente gasta un script de Python que aloca una lista grande y reconcíliala con el tamaño teórico de la estructura; (2) descarga el simulador paging-policy.py de los homeworks de OSTEP y compara FIFO, LRU y RANDOM como políticas de reemplazo de páginas sobre la misma secuencia de accesos.\n\n**Criterios de logro**\n- El reporte distingue memoria virtual (VmSize) de residente (RSS) para el mismo proceso y explica la diferencia.\n- La lista grande crece el RSS una cantidad que el reporte reconcilia con el tamaño teórico (por ejemplo 8 bytes por entero).\n- El simulador corre las tres políticas con la misma secuencia y el reporte tabula los hit rates.\n- El reporte muestra el caso cíclico: qué pasa con los hit rates cuando el caché es una página más pequeño que la secuencia.",
+            "pasos": [
+              "Abre una terminal Linux (WSL o Colab sirven).",
+              "Escribe un script que aloque una lista de diez millones de enteros; córrelo en background y lee su estado en /proc (VmSize y RSS).",
+              "Repite con el doble de elementos y anota cómo crece el RSS.",
+              "Descarga paging-policy.py del sitio de homeworks de OSTEP y corre FIFO, LRU y RANDOM con la misma secuencia.",
+              "Prueba una secuencia cíclica con dos tamaños de caché y redacta el reporte con tablas."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Operating Systems: Three Easy Pieces (OSTEP)",
+              "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+              "provider": "Remzi y Andrea Arpaci-Dusseau (Universidad de Wisconsin-Madison)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "«The Abstraction: Address Spaces», «Mechanism: Address Translation», «Paging: Introduction», «Paging: Faster Translations (TLBs)» y «Beyond Physical Memory: Policies».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Los capítulos de virtualización de memoria de OSTEP: la explicación canónica de paginación, TLB y swapping."
+            },
+            {
+              "titulo": "OSTEP Homeworks y simuladores",
+              "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/Homework/homework.html",
+              "provider": "Remzi y Andrea Arpaci-Dusseau (Universidad de Wisconsin-Madison)",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["practice"],
+              "entryPoints": "Simulador paging-policy.py: FIFO, LRU, RANDOM y CLOCK sobre secuencias de accesos propias.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El simulador de políticas de reemplazo de páginas: la práctica de este tema sin hardware especial."
+            },
+            {
+              "titulo": "MIT 6.1810: Operating System Engineering",
+              "url": "https://pdos.csail.mit.edu/6.828/",
+              "provider": "MIT CSAIL (Frans Kaashoek, Robert Morris)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "CC BY 3.0 US" },
+              "roles": ["practice", "depth"],
+              "entryPoints": "Lab Page tables: recorrer y manipular tablas de páginas del kernel xv6.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Para profundizar tocando el kernel: el lab construye y depura las tablas de páginas de un sistema real."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-07-03-concurrencia",
+          "titulo": "Concurrencia: locks, variables de condición y deadlock",
+          "minutosEstimados": 120,
+          "resumen": "Cuando dos hilos ejecutan `saldo = saldo - 10` a la vez, ambos leen el mismo valor y uno de los descuentos se pierde. Eso es una condición de carrera (race condition): el resultado depende del entrelazado (interleaving) de los hilos, y por eso el bug aparece un día sí y otro no — la peor clase de error.\n\nLas herramientas para evitarlo forman un vocabulario permanente. La sección crítica es el trozo de código que toca datos compartidos y no puede ejecutarse de a dos. El candado o lock (mutex) la protege: solo un hilo a la vez puede sostenerlo y los demás esperan. La variable de condición (condition variable) sirve para esperar a que algo ocurra —una cola que recibe datos, un contador que llega a cero— sin dar vueltas gastando CPU; el semáforo (semaphore) generaliza la idea con un contador. Con estas piezas se construyen estructuras seguras: colas, contadores, tablas hash protegidas por un lock global o uno por celda.\n\nLos locks no caen del cielo: se construyen sobre instrucciones atómicas del hardware (como test-and-set) que el procesador garantiza indivisibles. El enemigo declarado es el deadlock: dos hilos que cada uno sostiene un lock y espera el del otro. Se previene con orden global: si todos los hilos toman sus locks en el mismo orden, el ciclo no puede formarse. La teoría lo respalda: el deadlock exige cuatro condiciones a la vez (exclusión mutua, retener y esperar, no expropiar y espera circular); romper cualquiera saca del peligro.\n\nAsí se ve el patrón mínimo en C con pthreads:\n\n```c\npthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;\nlong saldo = 100;\n\nvoid* retiro(void* arg) {\n    long monto = (long)arg;\n    pthread_mutex_lock(&lock);   // entra a la sección crítica\n    saldo -= monto;              // leer-modificar-escribir, ahora atómico\n    pthread_mutex_unlock(&lock); // suelta el lock\n    return NULL;\n}\n```\n\nErrores típicos: locks de más (el programa corre pero deja de usar los núcleos), locks de menos (el bug intermitente), y creer que un lenguaje «evita» las carreras: solo cambia quién las detecta. El diseño que menos duele es el que comparte menos estado, y los modelos que pasan mensajes (canales de Go, actores) existen por eso.",
+          "ideasClave": [
+            "Race condition: el resultado depende del entrelazado; es el bug intermitente clásico.",
+            "Lock o mutex: solo un hilo en la sección crítica; el resto espera.",
+            "Las variables de condición permiten esperar eventos sin ciclos activos; el semáforo generaliza con contador.",
+            "Los locks se construyen sobre instrucciones atómicas del hardware, no sobre suerte.",
+            "El deadlock se evita con orden global de locks: romper la espera circular basta.",
+            "Compartir menos estado es la mejor defensa: los canales y actores existen por eso."
+          ],
+          "practica": {
+            "enunciado": "Construye y luego arregla una condición de carrera, con registro de corridas. Escribe un programa con dos hilos que incrementan un contador compartido diez mil veces cada uno, sin protección. Corre lo muchas veces y registra cuántas veces el resultado es menor que veinte mil. Después arregla el programa con un mutex y repite las corridas. Sirve en C con pthreads, Java o Rust; en Python también, con la librería threading.\n\n**Criterios de logro**\n- La versión sin lock produce a veces un total menor que veinte mil y el registro de corridas lo muestra.\n- La versión con mutex produce veinte mil en todas las corridas registradas.\n- El código marca claramente la sección crítica y libera el lock en todos los caminos de ejecución.\n- El reporte explica en dos líneas por qué se pierde la carrera: leer y escribir no son un solo paso.",
+            "pasos": [
+              "Elige el lenguaje (C con pthreads es el clásico; threading de Python sirve igual).",
+              "Programa dos hilos que incrementan el mismo contador en un bucle de diez mil.",
+              "Corre la versión sin lock unas cien veces y guarda los resultados.",
+              "Agrega el mutex alrededor del incremento y repite las cien corridas.",
+              "Redacta la explicación de la carrera y qué cambió exactamente con el lock."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Operating Systems: Three Easy Pieces (OSTEP)",
+              "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+              "provider": "Remzi y Andrea Arpaci-Dusseau (Universidad de Wisconsin-Madison)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Toda la parte de concurrencia, capítulos 26 a 32: de «Concurrency: An Introduction» hasta «Common Concurrency Problems» (deadlock).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La parte de concurrencia de OSTEP es el tratamiento de referencia de locks, variables de condición y bugs clásicos."
+            },
+            {
+              "titulo": "MIT 6.1810: Operating System Engineering",
+              "url": "https://pdos.csail.mit.edu/6.828/",
+              "provider": "MIT CSAIL (Frans Kaashoek, Robert Morris)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "CC BY 3.0 US" },
+              "roles": ["practice", "depth"],
+              "entryPoints": "Lab Lock: medir la contención de locks en un kernel con varios núcleos y repartirlos.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El lab pone la concurrencia en un kernel real: locks por dato y medición de contención en xv6."
+            },
+            {
+              "titulo": "Berkeley CS162: Operating Systems and System Programming",
+              "url": "https://cs162.org/",
+              "provider": "UC Berkeley (John Kubiatowicz)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["practice", "depth"],
+              "entryPoints": "Project 2: Threads: implementar y probar sincronización sobre el sistema del curso.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "notes": "Videos restringidos a cuentas de Berkeley; syllabus, homeworks y proyectos públicos.",
+              "descripcion": "El curso de SO de Berkeley: su proyecto de hilos es práctica de sincronización a nivel universitario completo."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-07-04-persistencia",
+          "titulo": "Persistencia: discos, sistemas de archivos y journaling",
+          "minutosEstimados": 90,
+          "resumen": "La tercera pieza del sistema operativo es la persistencia: guardar datos que sobrevivan al apagón. Los dispositivos cambian (discos magnéticos, SSD), pero las cantidades que importan no: latencia de acceso, latencia de escritura y ancho de banda. Un disco magnético mueve un brazo: leer en posiciones aleatorias cuesta milisegundos; leer de corrido, megabytes por segundo. Los SSD quitan el brazo (microsegundos) pero cobran otras reglas: se borran por bloques, se desgastan y su escritura secuencial también gana. Por eso «secuencial frente a aleatorio» sigue siendo la primera decisión de todo diseño de almacenamiento.\n\nEl sistema de archivos (file system) es la abstracción encima: archivos con nombres y directorios en árbol. Por dentro suele ser simple y elegante: el inode guarda los metadatos del archivo (dueño, tamaños, fechas) y los números de bloques donde vive su contenido; un directorio solo lista pares nombre-inode. Leer una ruta profunda significa caminar directorio por directorio hasta el inode final.\n\nEl problema duro es la consistencia ante caídas (crash consistency): una escritura toca varios lugares (datos, inode, bitmap de bloques) y si el sistema muere a mitad, el disco queda en un estado imposible: bloques marcados usados que nadie dueña, inodes que apuntan al vacío. La respuesta estándar es el journaling (registro anticipado de escrituras): antes de tocar los datos, el sistema escribe en un diario qué va a hacer; tras una caída, repite el diario y el estado vuelve a ser válido. Es el mismo patrón que después verás en bases de datos y en Raft.\n\nY la sorpresa que todo programador aprende tarde: «escribir» no significa «ya está en disco». El sistema junta escrituras en cachés (page cache) y las manda al dispositivo cuando le conviene; solo fsync garantiza durabilidad. Las bases de datos serias pagan esa latencia a propósito: es el precio de no perder datos.",
+          "ideasClave": [
+            "Persistencia = datos que sobreviven apagones; secuencial frente a aleatorio decide el diseño.",
+            "El file system ofrece archivos y directorios; por dentro: inodes con metadatos y punteros a bloques.",
+            "Journaling: registrar la intención antes de tocar datos vuelve seguras las caídas a mitad de escritura.",
+            "El page cache junta escrituras: solo fsync promete que el dato ya está en el dispositivo.",
+            "Los SSD quitan el brazo mecánico pero se borran por bloques y se desgastan."
+          ],
+          "practica": {
+            "enunciado": "Mide el costo real de escribir de corrido frente a escribir en saltos, y explora los metadatos de un sistema de archivos verdadero. Produce un reporte con mediciones, tablas y explicaciones. Trabajo en Linux, WSL o Colab.\n\n**Criterios de logro**\n- El reporte mide escribir cien megabytes de corrido frente al mismo tamaño en saltos aleatorios, y la diferencia de tiempo es clara.\n- La medición se repite con varios tamaños de salto y el reporte muestra la tendencia.\n- `stat` y `ls -i` muestran inode, número de enlaces duros y tamaños de un archivo real, y el reporte los interpreta.\n- El reporte explica por qué una base de datos ordena sus escrituras y por qué el journaling las hace seguras.",
+            "pasos": [
+              "Elige el entorno (Linux, WSL o Colab) y un directorio con espacio suficiente.",
+              "Escribe un script que escriba cien MB de corrido y otro que escriba en saltos aleatorios; mide tiempos.",
+              "Repite con distintos tamaños de salto y anota los resultados.",
+              "Usa stat y ls -i sobre un archivo y un enlace duro; compara números de inode.",
+              "Redacta el reporte: números, tendencia y explicación con lo aprendido."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Operating Systems: Three Easy Pieces (OSTEP)",
+              "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+              "provider": "Remzi y Andrea Arpaci-Dusseau (Universidad de Wisconsin-Madison)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "«I/O Devices», «Hard Disk Drives», «Files and Directories», «File System Implementation» y «Crash Consistency: FSCK and Journaling».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La parte de persistencia de OSTEP: dispositivos, inodes, implementación de file systems y journaling."
+            },
+            {
+              "titulo": "MIT 6.1810: Operating System Engineering",
+              "url": "https://pdos.csail.mit.edu/6.828/",
+              "provider": "MIT CSAIL (Frans Kaashoek, Robert Morris)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "CC BY 3.0 US" },
+              "roles": ["practice", "depth"],
+              "entryPoints": "Lab File system: extender el sistema de archivos de xv6 con una capa nueva.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Profundización práctica: implementar una funcionalidad real sobre el file system de un kernel."
+            },
+            {
+              "titulo": "Berkeley CS162: Operating Systems and System Programming",
+              "url": "https://cs162.org/",
+              "provider": "UC Berkeley (John Kubiatowicz)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["practice", "depth"],
+              "entryPoints": "Project 3: File Systems: construir el almacenamiento del sistema del curso.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "notes": "Videos restringidos a cuentas de Berkeley; syllabus, homeworks y proyectos públicos.",
+              "descripcion": "Su proyecto de file systems es la versión grande de este tema, con los retos de consistencia incluidos."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-07-05-redes-fundamentos",
+          "titulo": "Redes: capas, IP y DNS",
+          "minutosEstimados": 90,
+          "resumen": "Una red de computadoras cumple una promesa difícil: mover mensajes entre máquinas que no comparten memoria ni reloj, por medios que pierden, duplican y reordenan datos. Todo el diseño moderno de sistemas se apoya en entender cómo lo hace.\n\nLa organización es por capas. La capa de enlace mueve tramas entre vecinos directos: Ethernet en cables, WiFi por radio. La capa de red mueve paquetes de extremo a extremo con el protocolo IP: cada máquina tiene una dirección y los routers encaminan cada paquete por separado, sin garantías — IP es best-effort: puede perder, duplicar o entregar en desorden, y eso es una decisión de diseño, no un defecto: mantener el corazón de la red simple empuja la complejidad hacia los extremos, que se pueden arreglar solos. Encima va la capa de transporte (TCP y UDP, tema siguiente) y arriba la de aplicación: HTTP, DNS, SSH. Cada capa encapsula a la anterior: tu mensaje HTTP viaja dentro de un segmento TCP, dentro de un paquete IP, dentro de una trama Ethernet.\n\nLa conmutación de paquetes (packet switching) es el otro pilar: en vez de reservar un circuito por llamada, los mensajes se parten en paquetes que comparten los enlaces. La red se aprovecha estadísticamente y escala a millones de conversaciones; el precio es la variación: a veces hay fila en un router y la latencia salta.\n\nEl DNS (Domain Name System) traduce nombres a direcciones IP con una jerarquía distribuida y cacheada: tu sistema pregunta a su resolvedor, que pregunta a la raíz, al dominio superior y al servidor del dominio, y guarda la respuesta con su tiempo de vida (TTL). Cuando algo «está lento» o «no actualiza», casi siempre hay caché de DNS de por medio — para bien o para mal.",
+          "ideasClave": [
+            "Las capas separan preocupaciones: enlace (vecinos), red (IP), transporte (TCP/UDP), aplicación (HTTP, DNS).",
+            "IP no promete nada: perder, duplicar o reordenar paquetes es diseño; la fiabilidad se arma en los extremos.",
+            "Packet switching comparte enlaces estadísticamente: escala enorme, latencia variable.",
+            "Cada salto de router es una cola: la fila explica los saltos de latencia.",
+            "El DNS traduce nombres a IPs con jerarquía y caché; el TTL de cada registro decide cuánto dura la respuesta."
+          ],
+          "practica": {
+            "enunciado": "Traza el viaje completo de una petición HTTP hecha a mano y produce un reporte. Con herramientas gratuitas (dig o nslookup, traceroute o tracepath, y la librería socket de Python), resuelve un dominio, mira por dónde pasan sus paquetes y abre tú mismo la conexión que un navegador haría por ti.\n\n**Criterios de logro**\n- dig (o nslookup) devuelve la IP del dominio y el reporte identifica el TTL de la respuesta.\n- traceroute (o tracepath) muestra la ruta y el reporte interpreta al menos tres saltos (¿quién es tu router, quién es el proveedor?).\n- El script de Python abre TCP a la IP resuelta, envía una petición GET y guarda la respuesta cruda.\n- El reporte explica qué capas atraviesa esa petición y qué aporta cada una.",
+            "pasos": [
+              "Elige un dominio simple y resuélvelo con dig o nslookup; anota IP y TTL.",
+              "Traza la ruta con traceroute, mtr o tracepath; guarda la salida.",
+              "Escribe el script que conecta al puerto 80 de esa IP y envía la petición GET a mano.",
+              "Compara la respuesta cruda con lo que muestra el navegador al ver el código fuente de la página.",
+              "Redacta el reporte interpretando ruta, capas y caché de DNS."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Stanford CS144: Introduction to Computer Networking",
+              "url": "https://cs144.github.io/",
+              "provider": "Stanford University (Keith Winstein)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Checkpoint 0: networking warmup (herramientas y mentalidad) y las notas de clase sobre conmutación de paquetes y capas.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El curso de redes de Stanford: su lema, fiabilidad sobre medios no fiables, organiza todo este módulo de redes."
+            },
+            {
+              "titulo": "High Performance Browser Networking",
+              "url": "https://hpbn.co/",
+              "provider": "Ilya Grigorik (O'Reilly, 2013)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-ND 4.0" },
+              "roles": ["depth"],
+              "entryPoints": "Capítulo «Preliminaries»: latencia, ancho de banda y por qué nunca son lo mismo.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "notes": "Libro de 2013; los capítulos de protocolos modernos envejecieron, los de latencia y TCP siguen vigentes.",
+              "descripcion": "Redes contadas para desarrolladores: el mejor complemento práctico para quien viene del lado de la aplicación."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-07-06-tcp-y-http",
+          "titulo": "TCP y HTTP: fiabilidad, congestión y latencia",
+          "minutosEstimados": 90,
+          "resumen": "IP entrega paquetes sin promesas; TCP (Transmission Control Protocol) convierte ese caos en un canal de bytes confiable, en orden, entre dos procesos. Sostiene casi todo lo que haces en línea y funciona con tres ideas que conviene tener claras.\n\nPrimera: números de secuencia y confirmaciones (ACK). Cada byte lleva posición; el receptor confirma lo que llega y el emisor retransmite lo que falta. Pérdida, duplicación y reordenamiento se resuelven con ese solo truco. Antes de hablar, los dos lados se saludan (handshake) y acuerdan números de secuencia; al terminar cierran con cortesía similar.\n\nSegunda: control de flujo y de congestión. El receptor anuncia cuánto espacio tiene (ventana de recepción) y el emisor respeta ese límite para no ahogarlo. Contra la congestión de la red, el emisor arranca despacio (slow start) y sondea la capacidad: sube su ventana hasta que aparecen pérdidas, las toma como señal de fila llena y se reduce; después vuelve a subir. Ese subir-bajar (AIMD: aumento aditivo, reducción multiplicativa) explica por qué una descarga grande a veces empieza lenta y acelera. Nota de mentalidad: la pérdida de paquetes en TCP no es error, es información.\n\nTercera: puertos. IP llega a la máquina; el puerto llega al proceso. Una conexión queda identificada por el par de extremos (IP, puerto).\n\nArriba vive HTTP, un protocolo de aplicación sin estado: peticiones y respuestas (GET, POST, códigos de estado, cabeceras) donde cada llamada se entiende sola y la sesión se finge con cookies. HTTP/1.1 abría una conexión por petición (luego keep-alive reutilizó la conexión); HTTP/2, desde 2015, multiplexa varias peticiones sobre una sola; TLS le agrega cifrado y autenticación del servidor. La regla de oro del rendimiento: la latencia no se compra con ancho de banda; cada round-trip se paga.",
+          "ideasClave": [
+            "TCP convierte paquetes sin garantías en un flujo de bytes confiable y en orden, con secuencias y ACK.",
+            "El control de flujo protege al receptor; el de congestión protege a la red sondeando con AIMD.",
+            "La pérdida de paquetes funciona como señal de fila llena: es información, no solo error.",
+            "Los puertos llevan el mensaje hasta el proceso; la conexión es (IP, puerto) en ambos extremos.",
+            "HTTP es sin estado: la sesión se finge con cookies; TLS agrega cifrado y autenticidad.",
+            "Latencia y ancho de banda son distintos: cada round-trip se paga, el ancho de banda se alquila."
+          ],
+          "practica": {
+            "enunciado": "Mide qué se lleva el tiempo de una descarga real y produce un reporte. Con `curl -w` (formato de tiempos), compara el detalle de DNS, conexión TCP, TLS, primer byte y total para dos o tres sitios públicos; con dos variantes de un script en Python, descarga la misma página abriendo una conexión nueva por cada petición frente a reusar una sola conexión (keep-alive).\n\n**Criterios de logro**\n- `curl -w` reporta los cinco tiempos por sitio y el reporte los tabula.\n- El reporte identifica qué componente domina el tiempo en cada sitio y lo justifica con los números.\n- Ambos scripts completan la descarga y sus tiempos van en el reporte.\n- El reporte explica por qué gana la conexión reusada, en términos de round-trips ahorrados.",
+            "pasos": [
+              "Elige dos o tres sitios públicos rápidos y anota sus URLs.",
+              "Corre curl con formato de tiempos por cada sitio, varias veces, y tabula los resultados.",
+              "Escribe el script que pide la página abriendo una conexión nueva por cada petición.",
+              "Escribe la variante que mantiene la conexión y pide varios recursos por ella.",
+              "Redacta el reporte comparando números y explicando la diferencia."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Stanford CS144: Introduction to Computer Networking",
+              "url": "https://cs144.github.io/",
+              "provider": "Stanford University (Keith Winstein)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "practice", "depth"],
+              "entryPoints": "Checkpoints 2 a 4: construir el receptor TCP, el emisor TCP y medir la conexión en la red real.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Su laboratorio es la práctica abierta de referencia: TCP implementado por partes, con pruebas automáticas."
+            },
+            {
+              "titulo": "High Performance Browser Networking",
+              "url": "https://hpbn.co/",
+              "provider": "Ilya Grigorik (O'Reilly, 2013)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-ND 4.0" },
+              "roles": ["depth"],
+              "entryPoints": "«Building Blocks of TCP», «Transport Layer Security (TLS)» y los capítulos de HTTP/1.x y HTTP/2.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "notes": "Libro de 2013; HTTP/2 y TLS siguen vigentes, HTTP/3 no aparece (es posterior).",
+              "descripcion": "TCP, TLS y HTTP explicados desde el rendimiento de la aplicación: el puente entre este tema y el trabajo web."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

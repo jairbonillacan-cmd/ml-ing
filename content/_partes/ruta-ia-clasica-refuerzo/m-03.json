@@ -1,0 +1,403 @@
+{
+  "id": "ruta-ia-clasica-refuerzo",
+  "nombre": "IA clásica y aprendizaje por refuerzo",
+  "descripcion": "Las bases clásicas de la inteligencia artificial antes de los LLMs: búsqueda y juegos, conocimiento e incertidumbre, aprendizaje por refuerzo y RL profundo, incluido el post-training con refuerzo que usan los modelos actuales.",
+  "publico": "Personas que ya programan y quieren entender la IA clásica y el aprendizaje por refuerzo desde los cimientos.",
+  "requisitos": [
+    "Programar con soltura (Python para las prácticas)",
+    "Álgebra lineal y probabilidad básicas"
+  ],
+  "modulos": [
+    {
+      "id": "modulo-iacl-03-aprendizaje-por-refuerzo",
+      "nombre": "Aprendizaje por refuerzo",
+      "descripcion": "Del «agente que prueba y recibe recompensas» a Q-learning: formulas el problema como un MDP, estimas valores con Bellman y aprendes políticas óptimas sin conocer el modelo, con la maquinaria clásica de Sutton y Barto que sostiene todo el RL moderno.",
+      "temas": [
+        {
+          "id": "tema-iacl-03-01-que-es-el-refuerzo",
+          "titulo": "¿Qué es el aprendizaje por refuerzo?",
+          "minutosEstimados": 90,
+          "resumen": "El aprendizaje por refuerzo (reinforcement learning, RL) es el tercer gran paradigma del aprendizaje automático y el más parecido a cómo aprenden los animales: nadie le da al agente la respuesta correcta. El agente **actúa**, recibe una **recompensa** y ajusta su comportamiento para conseguir más recompensa acumulada a largo plazo. Piensa en enseñar trucos a un perro con premios, o en un bot de un juego que descubre solo cómo ganar.\n\nLos ingredientes son siempre los mismos: un **agente** que decide, un **entorno** que responde a cada acción con un nuevo estado y una recompensa, y un objetivo: aprender una **política**, una estrategia que dice qué acción tomar en cada situación para maximizar la recompensa total, no la del siguiente paso.\n\nLa tensión que no existe en el aprendizaje supervisado es **explorar o explotar**. Si el agente siempre repite su mejor acción conocida, nunca descubre alternativas mejores; si siempre prueba cosas nuevas, nunca capitaliza lo aprendido. Todo algoritmo de RL vive en ese equilibrio, empezando por el más simple: *epsilon-greedy*, que casi siempre elige lo mejor conocido y de vez en cuando prueba algo al azar.\n\nEl caso mínimo se estudia aparte: los **bandits multi-armados** (las máquinas tragamonedas de un casino). Solo hay una decisión repetida, sin estados. Es el modelo detrás de los tests A/B adaptativos y de los sistemas de recomendación, y el trampolín natural antes de los problemas secuenciales.\n\nDónde se usa el RL de verdad: juegos (AlphaGo, Atari), robótica, control de sistemas, precios dinámicos y, desde 2022, el **post-training de los LLMs**, donde el modelo de lenguaje es el agente que aprende de preferencias humanas o de recompensas calculadas por programas.\n\nLo difícil, por adelantado: la señal es escasa y retardada (la recompensa llega al final de la partida, no en cada jugada), los datos se generan probando (caro y a veces peligroso) y el agente puede aprender trucos del entorno que no querías. El resto del módulo construye, pieza por pieza, la maquinaria clásica para resolver esto.",
+          "ideasClave": [
+            "En RL el agente aprende actuando: prueba, recibe recompensa y ajusta su política; nadie le da la respuesta correcta.",
+            "El objetivo es maximizar la recompensa total a largo plazo, no la del siguiente paso.",
+            "Explorar o explotar es la tensión central: sin exploración no descubres mejores acciones; sin explotación no cosechas lo aprendido.",
+            "Los bandits multi-armados son el caso sin estados y la puerta de entrada natural al RL.",
+            "La recompensa es escasa y retardada: esa dificultad define todo el campo."
+          ],
+          "practica": {
+            "enunciado": "Un bandit en tu terminal. Implementa en Python, sin librerías de RL, un bandit multi-armado de 10 palancas: elige 10 valores verdaderos ocultos muestreando una normal estándar, y la recompensa de cada jugada es una muestra normal con la media de la palanca y varianza 1. Compara durante 1000 jugadas repetidas en 100 experimentos las estrategias epsilon-greedy con epsilon 0, 0.01 y 0.1 contra la selección aleatoria pura. Grafica la recompensa media por jugada y el porcentaje de veces que se eligió la palanca óptima.\n\n**Criterios de logro**\n\n- El notebook corre de principio a fin y grafica recompensa media contra jugada para cada epsilon.\n- Con epsilon 0 la curva se estanca por debajo del óptimo; con epsilon 0.1 elige la mejor palanca casi siempre al final.\n- Puedes explicar en un párrafo por qué epsilon 0.01 converge más lento que 0.1.",
+            "pasos": [
+              "Elige los 10 valores verdaderos ocultos con una normal estándar y semilla fija.",
+              "Escribe la función de jugada: muestrea la recompensa de la palanca y devuelve el número.",
+              "Implementa epsilon-greedy con estimación por promedio incremental para cada palanca.",
+              "Corre 1000 jugadas por 100 experimentos para epsilon 0, 0.01, 0.1 y selección aleatoria.",
+              "Grafica recompensa media por jugada y porcentaje de elección óptima, y escribe tu conclusión."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Spinning Up in Deep RL",
+              "url": "https://spinningup.openai.com/en/latest/",
+              "provider": "OpenAI",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "MIT", "sourceUrl": "https://github.com/openai/spinningup/blob/master/LICENSE" },
+              "roles": ["summary"],
+              "entryPoints": "Part 1: Key Concepts (incluye «Kinds of RL Algorithms»).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La introducción escrita más citada para pasar de la intuición al código de RL; aquí sirve de mapa conceptual del área."
+            },
+            {
+              "titulo": "Reinforcement Learning: An Introduction (Sutton y Barto, 2.ª edición)",
+              "url": "http://incompleteideas.net/book/the-book-2nd.html",
+              "provider": "Richard S. Sutton y Andrew G. Barto (MIT Press)",
+              "kind": "open-book",
+              "access": "paid",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Capítulo 1 (Introduction) y capítulo 2 (Multi-armed Bandits).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El libro canónico del área; los autores comparten el PDF completo en su página (la edición impresa es de pago). Solo se enlaza."
+            },
+            {
+              "titulo": "Curso de RL de David Silver (UCL / DeepMind)",
+              "url": "https://www.davidsilver.uk/teaching/",
+              "provider": "David Silver (DeepMind / UCL)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC 4.0" },
+              "roles": ["depth"],
+              "entryPoints": "Lecture 1: Introduction to Reinforcement Learning.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El curso clásico que formó a una generación de investigadores de RL; 10 clases con slides y videos."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-03-02-mdp",
+          "titulo": "Procesos de decisión de Markov",
+          "minutosEstimados": 105,
+          "resumen": "Un proceso de decisión de Markov (MDP) es el formalismo que convierte «un agente que aprende de recompensas» en un problema que se puede resolver. Casi todo en RL —de Q-learning a RLHF— se formula primero como un MDP.\n\nLa idea: el mundo se describe con **estados**; en cada paso el agente toma una **acción**; el entorno responde con una **recompensa** y un **estado nuevo**, que puede ser aleatorio (las probabilidades de transición). La hipótesis de Markov es lo que lo hace manejable: el estado actual resume todo lo necesario para decidir, sin el historial completo. Un juego de ajedrez cumple de sobra: el tablero dice todo. Un robot en un pasillo no: su estado real incluye velocidad y sensores, y decidir qué entra en el estado es una decisión de diseño central.\n\nLa pieza que cambia la perspectiva es el **factor de descuento** gamma, un número entre 0 y 1: la recompensa que llega dentro de n pasos vale gamma a la n. Con gamma cercano a 0 el agente es miope; cercano a 1 es paciente y mira lejos. Además de evitar sumas infinitas en tareas que nunca terminan, gamma modela cuánto le importa el futuro.\n\nUn matiz que sorprende a los recién llegados: **recompensa y retorno no son lo mismo**. La recompensa es el ingreso inmediato de un paso; el retorno es la suma descontada de todas las recompensas futuras. El agente maximiza el retorno esperado, y por eso una acción con recompensa inmediata baja puede ser la correcta si prepara retornos altos: mover el caballo para dar jaque mate no come piezas hoy.\n\nEl alcance del formalismo es la razón de su fama: el mismo molde sirve para un laberinto, para un reactor químico o para entrenar un chatbot con RLHF. Si puedes definir estados, acciones, transiciones y recompensas de tu problema, lo tienes medio resuelto; la otra mitad —que suele ser la más difícil— es que las recompensas midan lo que de verdad quieres, porque el agente optimizará exactamente eso y nada más.",
+          "ideasClave": [
+            "Un MDP formaliza el problema con estados, acciones, recompensas y probabilidades de transición.",
+            "Hipótesis de Markov: el estado actual resume todo lo necesario para decidir; qué entra en el estado es diseño de ingeniería.",
+            "Gamma convierte recompensas futuras en valor presente y define la paciencia del agente.",
+            "Recompensa es el ingreso inmediato; retorno es el total descontado del futuro: el agente maximiza el retorno esperado.",
+            "Recompensas mal diseñadas producen comportamientos no deseados: el agente optimiza lo que mediste, no lo que quisiste."
+          ],
+          "practica": {
+            "enunciado": "Elige un problema real de decisión secuencial (un juego, un robot aspiradora, la reposición de inventario, un semáforo) y formalízalo como MDP por escrito en un documento. Define el conjunto de estados (qué información incluye cada uno), las acciones, las probabilidades de transición si hay azar, las recompensas por paso y el gamma que elegirías, con su justificación. Cierra discutiendo qué violaciones de la hipótesis de Markov podría tener tu diseño y cómo las mitigarías enriqueciendo el estado.\n\n**Criterios de logro**\n\n- El documento define estados, acciones, transiciones y recompensas sin ambigüedades: dos personas que lo leen implementarían lo mismo.\n- La justificación de gamma usa el horizonte real del problema, no una frase genérica.\n- Identificas al menos una violación posible de la hipótesis de Markov y propones cómo ampliar el estado.",
+            "pasos": [
+              "Elige el problema y escribe en tres líneas qué significa «ganar» en él.",
+              "Enumera estados y acciones y dibuja el diagrama de transiciones de un caso pequeño.",
+              "Asigna recompensas por paso y explica qué comportamiento incentiva cada una.",
+              "Elige gamma y justifícalo con el horizonte del problema.",
+              "Cierra con las posibles violaciones de Markov y cómo las mitigarías."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Curso de RL de David Silver (UCL / DeepMind)",
+              "url": "https://www.davidsilver.uk/teaching/",
+              "provider": "David Silver (DeepMind / UCL)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC 4.0" },
+              "roles": ["depth"],
+              "entryPoints": "Lecture 2: Markov Decision Processes.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La clase 2 del curso clásico es la introducción estándar a MDPs, valores y Bellman."
+            },
+            {
+              "titulo": "Stanford CS234: Reinforcement Learning",
+              "url": "https://web.stanford.edu/class/cs234/",
+              "provider": "Stanford University (Emma Brunskill)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Clases de MDPs: videos y slides en la sección de materials del curso.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El curso de RL conceptualmente más completo de Stanford; su tratamiento de MDPs es la referencia del tema."
+            },
+            {
+              "titulo": "Reinforcement Learning: An Introduction (Sutton y Barto, 2.ª edición)",
+              "url": "http://incompleteideas.net/book/the-book-2nd.html",
+              "provider": "Richard S. Sutton y Andrew G. Barto (MIT Press)",
+              "kind": "open-book",
+              "access": "paid",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Capítulo 3 (Finite Markov Decision Processes).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El capítulo 3 es la definición formal de referencia de los MDPs; PDF completo en la página del autor. Solo se enlaza."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-03-03-valor-y-bellman",
+          "titulo": "Funciones de valor y la ecuación de Bellman",
+          "minutosEstimados": 105,
+          "resumen": "Con el MDP definido, la pregunta central del RL tiene respuesta matemática: **¿cuánto vale estar en un estado?** El valor de un estado, v de s, es el retorno esperado —la suma descontada de recompensas— empezando ahí y siguiendo una política. Su prima hermana, el valor q de una pareja estado-acción, vale lo mismo pero empezando precisamente con la acción a. Casi todo algoritmo de RL es, a fin de cuentas, una forma de estimar estos números: quien conoce los valores sabe jugar.\n\nLos valores cumplen una recurrencia: la **ecuación de Bellman**. Dice que el valor de un estado es la recompensa inmediata esperada más el valor descontado del estado siguiente. Es una ecuación por estado, pero enlazada a los valores de otros estados: para saber cuánto vale estar aquí necesitas saber cuánto vale estar allá. Es la versión matemática de «esta jugada vale lo que come hoy más lo que deja preparado».\n\nBellman no es una sola ecuación sino una familia. La versión de **expectativa** pregunta cuánto vale seguir una política dada. La de **optimalidad** pregunta cuánto vale seguir la mejor política posible, y se distingue porque toma el máximo sobre las acciones en vez de promediarlas. Que exista una política óptima que iguala o supera a todas las demás —y que la ecuación la caracterice— es el teorema que sostiene el campo: «jugar bien» queda bien definido y es alcanzable.\n\nPor qué te importa en la práctica: la ecuación de Bellman es el **objetivo de aprendizaje** de casi todos los algoritmos. Estimar v o q equivale a hacer que los dos lados de la ecuación coincidan con la experiencia del agente; el error entre ambos lados (el error de TD, que verás en el tema de diferencias temporales) es literalmente la función de pérdida que se minimiza. Cuando en el módulo siguiente entrenes DQN o pienses RLHF, por detrás hay una ecuación de Bellman aproximada.\n\nLo que Bellman no da: un método eficiente para hallar los valores cuando el espacio de estados es gigante o el modelo es desconocido. Eso lo atacan la programación dinámica (tema siguiente) y los métodos sin modelo.",
+          "ideasClave": [
+            "v de s es el retorno esperado desde ese estado siguiendo una política; q de s y a lo es empezando con la acción a.",
+            "La ecuación de Bellman enlaza el valor de cada estado con el valor descontado del siguiente: recursividad, no tablas aisladas.",
+            "La versión de optimalidad toma el máximo sobre las acciones: caracteriza la mejor política posible.",
+            "El error de Bellman es la función de pérdida que minimizan casi todos los algoritmos de RL.",
+            "Que exista una política óptima bien definida es lo que convierte «jugar bien» en matemática, no en opinión."
+          ],
+          "practica": {
+            "enunciado": "Resuelve a mano y con código un MDP minúsculo. Toma una línea de 4 casillas: la casilla 4 es terminal y da recompensa +1, cada movimiento hacia la derecha avanza una casilla con probabilidad 0.8 o se queda en el sitio con probabilidad 0.2, las demás recompensas son 0 y gamma vale 0.9. Escribe las ecuaciones de Bellman de expectativa para la política «siempre avanza a la derecha» y resuélvelas con iteración numérica en Python, sin librerías de RL. Repite con la ecuación de optimalidad para hallar el valor óptimo de cada casilla.\n\n**Criterios de logro**\n\n- El notebook imprime los valores bajo la política y los óptimos, con las ecuaciones escritas en el texto.\n- Los valores bajo la política decrecen de la casilla 3 a la 1, y cada valor óptimo es mayor o igual que el de la política.\n- La iteración converge (los valores se estabilizan al repetir el barrido) y puedes explicar por qué.",
+            "pasos": [
+              "Dibuja el MDP: estados, la única acción, transiciones con azar y recompensa terminal.",
+              "Escribe la ecuación de Bellman de cada casilla para la política «avanzar».",
+              "Programa el barrido iterativo de la ecuación de expectativa hasta convergencia.",
+              "Repite con el máximo de la ecuación de optimalidad y compara las dos columnas de valores.",
+              "Escribe tres líneas sobre qué cambiaría si gamma fuera 0.5."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Curso de RL de David Silver (UCL / DeepMind)",
+              "url": "https://www.davidsilver.uk/teaching/",
+              "provider": "David Silver (DeepMind / UCL)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC 4.0" },
+              "roles": ["depth"],
+              "entryPoints": "Lecture 2: secciones de value functions y de Bellman expectation / optimality equations.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La derivación visual más clara de las funciones de valor y de las dos versiones de la ecuación de Bellman."
+            },
+            {
+              "titulo": "Reinforcement Learning: An Introduction (Sutton y Barto, 2.ª edición)",
+              "url": "http://incompleteideas.net/book/the-book-2nd.html",
+              "provider": "Richard S. Sutton y Andrew G. Barto (MIT Press)",
+              "kind": "open-book",
+              "access": "paid",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Capítulo 3 (value functions y Bellman) y capítulo 4 (optimality y aproximación).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El tratamiento de referencia de valores, ecuaciones de Bellman y optimalidad; PDF completo en la página del autor. Solo se enlaza."
+            },
+            {
+              "titulo": "Stanford CS234: Reinforcement Learning",
+              "url": "https://web.stanford.edu/class/cs234/",
+              "provider": "Stanford University (Emma Brunskill)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Clases de MDPs y de planeamiento: videos y slides en la sección de materials.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La versión universitaria en curso del tema, con los mismos resultados presentados a nivel de curso de grado."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-03-04-programacion-dinamica",
+          "titulo": "Programación dinámica: planeamiento con el modelo",
+          "minutosEstimados": 90,
+          "resumen": "Si conoces el modelo completo del MDP —probabilidades de transición y recompensas— puedes resolverlo sin probar nada, pura matemática sobre papel. Eso es la **programación dinámica** (DP): los algoritmos de planeamiento que Bellman inventó en los años 50 y que siguen siendo la base conceptual de todo lo demás, incluso de lo que aprende sin modelo.\n\nSon dos problemas y dos herramientas. **Evaluación de política**: dada una política, calcula sus valores aplicando la ecuación de Bellman de expectativa como regla de actualización; barres todos los estados, reemplazas cada valor por recompensa más descuento por valor del sucesor, y repites hasta que nada cambie. **Mejora de política**: con esos valores, en cada estado cambias la acción por la que maximiza q; el teorema de mejora garantiza que la política nueva no puede ser peor. Encadenadas —evaluar y mejorar, evaluar y mejorar— dan **iteración de política**. La alternativa, **iteración de valor**, fusiona ambos: en cada barrido aplica directamente la ecuación de optimalidad y el máximo va esculpiendo la política ganadora. Ambas convergen a lo óptimo; en la práctica, iteración de valor funciona incluso truncando la evaluación a un solo barrido por mejora.\n\nEl detalle importante: DP mejora un estado usando la estimación actual del siguiente, antes de que nada haya convergido. Ese hábito se llama **bootstrapping** y lo vas a reencontrar como el motor de TD en el tema siguiente.\n\nLos límites importan porque son la razón de que exista el resto del curso: necesitas el modelo completo (en robótica o en juegos complejos no lo tienes), cada barrido recorre todo el espacio de estados (imposible con más estados que átomos: la maldición de la dimensionalidad) y solo maneja estados discretos. Aun así, la DP sigue usándose en dos frentes: resolver problemas pequeños de planeamiento directamente y generar valores exactos de referencia para verificar, en un entorno de juguete, que tus algoritmos sin modelo aprenden lo correcto —exactamente lo que hace la práctica de este tema.",
+          "ideasClave": [
+            "Con el modelo completo, la DP resuelve el MDP sin probar nada: evaluar política y mejorar política, en ciclo.",
+            "Iteración de política evalúa y luego mejora; iteración de valor aplica la ecuación de optimalidad en cada barrido.",
+            "DP hace bootstrapping: mejora un estado usando la estimación del siguiente; la misma idea reaparece en TD.",
+            "Sus límites —modelo completo y barrido sobre todos los estados— motivan los métodos sin modelo.",
+            "En la práctica sirve para planeamiento pequeño y como valores exactos de referencia en entornos de juguete."
+          ],
+          "practica": {
+            "enunciado": "Implementa iteración de valor e iteración de política sobre un Gridworld de 4 por 4, el clásico de Sutton y Barto: la esquina superior izquierda y la inferior derecha son terminales con recompensa 0, cada movimiento cuesta -1 y no se puede salir del tablero. Imprime la función de valor óptima como tabla y la política óptima como flechas. Compara los valores de las dos implementaciones y verifica que coinciden.\n\n**Criterios de logro**\n\n- El notebook corre sin librerías de RL y muestra la tabla de valores y la política en flechas tras converger.\n- Los valores reflejan la distancia con signo a la terminal más cercana: más cerca de la terminal, menos negativo.\n- Ambas implementaciones convergen a la misma política, y puedes explicar qué cambia si gamma sube a 1.",
+            "pasos": [
+              "Modela el entorno: estados, cuatro acciones, transiciones deterministas y recompensas.",
+              "Implementa el barrido de iteración de valor con la ecuación de optimalidad y una tolerancia de parada.",
+              "Implementa iteración de política: evaluación con barridos y mejora con el máximo de q.",
+              "Verifica que ambas convergen a la misma política y a los mismos valores.",
+              "Escribe tres líneas sobre dónde fallaría DP si el tablero tuviera millones de casillas."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Reinforcement Learning: An Introduction (Sutton y Barto, 2.ª edición)",
+              "url": "http://incompleteideas.net/book/the-book-2nd.html",
+              "provider": "Richard S. Sutton y Andrew G. Barto (MIT Press)",
+              "kind": "open-book",
+              "access": "paid",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Capítulo 4 (Dynamic Programming), incluido el Gridworld de 4 por 4 del ejemplo 4.1.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El capítulo de referencia de DP, con el Gridworld exacto que usa la práctica; PDF en la página del autor. Solo se enlaza."
+            },
+            {
+              "titulo": "Curso de RL de David Silver (UCL / DeepMind)",
+              "url": "https://www.davidsilver.uk/teaching/",
+              "provider": "David Silver (DeepMind / UCL)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC 4.0" },
+              "roles": ["depth"],
+              "entryPoints": "Lecture 3: Planning by Dynamic Programming.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La explicación clásica de iteración de política y de valor, con ejemplos numéricos paso a paso."
+            },
+            {
+              "titulo": "UC Berkeley CS188: Introduction to Artificial Intelligence",
+              "url": "https://inst.eecs.berkeley.edu/~cs188/",
+              "provider": "UC Berkeley",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["practice"],
+              "entryPoints": "Project 3 (MDPs y RL): value iteration y Q-learning en Pac-Man; slides de MDPs del semestre vigente.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Los proyectos Pac-Man son el clásico mundial de práctica de IA; el proyecto de MDPs/RL autoevalúa tu iteración de valor contra la suya."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-03-05-monte-carlo-y-td",
+          "titulo": "Monte Carlo y diferencias temporales",
+          "minutosEstimados": 120,
+          "resumen": "Sin modelo no hay programación dinámica: no conoces las probabilidades de transición, así que solo queda **aprender de la experiencia**. Hay dos maneras clásicas de convertir episodios de experiencia en valores, y su contraste enseña casi todo el resto del campo.\n\n**Monte Carlo (MC)** espera a que el episodio termine y usa el retorno completo como objetivo: el valor de un estado es el promedio de los retornos observados tras visitarlo. La idea es honesta y simple —un promedio de muestras reales— pero cara: si un episodio dura horas (una partida de Go, un año de operaciones de un negocio), no aprendes nada hasta el final. MC tampoco funciona en tareas continuas sin final, y sus objetivos son ruidosos porque el retorno acumula el azar de toda la trayectoria.\n\n**Diferencias temporales (TD)** es la idea que hace único al RL: aprende **en línea**, tras cada paso, sin esperar el final. El truco es el bootstrapping que viste en DP: en lugar del retorno real usa una estimación, recompensa inmediata más gamma por el valor estimado del estado siguiente. La diferencia entre ese objetivo y tu estimación actual es el **error de TD**, y actualizar el valor hacia él es el mecanismo con el que aprende todo el RL moderno, de Q-learning al RLHF de los LLMs. TD converge al mismo lugar que MC con menos cómputo por episodio y maneja tareas infinitas.\n\nLa comparación clínica: MC usa objetivos reales completos pero tardíos y ruidosos; TD usa objetivos rápidos pero sesgados por la propia estimación en curso. Ninguno gana siempre: MC brilla en episodios cortos donde el bootstrapping sesga, TD en tareas largas o continuas. La familia intermedia —TD con n pasos y el parámetro lambda del algoritmo TD-lambda, que promedia todos los horizontes— unifica ambas en un solo dial.\n\nPara retener: el aprendizaje por diferencias temporales es una conjetura que se corrige con otra conjetura —y que aun así converge. Ese es el truco intelectual más original del campo.",
+          "ideasClave": [
+            "Sin modelo, los valores se aprenden de la experiencia: Monte Carlo promedia retornos completos de episodios terminados.",
+            "TD aprende en línea, paso a paso, con recompensa más gamma por la estimación del siguiente estado (bootstrapping).",
+            "El error de TD es el motor de aprendizaje de todo el RL moderno, de Q-learning a RLHF.",
+            "MC usa objetivos reales pero tardíos y ruidosos; TD usa objetivos rápidos pero sesgados.",
+            "Los horizontes intermedios (n pasos, TD-lambda) unen MC y TD en una sola familia."
+          ],
+          "practica": {
+            "enunciado": "Implementa el paseo aleatorio de cinco estados de Sutton y Barto: la cadena A, B, C, D, E empieza siempre en C y cada paso va con igual probabilidad a la izquierda o a la derecha; salir por la izquierda da recompensa 0 y por la derecha, 1. Calcula el valor verdadero de cada estado (por probabilidad exacta o con 10000 episodios de Monte Carlo) y compáralo con dos estudiantes que implementarás: TD(0) y Monte Carlo de primeras visitas. Grafica el error cuadrático medio de cada método contra el número de episodios.\n\n**Criterios de logro**\n\n- El notebook corre solo y muestra los valores verdaderos, los de TD(0) y los de MC tras entrenar.\n- La curva de error de TD baja más rápido en los primeros episodios que la de MC, y puedes explicar por qué.\n- Los valores aprendidos se ordenan de forma creciente de A a E y C queda cerca de 0.5.",
+            "pasos": [
+              "Programa la cadena y la generación de episodios con la política aleatoria 50/50.",
+              "Calcula los valores verdaderos por probabilidad exacta o con un promedio de Monte Carlo a 10000 episodios.",
+              "Implementa TD(0): v de s más alpha por el error de TD de cada paso.",
+              "Implementa Monte Carlo de primeras visitas con la misma alpha.",
+              "Corre la comparación con varias alphas y grafica el error RMS por episodio."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Reinforcement Learning: An Introduction (Sutton y Barto, 2.ª edición)",
+              "url": "http://incompleteideas.net/book/the-book-2nd.html",
+              "provider": "Richard S. Sutton y Andrew G. Barto (MIT Press)",
+              "kind": "open-book",
+              "access": "paid",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Capítulos 5 y 6 (Monte Carlo Methods y Temporal-Difference Learning), con el paseo aleatorio del ejemplo 6.2.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La fuente del experimento clásico que usa la práctica; PDF completo en la página del autor. Solo se enlaza."
+            },
+            {
+              "titulo": "Curso de RL de David Silver (UCL / DeepMind)",
+              "url": "https://www.davidsilver.uk/teaching/",
+              "provider": "David Silver (DeepMind / UCL)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC 4.0" },
+              "roles": ["depth"],
+              "entryPoints": "Lecture 4: Model-Free Prediction (MC contra TD y TD-lambda).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La comparación MC contra TD más citada del campo, con la intuición de lambda como dial entre extremos."
+            },
+            {
+              "titulo": "Stanford CS234: Reinforcement Learning",
+              "url": "https://web.stanford.edu/class/cs234/",
+              "provider": "Stanford University (Emma Brunskill)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Clases de model-free prediction: videos y slides en la sección de materials.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El tratamiento universitario en curso del aprendizaje de valores sin modelo."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-03-06-q-learning-sarsa",
+          "titulo": "Q-learning y SARSA: control sin modelo",
+          "minutosEstimados": 120,
+          "resumen": "Estimar valores está bien; el objetivo real es **control**: encontrar la política que más recompensa cosecha, sin conocer el modelo. SARSA y Q-learning —los dos algoritmos tabulares que abren esa puerta— son el punto donde el RL clásico toca los métodos que escalaron hasta Atari y los LLMs.\n\nLa receta común: aprende los valores q de cada pareja estado-acción en vez de los v. ¿Por qué? Porque con q a la vista la política buena es gratis: en cada estado elige la acción de mayor q, sin modelo que anticipe sucesores. La política que explora es epsilon-greedy sobre la q actual: casi siempre la mejor acción conocida, con probabilidad epsilon de probar al azar para no quedarse ciego.\n\n**SARSA** es on-policy: actualiza q hacia recompensa más gamma por la q del siguiente estado **con la acción que la política epsilon-greedy realmente tomará**. Incluye la exploración en el cálculo y aprende el valor de la política que está jugando, con su riesgo incluido: la q de SARSA sabe que andar cerca del abismo con azar es peligroso y se aleja del borde.\n\n**Q-learning** es off-policy: actualiza hacia recompensa más gamma por el **máximo** de q sobre las acciones del siguiente estado, sin importar qué acción se tomó después. Aprende los valores óptimos aunque los datos los genere cualquier política de exploración. Esa separación —comportamiento y objetivo pueden ser políticas distintas— es la que décadas después hace posible aprender de datos viejos (RL offline) y de demostraciones. Su precio: el máximo sobreestima cuando los objetivos son ruidosos (sesgo de maximización), inestabilidad que el módulo siguiente ataca con double DQN.\n\nEl laboratorio clásico es Cliff Walking, el acantilado de Sutton y Barto. SARSA converge al camino seguro que rodea el abismo; Q-learning converge al camino óptimo pegado al borde, porque su q aprende el valor óptimo aunque la política que explora a veces caiga. Con la exploración decreciente ambos terminan pareciéndose: la exploración no es un detalle técnico, cambia lo que aprendes.\n\nCon esto el RL tabular queda completo: MDPs, valores, Bellman, DP, MC, TD y control. El módulo siguiente rompe su límite obvio —tablas que no escalan— con redes neuronales.",
+          "ideasClave": [
+            "Aprender q en vez de v hace la política gratis: elegir la acción de mayor q no necesita modelo.",
+            "SARSA es on-policy: aprende el valor de la política que explora, riesgos incluidos.",
+            "Q-learning es off-policy: aprende los valores óptimos con datos de cualquier política; esa separación abre el RL moderno.",
+            "El máximo de Q-learning sobreestima con objetivos ruidosos; epsilon-greedy es el compromiso estándar entre explorar y explotar.",
+            "En Cliff Walking SARSA aprende el camino seguro y Q-learning el óptimo: la exploración cambia lo que aprendes."
+          ],
+          "practica": {
+            "enunciado": "Implementa desde cero el entorno Cliff Walking (cuadrícula de 4 filas por 12 columnas: salida abajo a la izquierda, meta abajo a la derecha, acantilado entre ambas con recompensa -100 y fin de episodio, cada paso cuesta -1) y entrena dos agentes tabulares: SARSA y Q-learning, ambos con política epsilon-greedy y epsilon decreciente. Entrena 500 episodios cada uno, grafica la recompensa por episodio suavizada y dibuja el camino que aprendió cada política sobre la cuadrícula. Repite con epsilon fijo alto y escribe qué cambió.\n\n**Criterios de logro**\n\n- El notebook corre de principio a fin y muestra las dos curvas de recompensa y los dos caminos dibujados.\n- SARSA aprende el camino seguro por arriba y Q-learning el camino óptimo pegado al acantilado.\n- Con epsilon fijo alto el desempeño jugado de Q-learning degrada aunque su q siga reflejando el óptimo, y lo explicas en dos líneas.",
+            "pasos": [
+              "Codifica el entorno como una tabla: estados, cuatro acciones, recompensa y fin de episodio en el acantilado.",
+              "Implementa la actualización de SARSA, que necesita la acción siguiente ya elegida.",
+              "Implementa la de Q-learning con el máximo sobre las acciones del siguiente estado.",
+              "Entrena 500 episodios con epsilon decreciente y guarda la recompensa por episodio.",
+              "Dibuja los caminos aprendidos, repite con epsilon fijo y escribe tu conclusión."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Reinforcement Learning: An Introduction (Sutton y Barto, 2.ª edición)",
+              "url": "http://incompleteideas.net/book/the-book-2nd.html",
+              "provider": "Richard S. Sutton y Andrew G. Barto (MIT Press)",
+              "kind": "open-book",
+              "access": "paid",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Capítulo 6, secciones de SARSA y de Q-learning; el ejemplo de Cliff Walking del mismo capítulo.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Los algoritmos originales y el experimento del acantilado que usa la práctica; PDF en la página del autor. Solo se enlaza."
+            },
+            {
+              "titulo": "Curso de RL de David Silver (UCL / DeepMind)",
+              "url": "https://www.davidsilver.uk/teaching/",
+              "provider": "David Silver (DeepMind / UCL)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC 4.0" },
+              "roles": ["depth"],
+              "entryPoints": "Lecture 5: Model-Free Control (SARSA y Q-learning).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La exposición clásica del control sin modelo, con la derivación de GLIE y los dos algoritmos cara a cara."
+            },
+            {
+              "titulo": "Hugging Face Deep RL Course",
+              "url": "https://huggingface.co/learn/deep-rl-course/unit0/introduction",
+              "provider": "Hugging Face",
+              "kind": "interactive",
+              "access": "free-account",
+              "license": { "spdx": "Apache 2.0", "sourceUrl": "https://github.com/huggingface/deep-rl-class" },
+              "roles": ["practice"],
+              "entryPoints": "Units 1 y 2: Q-learning tabular con FrozenLake, en notebooks de Colab.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La introducción práctica más accesible al RL para programadores; estas unidades ejecutan Q-learning tabular en Colab."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

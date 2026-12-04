@@ -1,0 +1,365 @@
+{
+  "id": "ruta-ia-clasica-refuerzo",
+  "nombre": "IA clásica y aprendizaje por refuerzo",
+  "descripcion": "Las bases clásicas de la inteligencia artificial antes de los LLMs: búsqueda y juegos, conocimiento e incertidumbre, aprendizaje por refuerzo y RL profundo, incluido el post-training con refuerzo que usan los modelos actuales.",
+  "publico": "Personas que ya programan y quieren entender la IA clásica y el aprendizaje por refuerzo desde los cimientos.",
+  "requisitos": [
+    "Programar con soltura (Python para las prácticas)",
+    "Álgebra lineal y probabilidad básicas"
+  ],
+  "modulos": [
+    {
+      "id": "modulo-iacl-02-conocimiento-e-incertidumbre",
+      "nombre": "Conocimiento e incertidumbre",
+      "descripcion": "Representas conocimiento con lógica, razonas con incertidumbre mediante redes bayesianas y modelos de Markov (HMM), eliges acciones por utilidad esperada y conectas estas bases clásicas con los agentes basados en LLMs.",
+      "temas": [
+        {
+          "id": "tema-iacl-02-01-conocimiento-y-logica",
+          "titulo": "Representación del conocimiento y lógica proposicional y de primer orden",
+          "minutosEstimados": 105,
+          "resumen": "Un agente basado en conocimiento no solo busca caminos: guarda hechos explícitos sobre el mundo en una **base de conocimiento** (knowledge base, KB) y deduce hechos nuevos aplicando reglas de **inferencia**. La relación central es la **implicación lógica** (entailment): decimos que la KB implica una consulta `alpha` si en todo mundo posible donde la KB es verdadera, `alpha` también lo es.\n\nEl primer peldaño es la **lógica proposicional**. Sus átomos son proposiciones verdaderas o falsas (`llueve`, `piso_mojado`) combinadas con conectivos (`no`, `y`, `o`, `implica`). ¿Cómo decide un programa si `KB` implica `alpha`? Hay tres vías clásicas:\n\n- **Verificación de modelos (model checking):** recorre todas las asignaciones de verdad posibles; es simple de implementar, pero cuesta 2 elevado a `n` con `n` variables.\n- **Resolución por refutación:** convierte la KB y la negación de la consulta a **forma normal conjuntiva (CNF)** y busca derivar la cláusula vacía (contradicción). Es la base de los solvers SAT modernos (como DPLL y CDCL), capaces de resolver millones de cláusulas en segundos.\n- **Encadenamiento hacia adelante y atrás:** cuando las reglas son **cláusulas de Horn** (del tipo `A y B implican C`), la inferencia corre en tiempo lineal y se parece mucho a un motor de reglas de negocio o a una consulta en Prolog.\n\n```python\ndef entails_model_check(kb_fn, query_fn, symbols, model=None):\n    model = {} if model is None else model\n    if not symbols:\n        # Si el modelo satisface la KB, debe satisfacer la consulta\n        return (not kb_fn(model)) or query_fn(model)\n    first, rest = symbols[0], symbols[1:]\n    return (\n        entails_model_check(kb_fn, query_fn, rest, {**model, first: True})\n        and entails_model_check(kb_fn, query_fn, rest, {**model, first: False})\n    )\n```\n\nLa lógica proposicional se queda corta en cuanto quieres hablar de objetos y relaciones generales: en lugar de escribir una regla por cada empleado o cada casilla del tablero, necesitas **lógica de primer orden** (first-order logic, FOL). FOL añade predicados (`EsAdmin(x)`), funciones y cuantificadores (`para todo`, `existe`), multiplicando la expresividad a costa de hacer la inferencia mucho más difícil (en general, semidecidible).\n\nDos límites explican por qué la IA simbólica pura no bastó para el mundo real: la **fragilidad ante el ruido** (una sola contradicción en lógica clásica permite deducir cualquier cosa) y el **cuello de botella de adquisición del conocimiento** (escribir a mano miles de reglas con excepciones es carísimo). Sin embargo, hoy la lógica vive muy activa en verificación de software, control de permisos y motores de reglas que validan las salidas de los LLMs. El siguiente paso para manejar excepciones y ruido es cambiar verdad binaria por probabilidad.",
+          "ideasClave": [
+            "La implicación lógica (entailment) exige que la consulta sea verdadera en todo modelo donde la base de conocimiento es verdadera.",
+            "En lógica proposicional, model checking es exponencial; resolución sobre CNF y cláusulas de Horn permiten inferencia mucho más eficiente.",
+            "La lógica de primer orden introduce objetos, predicados y cuantificadores para expresar reglas generales sin enumerar cada caso.",
+            "Una contradicción en lógica clásica destruye la base de conocimiento y las excepciones del mundo real son difíciles de codificar como reglas absolutas.",
+            "El razonamiento simbólico sigue vigente en solvers SAT/SMT, motores de políticas y verificadores formales."
+          ],
+          "practica": {
+            "enunciado": "Construye en Python puro un motor mínimo de inferencia proposicional con dos algoritmos: verificación de modelos por tabla de verdad y encadenamiento hacia adelante sobre cláusulas de Horn. Úsalo para resolver dos acertijos lógicos (estilo caballeros y bribones de CS50 AI) y un sistema pequeño de diagnóstico o permisos de acceso con al menos 8 reglas encadenadas. El script debe imprimir qué afirmaciones se deducen con certeza y cuáles quedan indeterminadas.\n\n**Criterios de logro**\n\n- El script corre sin librerías externas y resuelve ambos acertijos distinguiendo hechos implicados, refutados e indeterminados.\n- Verificas con un caso de prueba que agregar dos hechos contradictorios hace que el motor de model checking considere cualquier consulta implicada.\n- Explicas en un párrafo qué ventaja tuvo el encadenamiento sobre model checking al escalar a 12 o más símbolos.",
+            "pasos": [
+              "Define una representación simple de fórmulas proposicionales evaluables sobre un diccionario de asignaciones.",
+              "Implementa la función recursiva de model checking y pruébala con reglas básicas como modus ponens.",
+              "Codifica dos acertijos lógicos en la base de conocimiento y consulta cada símbolo y su negación.",
+              "Implementa encadenamiento hacia adelante para reglas de Horn sobre un caso de permisos o diagnóstico con 8 reglas.",
+              "Ejecuta la prueba de contradicción, compara tiempos con 12 símbolos y escribe tus conclusiones."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Harvard CS50's Introduction to Artificial Intelligence with Python",
+              "url": "https://cs50.harvard.edu/ai/",
+              "provider": "Harvard University (Brian Yu y David J. Malan)",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 4.0", "sourceUrl": "https://cs50.harvard.edu/ai/license/" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Week 1 (Knowledge: Propositional Logic, Model Checking, Resolution, First Order Logic) y Project 1 (Knights y Minesweeper).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Introduce representación del conocimiento, model checking y resolución en Python con dos proyectos prácticos clásicos."
+            },
+            {
+              "titulo": "Stanford CS221: Artificial Intelligence: Principles and Techniques",
+              "url": "https://cs221.stanford.edu/",
+              "provider": "Stanford University (Percy Liang)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Lectures Logic I y Logic II, junto con HW7 (Logic) sobre sintaxis, semántica, modus ponens y resolución en FOL.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Tratamiento formal de lógica proposicional y de primer orden con diapositivas y código en GitHub. Solo se enlaza."
+            },
+            {
+              "titulo": "MIT 6.034: Artificial Intelligence (OpenCourseWare, Fall 2010 — histórico)",
+              "url": "https://ocw.mit.edu/courses/6-034-artificial-intelligence-fall-2010/",
+              "provider": "MIT OpenCourseWare (Patrick Henry Winston)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 4.0", "sourceUrl": "https://ocw.mit.edu/courses/6-034-artificial-intelligence-fall-2010/" },
+              "roles": ["depth"],
+              "entryPoints": "Lectures 2 y 3 (Reasoning: Goal Trees and Problem Solving; Rule-Based Expert Systems).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Curso histórico de 2010; muestra con claridad cómo funcionaban los sistemas expertos basados en reglas y árboles de metas."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-02-02-redes-bayesianas-e-inferencia",
+          "titulo": "Probabilidad e inferencia en redes bayesianas",
+          "minutosEstimados": 120,
+          "resumen": "El mundo real rara vez ofrece certezas: los sensores tienen ruido, las pruebas médicas dan falsos positivos y las observaciones llegan incompletas. Para razonar sin romperse ante la ambigüedad, la IA clásica sustituye verdadero o falso por **probabilidades** y usa la **regla de Bayes** para actualizar creencias a la luz de nueva evidencia.\n\nEl obstáculo inmediato es la escala. Representar la distribución conjunta completa de `n` variables binarias exige una tabla de 2 elevado a `n` entradas: con 30 variables ya supera los mil millones de números. Las **redes bayesianas** (Bayesian networks) resuelven esa explosión aprovechando la **independencia condicional**: en un grafo acíclico dirigido (DAG), cada nodo representa una variable aleatoria y las flechas capturan dependencias directas. Gracias a esa estructura, la probabilidad conjunta se factoriza como el producto de tablas locales pequeñas: la probabilidad de cada variable dados únicamente sus padres.\n\nCon el grafo armado puedes responder consultas de **inferencia probabilística**: dada cierta evidencia observada (por ejemplo, «sonó la alarma y llamó un vecino»), ¿cuál es la probabilidad posterior de una causa oculta («hubo un robo»)?\n\n- **Inferencia exacta:** la enumeración suma sobre todas las variables ocultas; **eliminación de variables** (variable elimination) factoriza y agrupa esos productos para evitar repetir cálculos. Aun así, en grafos muy interconectados la inferencia exacta es NP-difícil.\n- **Inferencia aproximada por muestreo:** cuando el grafo crece, estimas las probabilidades simulando miles de mundos. El muestreo por rechazo descarta las muestras que no coinciden con la evidencia; **ponderación de verosimilitud** (likelihood weighting) fija la evidencia y pondera cada muestra por su probabilidad; y **muestreo de Gibbs (MCMC)** camina por el espacio re-muestreando una variable por vez dada su vecindad.\n\nUn detalle sutil que confunde a cualquiera la primera vez es el efecto **explicar por otra causa** (explaining away) en estructuras tipo colisionador (`A -> C <- B`). Aunque `A` y `B` sean independientes en principio, en cuanto observas su efecto común `C`, dejan de serlo: si sabes que el césped está mojado y descubres que llovió, baja la probabilidad de que se haya encendido el aspersor. Saber leer esas dependencias en el grafo (**d-separación**) evita errores graves tanto en diagnóstico probabilístico como en inferencia causal.",
+          "ideasClave": [
+            "Una red bayesiana factoriza una distribución conjunta enorme en tablas condicionales locales usando un grafo acíclico dirigido.",
+            "Cada variable es condicionalmente independiente de sus no descendientes dados sus padres en el grafo.",
+            "La eliminación de variables acelera la inferencia exacta evitando sumar repetidamente los mismos factores.",
+            "Cuando la inferencia exacta es intratable, métodos de muestreo como ponderación de verosimilitud y Gibbs (MCMC) aproximan las posteriores.",
+            "Observar un efecto común (colisionador) conecta causas antes independientes: es el fenómeno de explaining away."
+          ],
+          "practica": {
+            "enunciado": "Implementa en Python (sin librerías de modelos gráficos) una red bayesiana clásica de 5 nodos (por ejemplo, Robo, Terremoto, Alarma, LlamadaJuan y LlamadaMaria) con sus tablas de probabilidad condicional. Programa inferencia exacta por enumeración y compárala contra dos métodos aproximados: muestreo por rechazo y ponderación de verosimilitud con 1000, 10000 y 50000 muestras. Evalúa al menos 3 consultas, incluyendo una con evidencia poco probable y una que demuestre explaining away.\n\n**Criterios de logro**\n\n- El script imprime para las 3 consultas la probabilidad exacta y las estimaciones aproximadas junto con su error absoluto.\n- En la consulta con evidencia rara, el muestreo por rechazo descarta casi todas las muestras y muestra mucha más varianza que la ponderación de verosimilitud.\n- Demuestras numéricamente explaining away (por ejemplo, cómo baja la probabilidad de Robo al saber que hubo Terremoto dado que sonó Alarma).",
+            "pasos": [
+              "Codifica el grafo y las tablas condicionales de los 5 nodos verificando que las probabilidades sumen 1.",
+              "Implementa la función de probabilidad conjunta y la inferencia exacta por enumeración con normalización.",
+              "Programa muestreo por rechazo contando cuántas muestras fueron aceptadas frente al total generado.",
+              "Programa ponderación de verosimilitud fijando los nodos de evidencia y acumulando pesos.",
+              "Corre las 3 consultas con tres tamaños de muestra, compara errores contra el valor exacto y explica explaining away."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "UC Berkeley CS188: Introduction to Artificial Intelligence",
+              "url": "https://inst.eecs.berkeley.edu/~cs188/",
+              "provider": "UC Berkeley",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Lectures 12 a 16 (Probability; Bayes Nets: Representation, Independence, Inference y Sampling) y Project 4 (Ghostbusters).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Recorrido completo por redes bayesianas, d-separación, eliminación de variables y muestreo con práctica en Ghostbusters. Solo se enlaza."
+            },
+            {
+              "titulo": "Stanford CS221: Artificial Intelligence: Principles and Techniques",
+              "url": "https://cs221.stanford.edu/",
+              "provider": "Stanford University (Percy Liang)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Lectures Bayesian Networks I, II y III, y HW6 (Bayesian) sobre inferencia exacta y por muestreo.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Presenta redes bayesianas, inferencia probabilística y aprendizaje de parámetros con diapositivas y ejercicios de código. Solo se enlaza."
+            },
+            {
+              "titulo": "Harvard CS50's Introduction to Artificial Intelligence with Python",
+              "url": "https://cs50.harvard.edu/ai/",
+              "provider": "Harvard University (Brian Yu y David J. Malan)",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 4.0", "sourceUrl": "https://cs50.harvard.edu/ai/license/" },
+              "roles": ["practice"],
+              "entryPoints": "Week 2 (Uncertainty: Bayes' Rule, Bayesian Networks y Sampling) y Project 2 (Heredity).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Proyecto concreto en Python (Heredity) donde calculas probabilidades conjuntas y posteriores en una red bayesiana genética."
+            },
+            {
+              "titulo": "Seeing Theory (Viendo la Teoría)",
+              "url": "https://seeing-theory.brown.edu/es.html",
+              "provider": "Brown University",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "Apache 2.0", "sourceUrl": "https://github.com/seeingtheory/Seeing-Theory/blob/master/LICENSE" },
+              "roles": ["summary"],
+              "entryPoints": "Capítulo 2 (Probabilidad Compuesta: Probabilidad Condicional) y Capítulo 5 (Inferencia Bayesiana: Teorema de Bayes, A Priori y A Posteriori).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "es",
+              "descripcion": "Visualizaciones interactivas en español para afianzar probabilidad condicional y actualización bayesiana antes de grafos grandes."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-02-03-modelos-de-markov-y-hmm",
+          "titulo": "Modelos de Markov y modelos ocultos de Markov (HMM)",
+          "minutosEstimados": 105,
+          "resumen": "Las redes bayesianas del tema anterior modelan una foto fija. Muchos problemas reales evolucionan en el tiempo: rastrear un robot con sensores ruidosos, reconocer voz, etiquetar texto o seguir el estado de una máquina industrial. Los **modelos de Markov** añaden la dimensión temporal asumiendo una simplificación poderosa: el futuro depende solo del presente y no de toda la historia pasada (**propiedad de Markov** de primer orden).\n\nEn una **cadena de Markov**, el estado es visible y una **matriz de transición** dice con qué probabilidad pasas de un estado a otro en cada paso. Al multiplicar repetidamente tu distribución inicial por esa matriz, muchas cadenas convergen a una **distribución estacionaria** (el principio matemático detrás de PageRank).\n\nEn la práctica, casi nunca observas el estado real directamente: solo ves pistas ruidosas. Un **modelo oculto de Markov** (Hidden Markov Model, HMM) separa la película en dos capas: una secuencia de **estados ocultos** `X_t` que evolucionan con un modelo de transición `P(X_t | X_{t-1})`, y una secuencia de **observaciones** `E_t` generadas por un modelo de emisión `P(E_t | X_t)`. Un robot no ve sus coordenadas exactas; lee distancias con error. Un médico no ve directamente el estado interno de un paciente; observa síntomas.\n\nSobre un HMM se resuelven tres tareas clásicas con programación dinámica:\n\n- **Filtrado (algoritmo forward):** calcula tu creencia actual `P(X_t | e_1..e_t)` alternando dos pasos: proyectar la creencia un paso hacia adelante usando la transición (la incertidumbre crece) y ponderar por la verosimilitud de la nueva observación (la evidencia afila la creencia).\n- **Decodificación (algoritmo de Viterbi):** encuentra la secuencia completa de estados ocultos más probable que explica todas las observaciones.\n- **Suavizado:** revisa estados pasados usando evidencia que llegó después.\n\n```python\ndef forward_step(belief, trans, emit, obs):\n    # 1. Paso de transición: predecir el nuevo estado oculto\n    predicted = {\n        s_next: sum(belief[s] * trans[s][s_next] for s in belief)\n        for s_next in belief\n    }\n    # 2. Paso de observación: ponderar por emisión y normalizar\n    updated = {s: predicted[s] * emit[s][obs] for s in predicted}\n    total = sum(updated.values())\n    return {s: v / total for s, v in updated.items()}\n```\n\nDos detalles de ingeniería importan mucho al implementarlo: multiplicar muchas probabilidades pequeñas provoca subdesbordamiento numérico (underflow), así que en Viterbi y en secuencias largas se trabaja con **log-probabilidades**; y cuando el espacio de estados es gigante o continuo, el filtrado exacto se sustituye por **filtrado de partículas** (particle filtering), que mantiene una nube de hipótesis simuladas y re-muestrea las que mejor explican cada sensor. Este paso —estados que evolucionan con transiciones probabilísticas— deja la mesa servida para añadir acciones y recompensas en los MDPs del módulo siguiente.",
+          "ideasClave": [
+            "Una cadena de Markov modela secuencias donde el siguiente estado depende solo del actual, definido por una matriz de transición.",
+            "Un HMM separa estados ocultos (que evolucionan por transición) de observaciones ruidosas (generadas por emisión).",
+            "El filtrado (algoritmo forward) actualiza la creencia en línea alternando predicción por transición y corrección por observación.",
+            "Viterbi halla la trayectoria oculta más probable y en secuencias largas exige sumar log-probabilidades para evitar underflow.",
+            "Cuando hay demasiados estados o variables continuas, el filtrado de partículas aproxima la distribución con muestras re-ponderadas."
+          ],
+          "practica": {
+            "enunciado": "Implementa en Python un HMM para rastrear un objeto oculto en un pasillo de 10 casillas. En cada paso el objeto avanza, retrocede o se queda quieto con probabilidades conocidas, y un sensor ruidoso reporta la casilla real con 0.7 o una vecina con 0.15 cada una. Simula 25 pasos, aplica el algoritmo forward para la creencia en línea y Viterbi en log-probabilidades para reconstruir la ruta más probable.\n\n**Criterios de logro**\n\n- El script muestra por paso la posición real, la lectura del sensor, el estado más probable de forward y la ruta de Viterbi.\n- La creencia de forward suma 1.0 en cada paso y se concentra cerca de la posición real.\n- Viterbi acierta más que el sensor crudo y explicas en tres líneas por qué usar log-probabilidades evita underflow.",
+            "pasos": [
+              "Define los 10 estados, la matriz de transición en los bordes e interior, y la matriz de emisión del sensor.",
+              "Genera una trayectoria oculta sintética de 25 pasos junto con sus lecturas ruidosas usando semilla fija.",
+              "Implementa el algoritmo forward paso a paso guardando el historial de creencias.",
+              "Implementa el algoritmo de Viterbi sumando log-probabilidades y reconstruyendo la ruta con punteros hacia atrás.",
+              "Compara el acierto del sensor crudo, de forward y de Viterbi, y grafica o imprime la evolución de la creencia."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "UC Berkeley CS188: Introduction to Artificial Intelligence",
+              "url": "https://inst.eecs.berkeley.edu/~cs188/",
+              "provider": "UC Berkeley",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Lectures 18 y 19 (HMMs y Particle Filtering) y Project 4 (Ghostbusters: rastrear fantasmas invisibles con sensores ruidosos).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Explica el algoritmo forward y el filtrado de partículas con un proyecto clásico donde rastreas fantasmas ocultos en Pac-Man. Solo se enlaza."
+            },
+            {
+              "titulo": "Harvard CS50's Introduction to Artificial Intelligence with Python",
+              "url": "https://cs50.harvard.edu/ai/",
+              "provider": "Harvard University (Brian Yu y David J. Malan)",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 4.0", "sourceUrl": "https://cs50.harvard.edu/ai/license/" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Week 2 (Uncertainty: Markov Models y Hidden Markov Models) y Project 2 (PageRank).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Introduce cadenas de Markov y HMMs en Python, con el proyecto PageRank para ver convergencia a la distribución estacionaria."
+            },
+            {
+              "titulo": "Stanford CS221: Artificial Intelligence: Principles and Techniques",
+              "url": "https://cs221.stanford.edu/",
+              "provider": "Stanford University (Percy Liang)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Lectures Bayesian Networks II y III (HMMs, algoritmo forward-backward y filtrado de partículas).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Conecta los HMMs con grafos de factores, inferencia temporal exacta y filtrado de partículas. Solo se enlaza."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-02-04-decisiones-bajo-incertidumbre",
+          "titulo": "Toma de decisiones bajo incertidumbre y utilidad esperada",
+          "minutosEstimados": 90,
+          "resumen": "Estimar probabilidades no basta: un agente tiene que **actuar**, y distintas equivocaciones cuestan cosas muy distintas. No pesa lo mismo marcar un correo legítimo como spam que dejar pasar un fraude, ni llevar paraguas cuando no llueve que empaparte en camino a una entrevista. La **teoría de la decisión** une probabilidad con preferencias mediante una **función de utilidad** `U(s)` que asigna un número a cada resultado posible.\n\nEl principio rector es **maximizar la utilidad esperada** (maximum expected utility, MEU): para cada acción candidata `a`, ponderas la utilidad de cada desenlace por su probabilidad condicionada a la evidencia actual y eliges la acción cuyo promedio ponderado sea mayor. Este criterio tiene una base axiomática sólida: si tus preferencias son coherentes (transitivas y consistentes frente a loterías), existe una función de utilidad cuya esperanza ordena tus decisiones.\n\nUn matiz clave que suelen olvidar los ingenieros: **utilidad y dinero no son lo mismo**. La mayoría de las personas y sistemas tienen aversión al riesgo: perder cien mil dólares duele mucho más de lo que alegra ganar cien mil extra, lo que corresponde a una curva de utilidad cóncava. Por eso los seguros existen y por eso optimizar solo el valor monetario promedio puede llevar a decisiones catastróficas en el peor caso.\n\nLas **redes de decisión** (o diagramas de influencia) extienden las redes bayesianas agregando dos tipos de nodos: nodos de **decisión** (rectángulos bajo tu control) y nodos de **utilidad** (rombos que dependen del estado y de la acción). Evaluar una red de decisión consiste en fijar cada acción posible, hacer inferencia probabilística sobre los estados inciertos y elegir la de mayor utilidad esperada.\n\nDe aquí nace un concepto sorprendentemente práctico: el **valor de la información perfecta (VPI)**. Antes de pagar por un estudio, una prueba médica o una llamada extra a una herramienta costosa, preguntas cuánto sube tu máxima utilidad esperada si conocieras esa variable antes de decidir. Dos propiedades universales del VPI guían el diseño de sistemas inteligentes: la información nunca tiene valor negativo (en el peor caso la ignoras y actúas igual) y solo vale algo si puede cambiar la acción que elegirías. Si tu decisión ya es la misma pase lo que pase con el dato nuevo, pagar por observarlo es desperdiciar recursos.\n\nEste tema trata decisiones de un solo paso; en cuanto las decisiones se encadenan y la acción de hoy cambia los estados de mañana, la red de decisión se convierte en un MDP, el corazón del módulo 3.",
+          "ideasClave": [
+            "La teoría de la decisión combina creencias (probabilidades) y preferencias (utilidades) para elegir acciones bajo incertidumbre.",
+            "Maximizar la utilidad esperada (MEU) pondera cada desenlace por su probabilidad dada la evidencia disponible.",
+            "La utilidad no equivale al valor monetario lineal: su curvatura modela aversión o propensión al riesgo.",
+            "Las redes de decisión extienden redes bayesianas con nodos de acción y utilidad para calcular políticas óptimas de un paso.",
+            "El valor de la información perfecta (VPI) es siempre mayor o igual a cero y solo es positivo si el dato puede cambiar tu decisión."
+          ],
+          "practica": {
+            "enunciado": "Modela en Python una red de decisión de al menos 4 nodos (por ejemplo, perforar un terreno con prueba sísmica opcional, o desplegar un modelo tras una prueba A/B costosa). Calcula la utilidad esperada de cada acción sin observación adicional, con observación y el valor de la información perfecta (VPI). Luego aplica una utilidad cóncava (raíz cuadrada o logaritmo) para modelar aversión al riesgo y observa si cambia la acción óptima.\n\n**Criterios de logro**\n\n- El script imprime la utilidad esperada de cada acción, la acción óptima sin prueba, la acción óptima condicional y el VPI numérico.\n- Compruebas con un caso de prueba que VPI es mayor o igual a 0 y cae a 0 cuando una acción domina siempre.\n- Explicas en un párrafo qué cambió con aversión al riesgo y cuál es el precio máximo razonable por la prueba.",
+            "pasos": [
+              "Define el escenario: estados ocultos con sus probabilidades previas, acciones posibles, matriz de utilidades y señal informativa.",
+              "Calcula la acción óptima y la utilidad esperada máxima sin información adicional.",
+              "Implementa la actualización bayesiana dada cada posible lectura de la prueba y calcula la utilidad esperada posterior.",
+              "Calcula el VPI como la diferencia entre utilidad esperada con información y sin ella, y verifica el caso donde VPI vale 0.",
+              "Repite el cálculo con una transformación cóncava de utilidad (aversión al riesgo) y escribe tu análisis."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "UC Berkeley CS188: Introduction to Artificial Intelligence",
+              "url": "https://inst.eecs.berkeley.edu/~cs188/",
+              "provider": "UC Berkeley",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Lecture 17 (Decision Networks and VPI) y Discussion 8 (VPI and HMMs) en el sitio del curso.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Explica utilidad esperada máxima, redes de decisión y valor de la información perfecta con ejemplos numéricos claros. Solo se enlaza."
+            },
+            {
+              "titulo": "Seeing Theory (Viendo la Teoría)",
+              "url": "https://seeing-theory.brown.edu/es.html",
+              "provider": "Brown University",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "Apache 2.0", "sourceUrl": "https://github.com/seeingtheory/Seeing-Theory/blob/master/LICENSE" },
+              "roles": ["summary"],
+              "entryPoints": "Capítulo 1 (Probabilidad Básica: Valor Esperado y Varianza) y Capítulo 5 (Inferencia Bayesiana).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "es",
+              "descripcion": "Recurso interactivo en español para consolidar intuición sobre valor esperado, dispersión del riesgo y actualización bayesiana."
+            },
+            {
+              "titulo": "MIT 6.034: Artificial Intelligence (OpenCourseWare, Fall 2010 — histórico)",
+              "url": "https://ocw.mit.edu/courses/6-034-artificial-intelligence-fall-2010/",
+              "provider": "MIT OpenCourseWare (Patrick Henry Winston)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 4.0", "sourceUrl": "https://ocw.mit.edu/courses/6-034-artificial-intelligence-fall-2010/" },
+              "roles": ["depth"],
+              "entryPoints": "Lectures 21 y 22 (Probabilistic Inference I y II).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Curso histórico de 2010; sirve como contrapunto conceptual de la inferencia probabilística clásica antes de pasar a MDPs."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-02-05-puente-ia-clasica-agentes-llm",
+          "titulo": "El puente entre la IA clásica y los agentes con LLMs",
+          "minutosEstimados": 90,
+          "resumen": "Si vienes de trabajar con LLMs puede parecer que la IA clásica —búsqueda, CSP, lógica, incertidumbre— quedó obsoleta. Ocurre exactamente lo contrario: **los agentes modernos con LLMs están redescubriendo y combinando casi todas las piezas de la IA clásica**, solo que sustituyendo reglas rígidas por un modelo probabilístico de lenguaje que propone acciones y heurísticas en lenguaje natural.\n\nMira las correspondencias directas entre lo que aprendiste en estos dos módulos y los sistemas con LLMs a fines de 2026:\n\n- **Ciclo percepción-razonamiento-acción (ReAct):** es la arquitectura clásica de agente reactivo/deliberativo, donde el LLM elige herramientas (acciones), lee sus salidas (observaciones) y actualiza su contexto (estado interno).\n- **Búsqueda en árboles sobre pensamientos (Tree of Thoughts y búsqueda en tiempo de inferencia):** en vez de aceptar la primera cadena de texto generada, el sistema ramifica varios pasos candidatos, puntúa cada rama con un verificador o modelo de valor (heurística) y aplica BFS, beam search o MCTS para elegir la mejor trayectoria.\n- **Sistemas neuro-simbólicos y verificación externa:** los LLMs son brillantes traduciendo lenguaje ambiguo a propuestas, pero malos manteniendo consistencia lógica estricta o resolviendo restricciones combinatorias. Delegar el cálculo exacto a un intérprete de Python, un motor SQL, un solver CSP/SAT o una suite de pruebas aprovecha lo mejor de ambos mundos.\n- **Incertidumbre, costo y valor de la información:** decidir cuándo consultar una base de datos, pedir aclaración al usuario o hacer una búsqueda web costosa antes de responder es una instancia directa de VPI bajo presupuesto de latencia y tokens.\n\n```python\ndef hybrid_agent_step(state, propose_candidates, verify_tool, score_fn):\n    # El LLM propone candidatos; herramientas deterministas verifican y puntúan\n    candidates = propose_candidates(state, k=3)\n    valid = []\n    for cand in candidates:\n        ok, feedback = verify_tool(cand)\n        if ok:\n            valid.append((score_fn(cand, feedback), cand))\n    return max(valid, key=lambda item: item[0])[1] if valid else None\n```\n\nEl error más frecuente hoy en ingeniería de agentes es pedirle al LLM puro que haga tareas de satisfacción de restricciones, aritmética exacta o verificación de permisos mediante prompts largos, cuando una función determinista o un solver clásico lo garantiza en milisegundos y sin alucinaciones. La arquitectura robusta no elige entre IA clásica o aprendizaje profundo: usa el modelo neuronal para lidiar con la ambigüedad y las herramientas simbólicas y de búsqueda para garantizar corrección y planificación.\n\nCon las bases clásicas cerradas —estados, búsqueda, restricciones, lógica, incertidumbre y utilidad— estás listo para dar el salto al módulo 3: cómo un agente aprende a decidir secuencialmente por experiencia mediante aprendizaje por refuerzo.",
+          "ideasClave": [
+            "Los agentes con LLMs no reemplazan la IA clásica: combinan modelos neuronales con búsqueda, planificación, herramientas y verificación simbólica.",
+            "Patrones como Tree of Thoughts y el escalado en tiempo de inferencia aplican búsqueda heurística y MCTS sobre pasos generados por un LLM.",
+            "En sistemas neuro-simbólicos, el LLM traduce problemas ambiguos y los solvers o intérpretes deterministas garantizan corrección exacta.",
+            "Decidir si invocar una herramienta costosa o preguntar al usuario antes de actuar replica el principio de valor de la información (VPI).",
+            "Forzar a un LLM a resolver restricciones exactas solo con prompts es un antipatrón cuando un verificador o solver clásico lo hace mejor y más barato."
+          ],
+          "practica": {
+            "enunciado": "Programa en Python un mini agente neuro-simbólico local (simula el generador con una función estocástica o conecta un LLM gratuito si tienes clave) para planificar una agenda de 4 tareas con ventanas horarias y dependencias estrictas. Construye un bucle de búsqueda de profundidad limitada donde el generador propone planes candidatos y un verificador determinista valida restricciones y devuelve retroalimentación concreta al fallo.\n\n**Criterios de logro**\n\n- El script corre localmente sin llaves obligatorias y devuelve un plan que cumple el 100% de las restricciones.\n- Comparas la tasa de éxito en 30 corridas de un intento único frente al bucle con verificador y al menos 3 ramas.\n- Mapeas en media página qué parte corresponde a espacio de estados, heurística, CSP y valor de la información (VPI).",
+            "pasos": [
+              "Define un problema acotado de agenda (4 tareas, duraciones, ventanas horarias y dependencias) y su verificador determinista.",
+              "Crea un generador de propuestas candidato (simulado con ruido controlado o vía LLM) que a veces viole restricciones.",
+              "Implementa la línea base de un solo intento y mide en 30 corridas qué porcentaje de planes son válidos.",
+              "Implementa el bucle de búsqueda con retroalimentación del verificador (hasta 3 niveles o ramas) y vuelve a medir la tasa de éxito.",
+              "Escribe media página conectando tu implementación con búsqueda heurística, CSP, verificación simbólica y VPI."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Chip Huyen: artículo «Agents»",
+              "url": "https://huyenchip.com/2025/01/07/agents.html",
+              "provider": "Chip Huyen",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary"],
+              "entryPoints": "Secciones de tools, planning y modos de fallo de agentes, donde planificación clásica y uso de herramientas se unen a LLMs.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Síntesis clara de arquitectura de agentes modernos (entorno, herramientas, planificación y evaluación) que conecta directo con la IA clásica. Solo se enlaza."
+            },
+            {
+              "titulo": "UC Berkeley: LLM Agents MOOC (CS294/194-196)",
+              "url": "https://llmagents-learning.org/sp25",
+              "provider": "UC Berkeley (Dawn Song)",
+              "kind": "course-video",
+              "access": "free-account",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Módulos de reasoning (inference-time scaling) y de planificación/uso de herramientas en la edición vigente.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Explora búsqueda en tiempo de inferencia, verificación de código y planificación en agentes de frontera. Solo se enlaza."
+            },
+            {
+              "titulo": "Prompt Engineering Guide (DAIR.AI)",
+              "url": "https://www.promptingguide.ai/",
+              "provider": "DAIR.AI (Elvis Saravia)",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "MIT", "sourceUrl": "https://github.com/dair-ai/prompt-engineering-guide/blob/main/LICENSE.md" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Sección Techniques: Tree of Thoughts (ToT) y ReAct, más la sección de agentes.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Documenta con ejemplos concretos cómo Tree of Thoughts y ReAct adaptan búsqueda en árboles y bucles percepción-acción a LLMs."
+            },
+            {
+              "titulo": "MIT 6.034: Artificial Intelligence (OpenCourseWare, Fall 2010 — histórico)",
+              "url": "https://ocw.mit.edu/courses/6-034-artificial-intelligence-fall-2010/",
+              "provider": "MIT OpenCourseWare (Patrick Henry Winston)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 4.0", "sourceUrl": "https://ocw.mit.edu/courses/6-034-artificial-intelligence-fall-2010/" },
+              "roles": ["depth"],
+              "entryPoints": "Lecture 19 (Architectures: GPS, SOAR, Subsumption, Society of Mind).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Antecedente histórico de 2010 que muestra cómo las arquitecturas clásicas de agentes ya debatían metas, memoria y modularidad."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

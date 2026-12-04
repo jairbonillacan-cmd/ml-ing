@@ -1,0 +1,76 @@
+{
+  "verificaciones": [
+    {
+      "url": "https://huggingface.co/learn/deep-rl-course/unit0/introduction",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://rail.eecs.berkeley.edu/deeprlcourse/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://spinningup.openai.com/en/latest/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "http://incompleteideas.net/book/the-book-2nd.html",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200 por http (el sitio usa TLS autofirmado; https no responde)",
+      "status": "verified"
+    },
+    {
+      "url": "https://karpathy.ai/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://web.stanford.edu/class/cs224n/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://web.stanford.edu/~jurafsky/slp3/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://huggingface.co/learn/smol-course/en/unit0/1",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://github.com/rasbt/reasoning-from-scratch",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://huggingface.co/learn/llm-course",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200 (redirige a la portada del curso, chapter1/1)",
+      "status": "verified"
+    },
+    {
+      "url": "http://cs336.stanford.edu/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://web.stanford.edu/class/cs234/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    }
+  ]
+}

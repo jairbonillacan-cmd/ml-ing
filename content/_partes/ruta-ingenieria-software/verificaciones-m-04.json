@@ -1,0 +1,34 @@
+{
+  "verificaciones": [
+    {
+      "url": "https://fullstackopen.com/es/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://cs50.harvard.edu/web/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://hpbn.co/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://docs.github.com/en/actions",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://docs.docker.com/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    }
+  ]
+}

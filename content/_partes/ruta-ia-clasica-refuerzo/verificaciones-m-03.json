@@ -1,0 +1,40 @@
+{
+  "verificaciones": [
+    {
+      "url": "http://incompleteideas.net/book/the-book-2nd.html",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200 por http (el sitio usa TLS autofirmado; https no responde)",
+      "status": "verified"
+    },
+    {
+      "url": "https://www.davidsilver.uk/teaching/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200 (redirige a davidstarsilver.wordpress.com/teaching)",
+      "status": "verified"
+    },
+    {
+      "url": "https://web.stanford.edu/class/cs234/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://inst.eecs.berkeley.edu/~cs188/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://spinningup.openai.com/en/latest/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://huggingface.co/learn/deep-rl-course/unit0/introduction",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    }
+  ]
+}

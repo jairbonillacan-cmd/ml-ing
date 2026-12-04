@@ -1,0 +1,46 @@
+{
+  "verificaciones": [
+    {
+      "url": "https://inst.eecs.berkeley.edu/~cs188/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://cs221.stanford.edu/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200 (redirige a https://stanford-cs221.github.io/autumn2026/)",
+      "status": "verified"
+    },
+    {
+      "url": "https://cs50.harvard.edu/ai/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/6-034-artificial-intelligence-fall-2010/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://web.stanford.edu/class/cs234/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://www.davidsilver.uk/teaching/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200 (redirige a https://davidstarsilver.wordpress.com/teaching/)",
+      "status": "verified"
+    },
+    {
+      "url": "http://incompleteideas.net/book/the-book-2nd.html",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    }
+  ]
+}

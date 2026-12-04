@@ -1,0 +1,365 @@
+{
+  "id": "ruta-ingenieria-software",
+  "nombre": "Ingeniería de Software",
+  "descripcion": "Para subir de nivel en el oficio, con o sin ML: herramientas, diseño y calidad de código, pruebas, desarrollo web, bases de datos, arquitectura de sistemas, sistemas operativos y redes, sistemas distribuidos, seguridad, cómputo paralelo y GPU, y diseño de software con IA.",
+  "publico": "Personas que ya programan y quieren las bases de ingeniería de software que enseñan las universidades de referencia.",
+  "requisitos": [
+    "Programar con soltura en algún lenguaje",
+    "Ganas de leer código y de construir sistemas completos"
+  ],
+  "modulos": [
+    {
+      "id": "modulo-isw-09-seguridad-para-desarrolladores",
+      "nombre": "Seguridad para desarrolladores",
+      "descripcion": "Al terminar, modelas amenazas antes de programar, implementas autenticación, autorización y sesiones sin huecos obvios, previenes inyecciones, XSS y CSRF, aplicas criptografía y TLS con criterio y proteges tus dependencias, secretos y tuberías de CI/CD.",
+      "temas": [
+        {
+          "id": "tema-isw-09-01-modelado-de-amenazas-y-owasp-top-10",
+          "titulo": "Modelado de amenazas y OWASP Top 10:2025",
+          "minutosEstimados": 90,
+          "resumen": "La seguridad no es una capa que se pega el día antes de lanzar a producción: es una propiedad del diseño. Un desarrollador no necesita memorizar cientos de trucos ofensivos para construir software seguro, pero sí pensar como un atacante desde la pizarra y respetar cuatro principios clásicos: mínimo privilegio (dar a cada usuario y servicio solo el permiso necesario), defensa en profundidad (no depender de una sola barrera), fallar cerrado (si una verificación falla, denegar el acceso) y desconfiar de toda entrada que cruce una frontera de confianza.\n\nEl método práctico para bajar estos principios a tu arquitectura es el modelado de amenazas (threat modeling). Se resume en cuatro preguntas: qué estamos construyendo, qué puede salir mal, qué vamos a hacer al respecto y si lo hicimos bien. Para responder la segunda pregunta sin depender de la inspiración, se dibuja un diagrama simple de flujo de datos con sus fronteras de confianza y se recorre el acrónimo STRIDE: suplantación de identidad (Spoofing), manipulación de datos (Tampering), repudio de acciones (Repudiation), divulgación de información (Information Disclosure), denegación de servicio (Denial of Service) y elevación de privilegios (Elevation of Privilege).\n\nComo brújula de qué falla con más frecuencia en la industria existe OWASP Top 10, cuya edición vigente es OWASP Top 10:2025. Ordena diez familias de riesgos críticos: A01 Broken Access Control (control de acceso roto), A02 Security Misconfiguration, A03 Software Supply Chain Failures (nueva categoría dedicada a la cadena de suministro), A04 Cryptographic Failures, A05 Injection, A06 Insecure Design, A07 Authentication Failures, A08 Software or Data Integrity Failures, A09 Security Logging and Alerting Failures y A10 Mishandling of Exceptional Conditions.\n\nConviene entender tanto el alcance como el límite de la lista. OWASP Top 10 es un punto de partida para priorizar mitigaciones, revisar arquitectura y hablar un vocabulario común en equipo; no es un estándar exhaustivo ni un certificado de que tu aplicación es invulnerable. Combinar un modelado de amenazas breve por cada funcionalidad importante con las mitigaciones concretas de las guías prácticas reduce la mayor parte de los incidentes evitables.\n\nErrores típicos: dejar la seguridad para una auditoría externa al final del proyecto, asumir que una red interna o un cliente móvil son confiables, y confundir «no hubo ataques todavía» con «el sistema es seguro».",
+          "ideasClave": [
+            "Mínimo privilegio, defensa en profundidad, fallar cerrado y desconfiar de entradas externas guían el diseño seguro.",
+            "Modelar amenazas responde cuatro preguntas: qué construimos, qué puede salir mal, cómo mitigarlo y cómo verificarlo.",
+            "STRIDE ofrece una lista sistemática para buscar amenazas sobre cada frontera de confianza de tu diagrama.",
+            "OWASP Top 10:2025 resume los diez riesgos críticos vigentes, incluida la categoría A03 de cadena de suministro.",
+            "OWASP Top 10 es una base mínima para priorizar controles, nunca una garantía completa de seguridad."
+          ],
+          "practica": {
+            "enunciado": "Elabora un documento corto de modelado de amenazas (`modelo-amenazas.md`) para una aplicación concreta que conozcas o estés construyendo (por ejemplo, una API de notas con usuarios y subida de archivos). Usa solo un editor de texto y un diagrama simple en texto o Markdown.\n\n**Criterios de logro**\n- Describes los activos valiosos, los actores y al menos dos fronteras de confianza (navegador, API, base de datos o servicio externo).\n- Identificas al menos seis amenazas concretas aplicando STRIDE, cada una asociada a una categoría de OWASP Top 10:2025.\n- Propones una mitigación técnica específica y verificable para cada amenaza, priorizando las tres de mayor impacto.\n- Señalas explícitamente qué queda fuera de alcance y qué supuestos de confianza estás asumiendo.",
+            "pasos": [
+              "Elige una aplicación real pequeña y dibuja su flujo de datos entre usuario, servidor, base de datos y terceros.",
+              "Marca en el diagrama cada frontera donde cambian los privilegios o la confianza de los datos.",
+              "Aplica las seis letras de STRIDE sobre cada frontera para listar amenazas concretas del sistema.",
+              "Vincula cada amenaza con la categoría correspondiente de OWASP Top 10:2025 y ordénalas por riesgo.",
+              "Redacta las mitigaciones verificables y reúne todo en `modelo-amenazas.md`."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "OWASP Top 10:2025",
+              "url": "https://owasp.org/Top10/2025/",
+              "provider": "OWASP Foundation",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Secciones «Introduction», «What are Application Security Risks?» y la lista A01:2025 a A10:2025 (cuenta con sección es/ en progreso).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El estándar de consenso más usado sobre los riesgos críticos de seguridad en aplicaciones web."
+            },
+            {
+              "titulo": "OWASP Cheat Sheet Series",
+              "url": "https://cheatsheetseries.owasp.org/",
+              "provider": "OWASP Foundation",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Guía «Threat Modeling» (las cuatro preguntas, descomposición de la aplicación y priorización de mitigaciones).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Guía operativa y concisa para incorporar modelado de amenazas en el flujo normal de desarrollo."
+            },
+            {
+              "titulo": "Stanford CS155: Computer and Network Security",
+              "url": "https://cs155.stanford.edu/",
+              "provider": "Stanford University",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Syllabus, Lecture 1 «Course Overview» y Lecture 5 «Security Principles and Operating System Security».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Aporta los principios clásicos de diseño seguro desde el punto de vista de sistemas."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-09-02-autenticacion-autorizacion-y-sesiones",
+          "titulo": "Autenticación, autorización y manejo de sesiones",
+          "minutosEstimados": 90,
+          "resumen": "Dos preguntas distintas sostienen el control de acceso de cualquier sistema: autenticación (AuthN: demostrar quién eres) y autorización (AuthZ: comprobar si tienes permiso para esta acción sobre este recurso). Mezclarlas es la causa principal del primer puesto de OWASP Top 10:2025, Broken Access Control. Saber que un usuario inició sesión nunca significa que pueda leer o editar el documento de otro cambiando un número en la URL.\n\nEn autenticación, nunca guardes contraseñas en texto claro ni con funciones hash rápidas como SHA-256 o MD5: una GPU moderna prueba miles de millones de combinaciones por segundo si se filtra la base de datos. Usa algoritmos de derivación diseñados para ser lentos y costosos en memoria, como Argon2id (opción recomendada) o bcrypt, con una sal aleatoria única por usuario. Completa el login con límites de intentos (rate limiting), mensajes de error genéricos que no revelen qué correos existen y autenticación multifactor (MFA) para cuentas sensibles.\n\nEn autorización, la regla es denegar por defecto y comprobar siempre en el servidor, tanto el rol como la propiedad del objeto consultado. Ocultar un botón en el navegador es diseño de interfaz, nunca seguridad.\n\n```python\ndef get_invoice(invoice_id: str, current_user_id: str, repo):\n    # Verificacion de propiedad en el servidor para evitar IDOR\n    invoice = repo.find_by_id(invoice_id)\n    if invoice is None or invoice.owner_id != current_user_id:\n        raise PermissionError(\"acceso denegado\")\n    return invoice\n```\n\nTras autenticar, la aplicación mantiene una sesión. Si usas cookies de sesión del servidor —la opción más simple y revocable—, genera identificadores con entropía criptográfica, rótalo al iniciar sesión para evitar fijación de sesión y configura tres atributos clave en la cookie: `HttpOnly` (inaccesible desde JavaScript), `Secure` (solo sobre HTTPS) y `SameSite` (`Lax` o `Strict` para frenar envíos entre sitios). Si usas tokens firmados sin estado como JWT, valida siempre el algoritmo y la firma en el servidor, mantenlos con vida corta y ten claro cómo revocarlos ante un robo, porque un token válido sin lista de revocación sigue entrando hasta expirar.\n\nErrores típicos: comprobar solo que el usuario está autenticado sin verificar si el recurso le pertenece (IDOR), guardar tokens de sesión en `localStorage` expuestos a cualquier script de la página, y olvidar invalidar la sesión en el servidor al cerrar sesión.",
+          "ideasClave": [
+            "Autenticación verifica identidad (quién eres); autorización verifica permisos sobre cada acción y objeto (qué puedes hacer).",
+            "Las contraseñas se almacenan con Argon2id o bcrypt y sal única por usuario, jamás en claro ni con SHA-256 directo.",
+            "Evalúa siempre la autorización en el servidor con denegación por defecto y comprobación de propiedad del objeto.",
+            "Configura las cookies de sesión con HttpOnly, Secure y SameSite, y rota el identificador al iniciar sesión.",
+            "Los JWT sin estado no se revocan solos: úsalos con expiración corta y verifica firma y algoritmo en el servidor."
+          ],
+          "practica": {
+            "enunciado": "Construye un servidor web mínimo local (por ejemplo con Flask, FastAPI o Express y almacenamiento en memoria o SQLite) que implemente registro, inicio de sesión y un endpoint de notas privadas, y escribe cuatro pruebas automatizadas que intenten romper el control de acceso.\n\n**Criterios de logro**\n- Las contraseñas se guardan hasheadas con Argon2id, scrypt o bcrypt y nunca aparecen en texto claro en la base de datos ni en los logs.\n- La cookie de sesión incluye `HttpOnly`, `Secure` (o bandera configurable para entorno local documentada) y `SameSite=Lax` o `Strict`.\n- Una prueba confirma que el usuario A recibe error 403 o 404 al pedir la nota perteneciente al usuario B (protección contra IDOR).\n- Otra prueba confirma que cerrar sesión invalida el identificador anterior y bloquea el acceso posterior.",
+            "pasos": [
+              "Crea un servicio local con endpoints de registro, login, logout y consulta de notas por identificador.",
+              "Integra una biblioteca probada para hashear contraseñas y valida credenciales con comparación segura.",
+              "Emite sesiones con identificadores aleatorios criptográficos, rotación al autenticar y atributos seguros de cookie.",
+              "Agrega verificación de propiedad en el endpoint de notas y escribe pruebas para acceso anónimo, acceso ajeno y sesión cerrada.",
+              "Ejecuta la suite de pruebas y documenta en el README las decisiones de sesión y autorización tomadas."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "OWASP Cheat Sheet Series",
+              "url": "https://cheatsheetseries.owasp.org/",
+              "provider": "OWASP Foundation",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Guías «Authentication», «Password Storage», «Authorization» y «Session Management».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Recetas concretas y actualizadas para almacenar contraseñas, controlar acceso y gestionar cookies y sesiones."
+            },
+            {
+              "titulo": "OWASP Top 10:2025",
+              "url": "https://owasp.org/Top10/2025/",
+              "provider": "OWASP Foundation",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0" },
+              "roles": ["summary"],
+              "entryPoints": "Categorías A01:2025 «Broken Access Control» y A07:2025 «Authentication Failures».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Documenta los patrones reales de fallo en autorización y autenticación y cómo prevenirlos."
+            },
+            {
+              "titulo": "Stanford CS155: Computer and Network Security",
+              "url": "https://cs155.stanford.edu/",
+              "provider": "Stanford University",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Syllabus, Lecture 8 «Web Security Model» y Lecture 10 «Web Defenses» (modelo de origen y cookies seguras).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Explica el modelo de seguridad del navegador y por qué las cookies y orígenes se comportan como lo hacen."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-09-03-defensas-contra-inyecciones-xss-y-csrf",
+          "titulo": "Defensas contra inyecciones, XSS y CSRF",
+          "minutosEstimados": 90,
+          "resumen": "Las vulnerabilidades web más persistentes comparten una raíz común: mezclar instrucciones con datos proporcionados por el usuario en el mismo canal. Cuando el intérprete —una base de datos SQL, un shell del sistema o el navegador— no distingue qué escribiste tú y qué llegó desde afuera, un dato malicioso se ejecuta como código.\n\nEn la inyección SQL (SQL injection) y la inyección de comandos del sistema operativo, el error clásico es armar cadenas concatenando entradas del usuario. Intentar filtrar comillas o palabras reservadas a mano casi siempre deja huecos. La defensa estructural es separar código y datos: en SQL usa consultas parametrizadas (prepared statements), donde el motor compila la consulta fija y recibe los valores por separado; en comandos del sistema evita invocar el shell pasando una lista de argumentos (`shell=False`) o usando APIs nativas del lenguaje.\n\n```python\nimport sqlite3\n\ndef find_user_safe(conn: sqlite3.Connection, email: str):\n    # Consulta parametrizada: el motor trata email solo como dato\n    cursor = conn.execute(\n        \"SELECT id, name FROM users WHERE email = ?\",\n        (email,),\n    )\n    return cursor.fetchone()\n```\n\nEl Cross-Site Scripting (XSS) es la misma falla en el navegador: datos no confiables se insertan sin codificar en una página web y el navegador ejecuta JavaScript inyectado dentro del origen de tu aplicación. Puede llegar reflejado en un parámetro de URL, almacenado en la base de datos o inyectado en el DOM desde código cliente. La defensa principal es codificar toda salida según el contexto donde se renderiza (texto HTML, atributo, JavaScript o URL) usando plantillas con auto-escape activado y evitando inserciones de HTML crudo. Como segunda capa, una cabecera Content Security Policy (CSP) estricta restringe qué scripts puede ejecutar el navegador.\n\nEl Cross-Site Request Forgery (CSRF) funciona distinto: no inyecta código en tu sitio, sino que abusa de que el navegador envía cookies automáticamente cuando otro sitio dispara una petición hacia tu dominio. Si la operación cambia estado (transferir dinero, cambiar correo), el servidor no distingue si la acción la pidió el usuario. Se bloquea combinando cookies con `SameSite=Lax` o `Strict`, tokens anti-CSRF aleatorios ligados a la sesión que el servidor exige en cada escritura y verificación de cabeceras `Origin`.\n\nErrores típicos: validar entradas con listas negras de palabras prohibidas en lugar de parametrizar, usar métodos GET para acciones que modifican datos, y confiar en HTML sanitizado a mano con expresiones regulares.",
+          "ideasClave": [
+            "Las inyecciones ocurren cuando instrucciones y datos no confiables se mezclan en un mismo canal de texto.",
+            "Previene inyección SQL con consultas parametrizadas y comandos del SO pasando listas de argumentos sin shell.",
+            "Previene XSS con codificación sensible al contexto (auto-escape), sin HTML crudo, reforzado con una política CSP.",
+            "Previene CSRF en operaciones que cambian estado usando tokens anti-CSRF, cookies SameSite y control de Origin.",
+            "Las listas negras de caracteres siempre se evaden: separa estructuralmente código y datos."
+          ],
+          "practica": {
+            "enunciado": "Crea un laboratorio local aislado con una pequeña app web (por ejemplo en Python con Flask y SQLite, o Node con Express) que tenga tres fallos deliberados —una consulta SQL concatenada, una salida sin escapar vulnerable a XSS y un formulario sin protección CSRF—, demuestra los tres fallos con pruebas automatizadas y luego corrígelos todos verificando que las mismas pruebas queden bloqueadas.\n\n**Criterios de logro**\n- Una prueba demuestra la inyección SQL en la versión vulnerable y confirma que la versión parametrizada devuelve resultado vacío o controlado.\n- Una prueba verifica que el texto con caracteres especiales HTML queda escapado como texto plano y que la respuesta envía una cabecera CSP.\n- Una prueba confirma que una petición POST sin token anti-CSRF válido es rechazada con estado 403.\n- Ninguna corrección depende de reemplazar o borrar palabras reservadas a mano.",
+            "pasos": [
+              "Construye la versión inicial local con un buscador en SQLite, una página de comentarios y un cambio de perfil por POST.",
+              "Escribe tres pruebas automatizadas que reproduzcan el comportamiento inseguro en el entorno local.",
+              "Sustituye la consulta concatenada por una consulta parametrizada y activa el auto-escape más la cabecera CSP.",
+              "Añade generación y verificación de token anti-CSRF junto con el atributo SameSite en la cookie de sesión.",
+              "Vuelve a correr las pruebas para verificar que cada vector queda bloqueado y documenta el antes y después en el README."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "OWASP Cheat Sheet Series",
+              "url": "https://cheatsheetseries.owasp.org/",
+              "provider": "OWASP Foundation",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Guías «SQL Injection Prevention», «Cross Site Scripting Prevention» y «Cross-Site Request Forgery Prevention».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Checklists defensivos detallados para parametrizar consultas, escapar por contexto y validar tokens anti-CSRF."
+            },
+            {
+              "titulo": "OWASP Top 10:2025",
+              "url": "https://owasp.org/Top10/2025/",
+              "provider": "OWASP Foundation",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0" },
+              "roles": ["summary"],
+              "entryPoints": "Categoría A05:2025 «Injection».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Reúne los vectores modernos de inyección (SQL, comandos, plantillas y XSS) y sus controles prioritarios."
+            },
+            {
+              "titulo": "Stanford CS155: Computer and Network Security",
+              "url": "https://cs155.stanford.edu/",
+              "provider": "Stanford University",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["practice", "depth"],
+              "entryPoints": "Lecture 9 «Web Attacks», Lecture 10 «Web Defenses» y Project #2 «Web Security».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Profundiza en el mecanismo exacto de XSS, SQLi y CSRF con un proyecto práctico universitario."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-09-04-criptografia-aplicada-y-transporte-seguro-tls",
+          "titulo": "Criptografía aplicada y transporte seguro (TLS)",
+          "minutosEstimados": 90,
+          "resumen": "La regla número uno de la criptografía aplicada es clara: nunca inventes tu propio cifrado ni implementes primitivas matemáticas desde cero. Incluso algoritmos sólidos se rompen por detalles sutiles como reutilizar un nonce, usar generadores no aleatorios o filtrar información mediante tiempos de respuesta. Tu trabajo como desarrollador es elegir la herramienta estándar adecuada para cada objetivo de seguridad y usar bibliotecas modernas bien mantenidas.\n\nConviene distinguir cuatro bloques básicos. El cifrado simétrico autenticado (AEAD, como AES-GCM o ChaCha20-Poly1305) protege confidencialidad e integridad a la vez con una clave compartida y un nonce único por mensaje. La criptografía asimétrica usa pares de clave pública y privada para intercambiar claves sobre canales inseguros y emitir firmas digitales que prueban autenticidad. Los hashes criptográficos (como SHA-256) resumen datos para comprobar integridad, y HMAC combina un hash con una clave secreta para autenticar mensajes entre servicios.\n\n```python\nimport hashlib\nimport hmac\nimport secrets\n\ndef sign_payload(secret_key: bytes, payload: bytes) -> str:\n    # Firma HMAC-SHA256 para verificar integridad y autenticidad\n    return hmac.new(secret_key, payload, hashlib.sha256).hexdigest()\n\ndef verify_signature(secret_key: bytes, payload: bytes, received: str) -> bool:\n    expected = sign_payload(secret_key, payload)\n    # Comparacion en tiempo constante para evitar filtraciones por timing\n    return hmac.compare_digest(expected, received)\n\ntoken = secrets.token_urlsafe(32)  # aleatoriedad criptografica\n```\n\nTodo esto cobra vida cada vez que abres una URL con HTTPS, que es HTTP sobre TLS (Transport Layer Security). Durante el apretón de manos (handshake), el servidor presenta un certificado X.509 que vincula su dominio con su clave pública, firmado por una autoridad certificadora (CA) en la que confía tu sistema operativo o navegador. Luego ambas partes acuerdan claves efímeras de sesión mediante intercambio Diffie-Hellman (garantizando confidencialidad directa o forward secrecy: si alguien roba la clave privada del servidor en el futuro, no puede descifrar tráfico pasado). A partir de ese instante, la conexión usa cifrado simétrico autenticado rápido.\n\nEn la práctica, exige TLS 1.2 o TLS 1.3 en tus servidores, activa HSTS (HTTP Strict Transport Security) para que los navegadores rechacen descensos a HTTP plano, usa `secrets` o CSPRNG para generar tokens y nunca desactives la verificación de certificados en tus clientes HTTP, ni siquiera «temporalmente» en pruebas que acaban en producción.\n\nErrores típicos: cifrar sin autenticar (como AES-ECB o AES-CBC sin MAC), usar `random` estándar para generar claves o tokens de recuperación, comparar firmas con `==` en lugar de comparación en tiempo constante, y dejar `verify=False` en peticiones HTTPS.",
+          "ideasClave": [
+            "Nunca inventes algoritmos criptográficos: elige primitivas modernas de bibliotecas estándar según el problema.",
+            "Usa cifrado autenticado (AEAD como AES-GCM o ChaCha20-Poly1305) para garantizar confidencialidad e integridad juntas.",
+            "Genera claves y tokens solo con fuentes criptográficas seguras y compara secretos en tiempo constante.",
+            "TLS autentica al servidor con certificados X.509, negocia claves efímeras (forward secrecy) y cifra el tráfico simétricamente.",
+            "Exige TLS 1.2/1.3, activa HSTS y jamás desactives la verificación de certificados en clientes HTTP."
+          ],
+          "practica": {
+            "enunciado": "Realiza dos tareas prácticas y documéntalas en un informe (`cripto-tls.md`): primero, escribe un módulo pequeño que firme y verifique webhooks usando HMAC-SHA256 con marca temporal para rechazar repeticiones (replay) y comparación en tiempo constante; segundo, inspecciona con `openssl s_client` (o Python `ssl`) la cadena de certificados, versión de TLS y cabecera HSTS de dos sitios públicos HTTPS.\n\n**Criterios de logro**\n- Tu verificador de webhooks usa `hmac.compare_digest` (o equivalente en tiempo constante) y rechaza tanto firmas alteradas como mensajes con marca temporal vencida.\n- Incluyes pruebas unitarias para firma válida, carga modificada en un byte, firma inválida y mensaje repetido fuera de ventana.\n- El informe registra versión de TLS negociada, emisor del certificado, vigencia y presencia de HSTS para dos sitios reales.\n- Explicas en tus palabras qué protege forward secrecy y qué riesgo abre desactivar la validación de certificados.",
+            "pasos": [
+              "Implementa la función de firma y verificación HMAC-SHA256 incluyendo un timestamp en el mensaje firmado.",
+              "Escribe las pruebas automatizadas que cubren firma válida, manipulación de datos y expiración de ventana.",
+              "Inspecciona con `openssl s_client` o el módulo `ssl` de Python dos servidores HTTPS públicos y guarda los campos clave.",
+              "Consulta con una petición HEAD si ambos sitios devuelven la cabecera `Strict-Transport-Security`.",
+              "Redacta `cripto-tls.md` con las salidas observadas y las explicaciones solicitadas."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "OWASP Cheat Sheet Series",
+              "url": "https://cheatsheetseries.owasp.org/",
+              "provider": "OWASP Foundation",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Guías «Cryptographic Storage», «Transport Layer Security» y «HTTP Strict Transport Security».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Recomendaciones concretas de algoritmos vigentes, tamaños de clave y configuración segura de TLS."
+            },
+            {
+              "titulo": "OWASP Top 10:2025",
+              "url": "https://owasp.org/Top10/2025/",
+              "provider": "OWASP Foundation",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0" },
+              "roles": ["summary"],
+              "entryPoints": "Categoría A04:2025 «Cryptographic Failures».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Resume los fallos más frecuentes al cifrar datos en reposo y en tránsito y cómo evitarlos."
+            },
+            {
+              "titulo": "Stanford CS155: Computer and Network Security",
+              "url": "https://cs155.stanford.edu/",
+              "provider": "Stanford University",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Syllabus, Lecture 11 «Cryptography Overview» y Lecture 12 «HTTPS: Goals and Pitfalls».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Cubre las garantías reales de la criptografía moderna y los errores históricos más instructivos de HTTPS."
+            },
+            {
+              "titulo": "High Performance Browser Networking",
+              "url": "https://hpbn.co/",
+              "provider": "Ilya Grigorik (O'Reilly)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-ND 4.0", "sourceUrl": "https://hpbn.co/" },
+              "roles": ["depth"],
+              "entryPoints": "Capítulo «Transport Layer Security (TLS)»: handshake, forward secrecy, cadena de confianza y HSTS.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Explicación clara y visual del handshake TLS, los certificados y su impacto en el transporte web."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-09-05-dependencias-secretos-y-cadena-de-suministro-cicd",
+          "titulo": "Dependencias, secretos y cadena de suministro en CI/CD",
+          "minutosEstimados": 90,
+          "resumen": "En una aplicación moderna, a menudo más del ochenta por ciento del código que ejecutas no lo escribiste tú: llega en paquetes de npm o PyPI, dependencias transitivas, imágenes base de contenedores, acciones de CI y hasta modelos o datasets externos. Todo ese recorrido forma la cadena de suministro de software (software supply chain), un vector tan relevante que OWASP Top 10:2025 le dedicó una categoría propia: A03 Software Supply Chain Failures.\n\nLos ataques a la cadena de suministro golpean sin tocar tu código fuente: dependencias con vulnerabilidades conocidas sin actualizar, paquetes maliciosos con nombres casi idénticos a uno popular (typosquatting), cuentas comprometidas de mantenedores o scripts de instalación que roban variables de entorno al instalar. Las defensas arrancan con higiene básica: fijar versiones exactas y hashes de integridad en archivos de bloqueo (lockfiles), instalar en CI de forma reproducible (`npm ci` o equivalente), mantener un inventario de componentes (SBOM) y automatizar auditorías de vulnerabilidades conocidas.\n\nEl segundo frente crítico son los secretos: llaves de API, credenciales de base de datos y certificados privados. Jamás los guardes en el repositorio ni los imprimas en los logs; borrar un secreto en un commit posterior no lo elimina de la historia de Git. Si una clave se filtra, asúmela comprometida y rótala de inmediato. Inyecta secretos en tiempo de ejecución desde el gestor de secretos del entorno y configura escaneo automático de secretos en pre-commit y en CI.\n\nEl tercer frente es la propia tubería de CI/CD, porque suele tener permisos altos para construir y desplegar. Aplica mínimo privilegio al token automático del flujo (`permissions: contents: read`), fija las acciones de terceros por su hash SHA completo de commit en lugar de una etiqueta mutable como `v4`, evita interpolar títulos de PR o nombres de rama directamente dentro de comandos de shell (inyección de script en workflows) y, cuando despliegues a la nube, prefiere tokens efímeros emitidos por OpenID Connect (OIDC) antes que guardar llaves estáticas de larga duración.\n\nErrores típicos: dejar archivos `.env` fuera de `.gitignore`, usar imágenes base con etiqueta `:latest` sin verificar digestos, otorgar permisos de escritura globales a todos los jobs de CI, y acumular dependencias abandonadas que nadie recuerda por qué se instalaron.",
+          "ideasClave": [
+            "Tu cadena de suministro incluye paquetes transitivos, contenedores, acciones de CI y artefactos externos (OWASP A03:2025).",
+            "Usa lockfiles con versiones fijas y hashes, instala de forma reproducible y audita vulnerabilidades de manera continua.",
+            "Nunca guardes secretos en Git ni en logs; si una clave se filtra, rótala de inmediato porque la historia permanece.",
+            "Endurece tu CI/CD: permisos mínimos en tokens, acciones fijadas por SHA completo y sin interpolación insegura en shell.",
+            "Prefiere credenciales efímeras con OIDC en despliegues en lugar de llaves estáticas permanentes."
+          ],
+          "practica": {
+            "enunciado": "Audita y endurece la cadena de suministro y el flujo de CI de un repositorio propio (en Python, JavaScript u otro lenguaje) usando herramientas gratuitas. Entrega los cambios en una rama o PR junto con un resumen corto en `seguridad-cicd.md`.\n\n**Criterios de logro**\n- El repositorio usa un lockfile actualizado, `.gitignore` bloquea archivos `.env` y ejecutaste una auditoría de dependencias (`npm audit`, `pip-audit` o equivalente) documentando hallazgos.\n- Revisaste el historial con un escáner de secretos o búsqueda controlada y confirmas que no existen claves reales versionadas.\n- Tu workflow de GitHub Actions declara `permissions` explícitos de mínimo privilegio y fija las acciones externas por hash SHA completo con comentario de versión.\n- El resumen explica dos riesgos concretos evitados (por ejemplo, inyección de script en workflow o etiqueta mutable de acción).",
+            "pasos": [
+              "Verifica que el proyecto tenga archivo de bloqueo reproducible y que `.gitignore` cubra archivos de secretos locales.",
+              "Corre una herramienta gratuita de auditoría de dependencias y registra vulnerabilidades activas o dependencias sobrantes.",
+              "Escanea el repositorio buscando patrones de llaves o tokens accidentales y define cómo se inyectan los secretos en entorno.",
+              "Edita el workflow de CI para restringir `permissions`, fijar acciones de terceros por SHA y revisar interpolaciones en comandos `run`.",
+              "Documenta los hallazgos, correcciones y riesgos mitigados en `seguridad-cicd.md`."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "OWASP Top 10:2025",
+              "url": "https://owasp.org/Top10/2025/",
+              "provider": "OWASP Foundation",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0" },
+              "roles": ["summary"],
+              "entryPoints": "Categorías A03:2025 «Software Supply Chain Failures» y A08:2025 «Software or Data Integrity Failures».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Define los riesgos actuales de cadena de suministro e integridad de software y artefactos."
+            },
+            {
+              "titulo": "OWASP Cheat Sheet Series",
+              "url": "https://cheatsheetseries.owasp.org/",
+              "provider": "OWASP Foundation",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Guías «Software Supply Chain Security», «Vulnerable Dependency Management», «Secrets Management» y «CI CD Security».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Controles concretos para dependencias, manejo de secretos y endurecimiento de tuberías de compilación."
+            },
+            {
+              "titulo": "Documentación oficial de GitHub Actions",
+              "url": "https://docs.github.com/en/actions",
+              "provider": "GitHub",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY 4.0" },
+              "roles": ["practice", "depth"],
+              "entryPoints": "Sección «Security»: guías «Secrets», «GITHUB_TOKEN», «OpenID Connect», «Script injections» y «Dependency lockfiles».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Guía oficial para asegurar tokens, secretos, OIDC y prevenir inyecciones de script en workflows reales."
+            },
+            {
+              "titulo": "Stanford CS155: Computer and Network Security",
+              "url": "https://cs155.stanford.edu/",
+              "provider": "Stanford University",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Syllabus, Lecture 13 «Supply Chain Risk» y lectura de Lecture 1 «What is really going On inside your node_modules folder?».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Aborda los riesgos reales del ecosistema de paquetes y la confianza transitiva desde una perspectiva de sistemas."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

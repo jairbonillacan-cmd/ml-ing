@@ -1,0 +1,52 @@
+{
+  "verificaciones": [
+    {
+      "url": "https://cs50.harvard.edu/ai/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://cs221.stanford.edu/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200 (redirige a https://stanford-cs221.github.io/autumn2026/)",
+      "status": "verified"
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/6-034-artificial-intelligence-fall-2010/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://inst.eecs.berkeley.edu/~cs188/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://seeing-theory.brown.edu/es.html",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://huyenchip.com/2025/01/07/agents.html",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://llmagents-learning.org/sp25",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://www.promptingguide.ai/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    }
+  ]
+}

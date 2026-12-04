@@ -1,0 +1,15 @@
+{
+  "verificaciones": [
+    { "url": "https://web.stanford.edu/class/cs224n/", "verificadoEn": "2026-12-04", "metodo": "curl -sIL HTTP 200", "status": "verified" },
+    { "url": "https://hai.stanford.edu/ai-index", "verificadoEn": "2026-12-04", "metodo": "curl -sIL HTTP 200", "status": "verified" },
+    { "url": "https://academy.claude.com/", "verificadoEn": "2026-12-04", "metodo": "curl -sIL HTTP 200", "status": "verified" },
+    { "url": "https://github.com/openai/openai-cookbook", "verificadoEn": "2026-12-04", "metodo": "curl -sIL HTTP 200", "status": "verified" },
+    { "url": "https://huggingface.co/learn/smol-course", "verificadoEn": "2026-12-04", "metodo": "curl -sIL HTTP 200 (redirige a la unidad 0)", "status": "verified" },
+    { "url": "https://huggingface.co/learn/agents-course/en/unit0/introduction", "verificadoEn": "2026-12-04", "metodo": "curl -sIL HTTP 200", "status": "verified" },
+    { "url": "https://github.com/microsoft/generative-ai-for-beginners", "verificadoEn": "2026-12-04", "metodo": "curl -sIL HTTP 200", "status": "verified" },
+    { "url": "https://cheatsheetseries.owasp.org/", "verificadoEn": "2026-12-04", "metodo": "curl -sIL HTTP 200", "status": "verified" },
+    { "url": "https://owasp.org/Top10/2025/", "verificadoEn": "2026-12-04", "metodo": "curl -sIL HTTP 200 (redirige a top10.owasp.org/2025/)", "status": "verified" },
+    { "url": "https://ethics-of-ai.mooc.fi/", "verificadoEn": "2026-12-04", "metodo": "curl -sIL HTTP 200", "status": "verified" },
+    { "url": "https://web.stanford.edu/class/cs182/", "verificadoEn": "2026-12-04", "metodo": "curl -sIL HTTP 200", "status": "verified" }
+  ]
+}

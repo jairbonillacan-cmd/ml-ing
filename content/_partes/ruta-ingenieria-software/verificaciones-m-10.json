@@ -1,0 +1,40 @@
+{
+  "verificaciones": [
+    {
+      "url": "https://gfxcourses.stanford.edu/cs149/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200 (redirige a la edición fall25); WebFetch: schedule y assignments leídos para puntos de entrada",
+      "status": "verified"
+    },
+    {
+      "url": "https://www.cs.cmu.edu/~213/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://lectures.scientific-python.org/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://dlsyscourse.org/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200; WebFetch: objetivos y HW3 (backends CPU/CUDA) confirmados en la página",
+      "status": "verified"
+    },
+    {
+      "url": "https://mlsysbook.ai/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200",
+      "status": "verified"
+    }
+  ]
+}

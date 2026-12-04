@@ -1,0 +1,606 @@
+{
+  "id": "ruta-ml-ia-programadores",
+  "nombre": "ML e IA para programadores",
+  "descripcion": "De «sé programar» a «construyo y pongo en producción un sistema con machine learning»: intuiciones, matemáticas justas, ML clásico, deep learning desde el código, modelos de lenguaje, aplicaciones con LLMs, agentes y puesta en producción.",
+  "publico": "Personas que ya programan en algún lenguaje y quieren trabajar con machine learning e IA; los ejemplos usan Python.",
+  "requisitos": [
+    "Programar con soltura en algún lenguaje (idealmente Python básico)",
+    "Matemáticas de secundaria: álgebra y funciones; el resto se aprende en la ruta"
+  ],
+  "modulos": [
+    {
+      "id": "modulo-mlia-06-modelos-de-lenguaje-por-dentro",
+      "nombre": "Modelos de lenguaje por dentro",
+      "descripcion": "Al terminar entiendes cada capa de un LLM moderno y construyes un GPT pequeño que luego ajustas a una tarea: tokenización, embeddings, preentrenamiento, decodificación, ajuste fino con instrucciones, post-training con refuerzo (RLHF y DPO), modelos de razonamiento y evaluación.",
+      "temas": [
+        {
+          "id": "tema-mlia-06-01-tokenizacion",
+          "titulo": "Tokenización",
+          "minutosEstimados": 255,
+          "resumen": "Un modelo de lenguaje nunca lee caracteres ni palabras: lee secuencias de enteros llamados **tokens**. La tokenización es la frontera entre el texto humano y la red neuronal, y decide cuánto texto cabe en la ventana de contexto, cuánto cuesta cada llamada y qué errores extraños comete el modelo.\n\nDividir por caracteres da un vocabulario diminuto, pero vuelve las secuencias larguísimas y obliga a la atención a gastar capacidad deletreando. Dividir por palabras completas genera vocabularios gigantes y falla ante palabras nuevas, errores de tipeo o código. La solución estándar son las **subpalabras**, casi siempre mediante **BPE (Byte Pair Encoding)** sobre bytes UTF-8: el algoritmo parte de los 256 bytes posibles (así nunca existe un texto «fuera de vocabulario») y fusiona iterativamente el par adyacente más frecuente en el corpus hasta alcanzar el tamaño de vocabulario deseado, típicamente entre 32 000 y 128 000 tokens.\n\n```python\nfrom collections import Counter\n\ndef merge_most_frequent(ids, new_id):\n    # cuenta pares adyacentes y elige el mas frecuente\n    pairs = Counter(zip(ids, ids[1:]))\n    top_pair, _ = pairs.most_common(1)[0]\n    merged, i = [], 0\n    while i < len(ids):\n        if i + 1 < len(ids) and (ids[i], ids[i + 1]) == top_pair:\n            merged.append(new_id)  # fusiona el par en un token nuevo\n            i += 2\n        else:\n            merged.append(ids[i])\n            i += 1\n    return merged, top_pair\n```\n\nAdemás del vocabulario aprendido, el tokenizador añade **tokens especiales** que delimitan documentos o turnos de conversación (inicio, fin de texto, roles de chat). Un detalle sutil es la pre-tokenización con expresiones regulares, que evita fusionar signos de puntuación con palabras o espacios al final de una palabra con el inicio de la siguiente.\n\nMuchos comportamientos raros de los LLMs vienen de aquí, no del Transformer: contar letras dentro de una palabra es difícil porque el modelo recibe un solo ID por palabra entera; los números se parten en bloques irregulares y estorban a la aritmética; y si el tokenizador se entrenó mayormente en inglés, el mismo texto en español consume más tokens, cuesta más y acorta la ventana efectiva.\n\nQué sigue: un ID de token es solo un número entero sin geometría; en el siguiente tema verás cómo la red lo convierte en un vector denso que captura significado.",
+          "ideasClave": [
+            "Un LLM nunca procesa texto crudo: el tokenizador traduce cadenas a enteros y viceversa.",
+            "BPE sobre bytes UTF-8 equilibra longitud de secuencia y tamaño de vocabulario sin dejar textos fuera de vocabulario.",
+            "Los tokens especiales marcan fronteras de documentos y turnos de conversación.",
+            "Muchos fallos aparentes del modelo —contar letras, aritmética o espacios finales— son artefactos de la tokenización.",
+            "Un tokenizador entrenado sobre todo en inglés fragmenta más el español, encareciendo cada consulta y reduciendo el contexto efectivo."
+          ],
+          "practica": {
+            "enunciado": "Implementa un tokenizador BPE mínimo sobre bytes UTF-8 en un notebook de Colab, sin librerías de tokenización para el núcleo. Entrénalo con 200 fusiones sobre un texto abierto en español (por ejemplo, un capítulo de dominio público de Proyecto Gutenberg) y compara su tasa de compresión en bytes por token contra un tokenizador moderno de `tiktoken` en un párrafo equivalente en español y otro en inglés.\n\n**Criterios de logro**\n\n- `decode(encode(texto)) == texto` se cumple exactamente en 5 pruebas con tildes, eñes, emojis y código Python.\n- Reportas el tamaño del vocabulario y la tasa de compresión (bytes por token) en español antes y después de las 200 fusiones.\n- Comparas en una lista cuántos tokens usa `tiktoken` para el mismo párrafo en español frente a inglés.\n- Explicas en dos líneas por qué un número de diez dígitos se parte en varios tokens.",
+            "pasos": [
+              "Descarga un fragmento de texto abierto en español y conviértelo a una lista de bytes UTF-8.",
+              "Implementa el conteo de pares adyacentes y la función de fusión iterativa hasta completar 200 fusiones.",
+              "Escribe las funciones de codificación y decodificación y verifica ida y vuelta exacta en 5 casos difíciles.",
+              "Mide los bytes por token de tu tokenizador y compáralos con tiktoken en un párrafo en español y su traducción al inglés.",
+              "Anota tus hallazgos y la explicación sobre la segmentación de números."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Neural Networks: Zero to Hero",
+              "url": "https://karpathy.ai/zero-to-hero.html",
+              "provider": "Andrej Karpathy",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["practice", "summary"],
+              "entryPoints": "Lección «Let's build the GPT Tokenizer»: implementación completa de BPE sobre bytes UTF-8 y sus trampas reales.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Los videos no declaran licencia; el código asociado en GitHub es MIT.",
+              "idioma": "en",
+              "descripcion": "La explicación práctica de referencia sobre cómo se construye un tokenizador BPE moderno y por qué causa tantos fallos en LLMs."
+            },
+            {
+              "titulo": "LLMs-from-scratch",
+              "url": "https://github.com/rasbt/LLMs-from-scratch",
+              "provider": "Sebastian Raschka",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "Apache 2.0", "sourceUrl": "https://github.com/rasbt/LLMs-from-scratch/blob/main/LICENSE.txt" },
+              "roles": ["practice", "summary"],
+              "entryPoints": "Capítulo 2 («Working with Text Data»): de texto crudo a tokens con BPE y ventanas deslizantes.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Notebooks ejecutables paso a paso para conectar el tokenizador con el DataLoader de entrenamiento en PyTorch."
+            },
+            {
+              "titulo": "Stanford CS336: Language Modeling from Scratch",
+              "url": "https://cs336.stanford.edu/",
+              "provider": "Stanford University (Tatsunori Hashimoto y Percy Liang)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Clase de tokenización y Assignment 1 (sección de BPE): eficiencia en memoria, pre-tokenización y diseño a escala.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "La web del curso no declara licencia; las asignaciones en GitHub usan licencia permisiva de Stanford (MIT).",
+              "idioma": "en",
+              "descripcion": "Profundización universitaria de alto rigor sobre cómo entrenar un tokenizador BPE rápido sobre corpus grandes."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-06-02-embeddings",
+          "titulo": "Embeddings y representaciones",
+          "minutosEstimados": 240,
+          "resumen": "Un ID de token es una etiqueta arbitraria: que «perro» sea el 4012 y «gato» el 917 no dice nada sobre su parecido. La capa de **embeddings** convierte cada ID entero en un vector denso de números reales (de cientos o miles de dimensiones) que la red ajusta durante el entrenamiento. En PyTorch, `nn.Embedding` no es magia: es una tabla de búsqueda diferenciable de forma `(vocab_size, embed_dim)` cuya fila `i` corresponde al vector del token `i`.\n\nLo que vuelve útil a esa tabla es la **hipótesis distribucional**: palabras que aparecen en contextos similares reciben gradientes similares y terminan cerca en el espacio vectorial. Esa cercanía suele medirse con la **similitud coseno**, que compara el ángulo entre dos vectores sin importar su magnitud y da un valor entre -1 y 1.\n\nConviene distinguir dos generaciones de representaciones. Los **embeddings estáticos** (como Word2Vec o GloVe) asignan un único vector fijo a cada palabra: «banco» tiene el mismo vector hables de finanzas o de una plaza. En un Transformer, en cambio, la tabla de entrada produce un punto de partida que se combina con la información de posición (embeddings posicionales aprendidos o rotaciones como **RoPE** aplicadas dentro de la atención) y cada capa de auto-atención recalcula el vector según todo el contexto: así nacen las **representaciones contextuales**.\n\n```python\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\n\ntoken_emb = nn.Embedding(num_embeddings=1000, embedding_dim=64)\npos_emb = nn.Embedding(num_embeddings=128, embedding_dim=64)\n\ntoken_ids = torch.tensor([[12, 45, 7]])           # lote de 1 secuencia\npositions = torch.arange(token_ids.shape[1])\nx = token_emb(token_ids) + pos_emb(positions)     # representacion de entrada\n\nsim = F.cosine_similarity(x[0, 0], x[0, 1], dim=0)  # angulo entre dos tokens\n```\n\nEn muchos modelos de lenguaje, la matriz de embeddings de entrada se comparte con la capa lineal final que proyecta de vuelta al vocabulario (**weight tying**), ahorrando millones de parámetros y mejorando la generalización.\n\nErrores típicos: confundir los embeddings internos de tokens de un LLM con los **embeddings de documentos** entrenados específicamente con aprendizaje contrastivo para búsqueda semántica (que usarás en RAG en el módulo siguiente), olvidar que los embeddings heredan sesgos del corpus de entrenamiento, y comparar vectores con distancia euclidiana sin normalizarlos antes. Con tokens y vectores listos, ya tienes todo lo que entra al Transformer en el preentrenamiento.",
+          "ideasClave": [
+            "Una capa de embeddings es una tabla de búsqueda aprendible que transforma cada ID entero en un vector denso.",
+            "Tokens que aparecen en contextos similares acaban cerca en el espacio vectorial; la similitud coseno mide ese ángulo.",
+            "Los embeddings estáticos dan un solo vector por palabra; un Transformer construye representaciones contextuales capa a capa.",
+            "La señal posicional —sumada a la entrada o rotada en la atención con RoPE— aporta el orden que la atención no trae de fábrica.",
+            "Los embeddings de tokens dentro de un LLM cumplen un rol distinto al de los modelos de embeddings entrenados para búsqueda semántica."
+          ],
+          "practica": {
+            "enunciado": "Explora representaciones contextuales reales en un notebook de Colab usando un modelo abierto pequeño de Hugging Face (por ejemplo, un encoder multilingüe ligero o un modelo de `sentence-transformers` gratuito). Redacta 15 frases en español divididas en 3 temas distintos, incluyendo sinónimos y dos palabras polisémicas (como «banco» o «planta») en sentidos opuestos. Calcula sus embeddings, arma la matriz de similitud coseno y proyéctalos a 2D con PCA.\n\n**Criterios de logro**\n\n- El notebook corre de principio a fin en Colab sin GPU dedicada ni APIs de pago.\n- Muestras los pares de frases más cercanos y más lejanos según la similitud coseno.\n- El gráfico 2D con PCA separa visiblemente los tres temas con etiquetas legibles.\n- Verificas que los dos sentidos de una palabra polisémica producen vectores distintos según su contexto y lo comentas en tres líneas.",
+            "pasos": [
+              "Instala transformers o sentence-transformers en Colab y carga un modelo multilingüe abierto pequeño.",
+              "Escribe las 15 frases en español cubriendo 3 temas, sinónimos y usos distintos de palabras polisémicas.",
+              "Extrae el vector de cada frase (normalizado) y calcula la matriz de similitud coseno de 15 por 15.",
+              "Aplica PCA a 2 dimensiones con scikit-learn y grafica los puntos coloreados por tema.",
+              "Inspecciona los pares más cercanos, las palabras polisémicas y redacta tu análisis final."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Speech and Language Processing",
+              "url": "https://web.stanford.edu/~jurafsky/slp3/",
+              "provider": "Dan Jurafsky y James H. Martin",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Capítulos de semántica vectorial, embeddings y representaciones contextuales en Transformers.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Sin licencia formal; los autores autorizan usar los borradores de capítulos y diapositivas libremente.",
+              "idioma": "en",
+              "descripcion": "Explicación rigurosa y actualizada (borrador de agosto de 2026) desde la hipótesis distribucional hasta embeddings en Transformers."
+            },
+            {
+              "titulo": "Stanford CS224N: Natural Language Processing with Deep Learning",
+              "url": "https://web.stanford.edu/class/cs224n/",
+              "provider": "Stanford University",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Clases iniciales sobre word vectors y el salto hacia representaciones contextuales.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Las clases clásicas de Stanford que explican por qué funciona la geometría de embeddings y sus limitaciones."
+            },
+            {
+              "titulo": "LLMs-from-scratch",
+              "url": "https://github.com/rasbt/LLMs-from-scratch",
+              "provider": "Sebastian Raschka",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "Apache 2.0", "sourceUrl": "https://github.com/rasbt/LLMs-from-scratch/blob/main/LICENSE.txt" },
+              "roles": ["practice"],
+              "entryPoints": "Capítulo 2 (secciones finales): creación de token embeddings, embeddings posicionales y ensamblado de entradas.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Código directo en PyTorch para pasar de IDs de tokens a tensores listos para el primer bloque Transformer."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-06-03-preentrenamiento",
+          "titulo": "Preentrenamiento de un modelo de lenguaje",
+          "minutosEstimados": 300,
+          "resumen": "Un **modelo base** nace de una tarea sorprendentemente simple: **modelado de lenguaje causal**, predecir el siguiente token dada la secuencia anterior. No necesita etiquetas hechas a mano porque el propio texto es la supervisión (**aprendizaje autosupervisado**): en una ventana de `L` tokens, la entrada son las posiciones `0..L-2` y los objetivos son `1..L-1`. Gracias a la máscara causal del Transformer, en un solo forward calculas la pérdida de **entropía cruzada** (cross-entropy) para todas las posiciones en paralelo.\n\n```python\nimport torch\nimport torch.nn.functional as F\n\n# sequence tiene forma (batch_size, seq_len + 1)\ninputs = sequence[:, :-1]                   # prefijos de entrada\ntargets = sequence[:, 1:]                   # siguiente token en cada posicion\nlogits = model(inputs)                      # forma (batch_size, seq_len, vocab)\n\nloss = F.cross_entropy(\n    logits.reshape(-1, logits.size(-1)),    # aplana lote y posiciones\n    targets.reshape(-1),\n)\nperplexity = torch.exp(loss)                # cuantas opciones duda en promedio\n```\n\nLa métrica natural de esta etapa es la **perplejidad** (`exp(loss)`): si vale 10, la incertidumbre promedio del modelo equivale a elegir entre 10 tokens igual de probables. Minimizarla sobre billones de tokens de texto web, libros y código fuerza a los pesos a comprimir gramática, relaciones factuales y patrones de razonamiento.\n\nDos pilares sostienen el preentrenamiento a escala real. El primero son los **datos**: recolectar web cruda (como Common Crawl) no alcanza; filtrar basura, eliminar duplicados exactos y cercanos, y balancear dominios suele impactar más que retocar la arquitectura. El segundo son las **leyes de escalado (scaling laws)**: la pérdida desciende de forma predecible al crecer cómputo, parámetros y tokens en proporción equilibrada; la referencia de Chinchilla mostró que muchos modelos tempranos estaban subentrenados en datos, y hoy también se sobreentrena deliberadamente modelos pequeños para abaratar la inferencia.\n\nEn el bucle de entrenamiento mandan los detalles de estabilidad: calentamiento inicial (**warmup**) y decaimiento coseno de la tasa de aprendizaje, recorte de gradientes (**gradient clipping**) para frenar picos bruscos de pérdida y precisión mixta (`bfloat16`) para multiplicar velocidad y ahorrar VRAM.\n\nLímite clave: un modelo recién preentrenado es un completador de documentos, no un asistente útil; si le haces una pregunta, puede responder con otra pregunta. Además, primero hay que decidir cómo extraer texto de sus probabilidades: ese es el tema de decodificación que sigue.",
+          "ideasClave": [
+            "El preentrenamiento es autosupervisado: desplazar la secuencia un token crea millones de pares entrada-objetivo sin etiquetas humanas.",
+            "La máscara causal permite entrenar todas las posiciones de una ventana en paralelo con entropía cruzada.",
+            "La perplejidad es exp(loss) y mide entre cuántas opciones igualmente probables duda el modelo en cada paso.",
+            "Las leyes de escalado vinculan parámetros, datos y cómputo; además, filtrar y deduplicar los datos pesa tanto como la arquitectura.",
+            "Un modelo base continúa texto plausible, no sigue instrucciones: convertirlo en asistente exige post-training."
+          ],
+          "practica": {
+            "enunciado": "Construye y preentrena un GPT causal pequeño desde cero en PyTorch (tokenizador simple o BPE, embeddings, 2 a 4 bloques Transformer con máscara causal y cabeza lineal) sobre un corpus de texto abierto en Colab usando la GPU gratuita T4. Registra la pérdida y la perplejidad de entrenamiento y validación durante el proceso, añade warmup y recorte de gradientes, y guarda el checkpoint final para inspeccionar su generación.\n\n**Criterios de logro**\n\n- El notebook corre completo en Colab T4 con semillas fijas y separa el corpus en entrenamiento y validación.\n- El modelo implementa máscara causal, warmup de tasa de aprendizaje y `clip_grad_norm_`.\n- La pérdida y la perplejidad de validación bajan de forma sostenida respecto a la inicialización aleatoria (pérdida inicial cercana a `ln(vocab_size)`).\n- Guardas un checkpoint reproducible y muestras 3 continuaciones generadas antes y después del entrenamiento.",
+            "pasos": [
+              "Carga un corpus de texto abierto y construye el pipeline de ventanas desplazadas en entrenamiento y validación.",
+              "Ensambla el modelo GPT pequeño en PyTorch con embeddings, bloques Transformer causales y proyección final al vocabulario.",
+              "Comprueba antes de entrenar que la pérdida inicial ronda el logaritmo natural del tamaño del vocabulario.",
+              "Entrena con AdamW, warmup más decaimiento coseno y recorte de gradientes, registrando pérdida y perplejidad cada N pasos.",
+              "Guarda el checkpoint y compara tres continuaciones generadas al inicio frente al final del entrenamiento."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "LLMs-from-scratch",
+              "url": "https://github.com/rasbt/LLMs-from-scratch",
+              "provider": "Sebastian Raschka",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "Apache 2.0", "sourceUrl": "https://github.com/rasbt/LLMs-from-scratch/blob/main/LICENSE.txt" },
+              "roles": ["practice", "summary"],
+              "entryPoints": "Capítulos 4 y 5: implementación completa de la arquitectura GPT y bucle de preentrenamiento en PyTorch.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El código de referencia capítulo por capítulo para construir y preentrenar un GPT desde cero en PyTorch."
+            },
+            {
+              "titulo": "Neural Networks: Zero to Hero",
+              "url": "https://karpathy.ai/zero-to-hero.html",
+              "provider": "Andrej Karpathy",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["practice", "summary"],
+              "entryPoints": "Lección «Let's build GPT: from scratch, in code, spelled out»: construcción completa y entrenamiento en vivo.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Los videos no declaran licencia; el código del repositorio asociado es MIT.",
+              "idioma": "en",
+              "descripcion": "Clase en video escribiendo cada línea de un GPT pequeño desde cero, ideal para acompañar la práctica."
+            },
+            {
+              "titulo": "Stanford CS336: Language Modeling from Scratch",
+              "url": "https://cs336.stanford.edu/",
+              "provider": "Stanford University (Tatsunori Hashimoto y Percy Liang)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Clases sobre arquitectura, leyes de escalado, datos de Common Crawl y Assignment 1 (Basics).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "La web del curso no declara licencia; las asignaciones en GitHub usan licencia permisiva de Stanford (MIT).",
+              "idioma": "en",
+              "descripcion": "Profundización técnica sobre todo lo que separa un juguete didáctico de un preentrenamiento moderno a escala."
+            },
+            {
+              "titulo": "Charlas de Andrej Karpathy sobre LLMs",
+              "url": "https://karpathy.ai/",
+              "provider": "Andrej Karpathy",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary"],
+              "entryPoints": "«Deep Dive into LLMs like ChatGPT» (2025): primera sección sobre datos de internet y entrenamiento del modelo base.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Panorama claro y actual del pipeline completo de preentrenamiento y del comportamiento de un modelo base."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-06-04-decodificacion",
+          "titulo": "Decodificación y generación de texto",
+          "minutosEstimados": 240,
+          "resumen": "Un modelo de lenguaje no devuelve una palabra: en cada paso produce un vector de puntuaciones crudas (**logits**), una por cada token del vocabulario. Al aplicar `softmax` obtienes una distribución de probabilidad; la **decodificación** es la regla que elige el siguiente token, lo añade al contexto y repite el ciclo hasta emitir un token de fin o agotar el presupuesto.\n\nLas estrategias clásicas resuelven el equilibrio entre fidelidad y variedad:\n\n- **Greedy decoding**: escoge siempre el token de máxima probabilidad (`argmax`). Es simple y rápido, pero suele caer en frases genéricas y bucles repetitivos.\n- **Beam search**: mantiene los `k` caminos parciales de mayor probabilidad acumulada. Funciona bien en traducción o transcripción, donde hay pocas salidas correctas, pero en texto abierto produce respuestas sosas.\n- **Muestreo con temperatura**: divide los logits por `T` antes del `softmax`. Con `T` menor a 1 la distribución se afila y el modelo se vuelve más conservador; con `T` mayor a 1 se aplana y gana diversidad a costa de más errores.\n- **Top-k y Top-p (nucleus sampling)**: podan la cola larga de tokens absurdos antes de muestrear. Top-k conserva los `k` candidatos mejores; top-p conserva el conjunto mínimo cuya probabilidad acumulada llega a `p` (por ejemplo 0.9), adaptándose si el modelo está muy seguro o muy incierto.\n\n```python\nimport torch\nimport torch.nn.functional as F\n\ndef sample_next_token(logits, temperature=0.8, top_k=40):\n    if temperature <= 0:\n        return torch.argmax(logits, dim=-1, keepdim=True)  # decodificacion greedy\n    scaled = logits / temperature\n    if top_k is not None:\n        values, _ = torch.topk(scaled, k=top_k)\n        cutoff = values[..., -1, None]\n        scaled = torch.where(scaled < cutoff, float('-inf'), scaled)  # poda la cola\n    probs = F.softmax(scaled, dim=-1)\n    return torch.multinomial(probs, num_samples=1)         # muestrea un token\n```\n\nEn generación real hay una optimización indispensable: el **KV cache**. Como la atención causal solo depende de tokens previos, recalcular las claves (`keys`) y valores (`values`) de todo el prefijo en cada nuevo token sería cuadrático; guardarlos en memoria vuelve cada paso lineal y hace viable el streaming en tiempo real, a cambio de que el KV cache se vuelva uno de los mayores consumidores de VRAM en producción.\n\nErrores típicos: asumir que temperatura 0 garantiza salidas idénticas bit a bit en GPU (el paralelismo en punto flotante puede variar el desempate), combinar temperatura muy alta sin top-p o top-k, y dejar que una generación sin límite de tokens consuma todo el presupuesto. Con la generación controlada, el paso siguiente es enseñar al modelo a responder instrucciones en vez de limitarse a continuar texto.",
+          "ideasClave": [
+            "El modelo produce logits sobre todo el vocabulario; la estrategia de decodificación decide cómo elegir el siguiente token.",
+            "Greedy y beam search maximizan probabilidad local o acumulada, pero tienden a repetir o sonar monótonos en texto abierto.",
+            "La temperatura escala los logits antes del softmax; top-k y top-p recortan la cola de tokens improbables antes de muestrear.",
+            "Top-p (nucleus sampling) adapta cuántos candidatos mantiene según la incertidumbre del modelo en cada paso.",
+            "El KV cache evita recalcular el prefijo en cada token generado y explica por qué la VRAM limita el largo de contexto en inferencia."
+          ],
+          "practica": {
+            "enunciado": "Implementa desde cero en PyTorch tres decodificadores —greedy, muestreo con temperatura más top-k, y top-p (nucleus sampling)— sobre un modelo causal pequeño abierto de Hugging Face (por ejemplo `gpt2` o el mini-GPT del tema anterior) en Colab. Genera continuaciones sobre los mismos 3 prompts con 5 configuraciones distintas y mide además la velocidad de generación con y sin KV cache (`use_cache=True` frente a `False`).\n\n**Criterios de logro**\n\n- Los tres decodificadores están implementados por ti sobre los logits del modelo, sin delegar el algoritmo a `generate()`.\n- Reportas una métrica de diversidad (por ejemplo proporción de bigramas o trigramas únicos) para las 5 configuraciones.\n- Mides y comparas milisegundos por token con y sin KV cache en secuencias de al menos 150 tokens.\n- Redactas una conclusión breve: qué combinación funciona mejor para extracción factual y cuál para texto creativo.",
+            "pasos": [
+              "Carga un modelo causal pequeño en Colab y escribe un bucle manual de generación token a token.",
+              "Implementa greedy, temperatura con top-k y top-p sobre el vector de logits de cada paso.",
+              "Corre 5 configuraciones (incluyendo greedy y temperaturas baja y alta) sobre los mismos 3 prompts con semilla fija.",
+              "Calcula la proporción de n-gramas únicos en cada salida para cuantificar repetición y diversidad.",
+              "Mide el tiempo por token activando y desactivando el KV cache en secuencias largas y escribe tus conclusiones."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Speech and Language Processing",
+              "url": "https://web.stanford.edu/~jurafsky/slp3/",
+              "provider": "Dan Jurafsky y James H. Martin",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Sección de decodificación y muestreo (greedy, beam search, temperatura, top-k y top-p) en el capítulo de Large Language Models.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Sin licencia formal; los autores permiten usar los borradores libremente para estudio y docencia.",
+              "idioma": "en",
+              "descripcion": "Formulación clara y precisa de todas las estrategias de decodificación y sus compromisos entre calidad y diversidad."
+            },
+            {
+              "titulo": "LLMs-from-scratch",
+              "url": "https://github.com/rasbt/LLMs-from-scratch",
+              "provider": "Sebastian Raschka",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "Apache 2.0", "sourceUrl": "https://github.com/rasbt/LLMs-from-scratch/blob/main/LICENSE.txt" },
+              "roles": ["practice", "summary"],
+              "entryPoints": "Capítulo 5 (estrategias de decodificación: temperatura y top-k) y notebooks suplementarios sobre KV cache.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Implementación limpia en PyTorch de muestreo y KV cache directamente sobre el modelo GPT del curso."
+            },
+            {
+              "titulo": "Hugging Face LLM Course",
+              "url": "https://huggingface.co/learn/llm-course",
+              "provider": "Hugging Face",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "Apache 2.0", "sourceUrl": "https://github.com/huggingface/llm-course/blob/main/LICENSE" },
+              "roles": ["practice"],
+              "entryPoints": "Capítulos iniciales sobre generación con Transformers y control de parámetros de decodificación.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Referencia práctica para contrastar tu implementación manual con las utilidades estándar del ecosistema Hugging Face."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-06-05-ajuste-fino-con-instrucciones",
+          "titulo": "Ajuste fino con instrucciones (SFT y LoRA)",
+          "minutosEstimados": 300,
+          "resumen": "Un modelo recién preentrenado imita internet: si le escribes una pregunta, puede continuar con otra pregunta parecida en lugar de responderte. El **ajuste fino supervisado con instrucciones (SFT)** convierte ese completador en un asistente usando exactamente la misma pérdida de siguiente token, pero sobre ejemplos formateados como diálogo (sistema, usuario, asistente) con una **plantilla de chat** fija.\n\nUn detalle crítico de implementación: la pérdida se calcula **solo sobre los tokens de la respuesta del asistente**. Los tokens de la instrucción se enmascaran (en PyTorch se marcan con `-100`, valor que `cross_entropy` ignora por defecto) para no desperdiciar capacidad memorizando preguntas. Además, en SFT manda la calidad sobre el volumen: unos pocos miles de ejemplos limpios, diversos y verificados suelen superar a cientos de miles ruidosos, porque el conocimiento general ya vino del preentrenamiento; SFT moldea el formato, el tono y el patrón de respuesta.\n\nActualizar todos los pesos de un LLM exige guardar parámetros, gradientes y estados del optimizador en GPU, y aumenta el riesgo de **olvido catastrófico** (perder habilidades previas). Los métodos **PEFT** (Parameter-Efficient Fine-Tuning), en especial **LoRA (Low-Rank Adaptation)**, congelan las matrices originales `W` y entrenan en paralelo dos matrices pequeñas `A` y `B` de rango bajo `r` (por ejemplo 8 o 16) cuyo producto `B @ A` se suma a la salida. Así entrenas menos del 1 % de los parámetros; combinado con pesos base cuantizados a 4 bits (**QLoRA**), puedes ajustar un modelo útil en la GPU gratuita de Colab.\n\n```python\nfrom peft import LoraConfig\n\n# mascara de etiquetas: ignora el prompt (-100) y entrena solo la respuesta\nlabels = [-100] * len(prompt_ids) + answer_ids\n\nlora_config = LoraConfig(\n    r=16,                                        # rango bajo de las matrices A y B\n    lora_alpha=32,                               # factor de escala del adaptador\n    target_modules=['q_proj', 'v_proj'],         # capas de atencion adaptadas\n    lora_dropout=0.05,\n    task_type='CAUSAL_LM',\n)\n```\n\nErrores típicos: olvidar la máscara sobre el prompt, usar en inferencia una plantilla de chat distinta a la del entrenamiento (rompe los tokens de fin de turno), entrenar demasiadas épocas hasta sobreajustar el dataset pequeño, y lanzar un SFT cuando un buen prompt o RAG resolvían el problema más barato. Regla práctica: usa SFT para fijar formato, estilo o dominio estable, no para actualizar hechos que cambian cada semana. Lo que SFT no resuelve bien —elegir entre respuestas igualmente plausibles según preferencias— lo aborda el post-training con refuerzo.",
+          "ideasClave": [
+            "SFT usa la misma pérdida de siguiente token que el preentrenamiento, pero sobre diálogos formateados con una plantilla de chat.",
+            "La pérdida de SFT debe enmascarar el prompt (-100 en PyTorch) para entrenar solo los tokens de la respuesta del asistente.",
+            "En SFT la limpieza y diversidad del dataset pesan más que el volumen: el conocimiento ya está en el modelo base.",
+            "LoRA congela el modelo base y entrena adaptadores de rango bajo, reduciendo drásticamente VRAM y riesgo de olvido catastrófico.",
+            "Usa SFT para estilo, formato o dominio especializado; para información que cambia a menudo, conviene más prompting o RAG."
+          ],
+          "practica": {
+            "enunciado": "Ajusta un modelo abierto pequeño (0.5B a 1.5B parámetros, como SmolLM2 o Qwen) en Colab con GPU gratuita T4 usando LoRA (`peft` y `trl`). Prepara 100 a 300 instrucciones en español para extraer campos en JSON desde notas breves, verifica el enmascaramiento del prompt y evalúa antes y después en 20 casos apartados.\n\n**Criterios de logro**\n\n- El entrenamiento corre completo en Colab T4 e imprime el porcentaje de parámetros entrenables (menor al 5 %).\n- Compruebas en un ejemplo impreso que el prompt lleva `-100` en las etiquetas y la respuesta no.\n- La pérdida de validación baja y los 20 casos de prueba mejoran en formato válido frente al modelo base.\n- Guardas solo el adaptador LoRA y verificas que recargado reproduce las mismas salidas.",
+            "pasos": [
+              "Construye o cura un conjunto limpio de 100 a 300 pares instrucción-respuesta en español y separa 20 para prueba.",
+              "Formatea los ejemplos con la plantilla de chat oficial del modelo elegido y verifica que los tokens del prompt queden enmascarados.",
+              "Evalúa el modelo base sobre los 20 casos de prueba para fijar tu línea base de formato y acierto.",
+              "Configura LoRA con peft y entrena con SFTTrainer de trl por pocas épocas monitoreando la pérdida de validación.",
+              "Guarda el adaptador, recárgalo sobre el modelo base y compara los 20 resultados contra la línea base."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Hugging Face LLM Course",
+              "url": "https://huggingface.co/learn/llm-course",
+              "provider": "Hugging Face",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "Apache 2.0", "sourceUrl": "https://github.com/huggingface/llm-course/blob/main/LICENSE" },
+              "roles": ["practice", "summary"],
+              "entryPoints": "Capítulo 11 (Fine-tuning de LLMs con SFT, plantillas de chat y LoRA) y capítulo 10 (curación de datasets).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Recorrido práctico actualizado sobre SFT, LoRA y preparación de datos con las librerías estándar de Hugging Face."
+            },
+            {
+              "titulo": "LLMs-from-scratch",
+              "url": "https://github.com/rasbt/LLMs-from-scratch",
+              "provider": "Sebastian Raschka",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "Apache 2.0", "sourceUrl": "https://github.com/rasbt/LLMs-from-scratch/blob/main/LICENSE.txt" },
+              "roles": ["practice", "summary"],
+              "entryPoints": "Capítulo 7 («Fine-tuning to Follow Instructions») y apéndice de LoRA implementado desde cero en PyTorch.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Muestra sin cajas negras cómo funcionan el formateo de instrucciones, el enmascaramiento de pérdida y las matrices LoRA."
+            },
+            {
+              "titulo": "Hugging Face: a smol course",
+              "url": "https://huggingface.co/learn/smol-course/en/unit0/1",
+              "provider": "Hugging Face",
+              "kind": "interactive",
+              "access": "free-account",
+              "license": { "spdx": "Apache 2.0", "sourceUrl": "https://github.com/huggingface/smol-course/blob/main/LICENSE" },
+              "roles": ["practice"],
+              "entryPoints": "Unit 1 (Instruction Tuning): práctica de SFT y LoRA sobre modelos pequeños con TRL.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Laboratorio concreto enfocado en ajustar modelos pequeños que caben en una sola GPU."
+            },
+            {
+              "titulo": "The Little Book of Deep Learning",
+              "url": "https://fleuret.org/lbdl/",
+              "provider": "François Fleuret (Universidad de Ginebra)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC no comercial", "sourceUrl": "https://fleuret.org/lbdl/" },
+              "roles": ["depth"],
+              "entryPoints": "Sección de métodos de bajo recurso: adaptadores de bajo rango (LoRA) y cuantización.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Síntesis matemática breve y clara de por qué funcionan las actualizaciones de bajo rango y la cuantización."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-06-06-post-training-con-refuerzo",
+          "titulo": "Post-training con refuerzo (RLHF y DPO)",
+          "minutosEstimados": 285,
+          "resumen": "SFT enseña al modelo a imitar respuestas buenas, pero imitar demostraciones tiene un techo: para una persona suele ser mucho más fácil comparar dos respuestas y elegir la mejor que redactar la respuesta perfecta, y además SFT nunca penaliza de forma explícita salidas halagadoras, inseguras o imprecisas. El **alineamiento por preferencias** resuelve ese hueco en dos familias principales: **RLHF** clásico y **DPO**.\n\n**RLHF (Reinforcement Learning from Human Feedback)** separa el problema en tres pasos. Primero se recolectan ternas `(prompt, elegida, rechazada)` donde evaluadores comparan dos respuestas del modelo. Segundo se entrena un **modelo de recompensa** (reward model) que asigna un puntaje escalar mayor a la respuesta elegida que a la rechazada. Tercero se optimiza la política del LLM con aprendizaje por refuerzo (clásicamente **PPO**) para maximizar esa recompensa, sumando una **penalización de divergencia KL** respecto al modelo SFT congelado para evitar que el modelo se degrade o explote defectos del evaluador.\n\n**DPO (Direct Preference Optimization)** simplifica radicalmente ese pipeline: demuestra que se puede eliminar el modelo de recompensa explícito y el bucle costoso de PPO optimizando directamente el LLM sobre los pares `(elegida, rechazada)`. La pérdida compara cuánto sube la probabilidad relativa de la respuesta elegida frente a la rechazada respecto del modelo de referencia, regulado por el hiperparámetro `beta`.\n\n```python\nimport torch.nn.functional as F\n\ndef dpo_loss(logp_chosen, logp_rejected, ref_chosen, ref_rejected, beta=0.1):\n    # margen de log-razon entre la politica actual y el modelo de referencia\n    chosen_reward = beta * (logp_chosen - ref_chosen)\n    rejected_reward = beta * (logp_rejected - ref_rejected)\n    # maximiza la ventaja de la respuesta elegida sobre la rechazada\n    return -F.logsigmoid(chosen_reward - rejected_reward).mean()\n```\n\nDPO es mucho más estable y barato que PPO, pero es **offline**: aprende de pares ya recolectados, mientras que los métodos online de RL generan muestras nuevas conforme mejora la política y suelen rendir más cuando se dispone de buena señal de recompensa.\n\nRiesgos típicos de esta etapa: el **reward hacking** (el modelo descubre atajos como alargar respuestas o adular al usuario para inflar el puntaje sin ser más veraz), un `beta` o penalización KL demasiado débil que colapsa la coherencia del idioma, y heredar sesgos de los anotadores. Qué sigue: qué ocurre cuando la recompensa deja de ser preferencia subjetiva y pasa a ser un verificador objetivo; así nacen los modelos de razonamiento.",
+          "ideasClave": [
+            "Comparar dos respuestas es más fácil y escalable que redactar demostraciones perfectas; además permite penalizar fallos explícitamente.",
+            "RLHF clásico entrena un modelo de recompensa con pares de preferencias y optimiza el LLM con RL (como PPO) sujeto a una penalización KL.",
+            "La penalización KL mantiene la política cerca del modelo SFT de referencia para frenar el colapso del lenguaje y el reward hacking.",
+            "DPO elimina el modelo de recompensa explícito y optimiza preferencias directamente con una pérdida logística contra el modelo de referencia.",
+            "El reward hacking —como inflar la longitud o adular al usuario— aparece siempre que el modelo puede subir la métrica sin mejorar la calidad real."
+          ],
+          "practica": {
+            "enunciado": "Aplica una pasada corta de alineamiento con `DPOTrainer` de `trl` y LoRA en Colab (GPU gratuita T4) sobre tu modelo del tema anterior o un modelo instruct abierto pequeño. Arma 50 a 80 ternas `(prompt, elegida, rechazada)` en español con un criterio verificable: responder de forma concisa y declarar cuándo falta contexto en vez de inventar.\n\n**Criterios de logro**\n\n- El notebook corre completo en Colab T4 con LoRA y registra el margen de recompensas implícitas entre elegidas y rechazadas.\n- El margen promedio crece sobre al menos 10 pares de validación.\n- Comparas salidas antes y después de DPO en 10 prompts ambiguos o sin datos suficientes.\n- Documentas en un párrafo el efecto de cambiar `beta` y cualquier señal de degradación.",
+            "pasos": [
+              "Diseña 50 a 80 pares de preferencias en español (elegida concisa y honesta frente a rechazada verbosa o inventada) y reserva 10 para validación.",
+              "Carga el modelo instruct pequeño con adaptador LoRA en Colab T4 y configura DPOTrainer de trl.",
+              "Entrena una corrida corta registrando la pérdida DPO y el margen entre recompensas implícitas elegidas y rechazadas.",
+              "Genera respuestas antes y después sobre 10 prompts sin suficiente información y compara cuántas veces admite incertidumbre.",
+              "Prueba un segundo valor de beta en una corrida corta y redacta tus observaciones finales."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Stanford CS224N: Natural Language Processing with Deep Learning",
+              "url": "https://web.stanford.edu/class/cs224n/",
+              "provider": "Stanford University",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Clases de post-training: SFT, modelos de recompensa, RLHF con PPO y optimización directa de preferencias (DPO).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Cobertura universitaria actualizada (invierno 2026) que conecta la matemática de RLHF y DPO con sus fallos reales."
+            },
+            {
+              "titulo": "Speech and Language Processing",
+              "url": "https://web.stanford.edu/~jurafsky/slp3/",
+              "provider": "Dan Jurafsky y James H. Martin",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Capítulo de alineamiento y RLHF: modelado de preferencias de Bradley-Terry, PPO y DPO.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Sin licencia formal; los autores permiten usar los borradores libremente para estudio y docencia.",
+              "idioma": "en",
+              "descripcion": "Explicación paso a paso de las ecuaciones de recompensa y divergencia KL sin asumir formación previa en RL."
+            },
+            {
+              "titulo": "Hugging Face: a smol course",
+              "url": "https://huggingface.co/learn/smol-course/en/unit0/1",
+              "provider": "Hugging Face",
+              "kind": "interactive",
+              "access": "free-account",
+              "license": { "spdx": "Apache 2.0", "sourceUrl": "https://github.com/huggingface/smol-course/blob/main/LICENSE" },
+              "roles": ["practice"],
+              "entryPoints": "Unidad de Preference Alignment: práctica guiada de DPO sobre modelos pequeños con la librería TRL.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Guía práctica directa para ejecutar DPO en una sola GPU con código actual de TRL."
+            },
+            {
+              "titulo": "Charlas de Andrej Karpathy sobre LLMs",
+              "url": "https://karpathy.ai/",
+              "provider": "Andrej Karpathy",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary"],
+              "entryPoints": "«Deep Dive into LLMs like ChatGPT» (2025): sección sobre post-training y aprendizaje por refuerzo.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Intuición muy clara de qué cambia en el modelo al pasar de imitación supervisada a refuerzo."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-06-07-modelos-de-razonamiento",
+          "titulo": "Modelos de razonamiento y escalado en inferencia",
+          "minutosEstimados": 270,
+          "resumen": "Durante años, mejorar un LLM significaba gastar más cómputo en preentrenamiento. Desde fines de 2024 —y ya consolidado a fines de 2026 en modelos abiertos y cerrados— se abrió un segundo eje: **escalado en tiempo de inferencia** (inference-time scaling), darle al modelo más tokens y cómputo para elaborar, verificar y corregir su razonamiento antes de entregar la respuesta final.\n\nDos piezas explican cómo funcionan estos modelos. La primera ocurre en el entrenamiento: **RLVR (aprendizaje por refuerzo con recompensas verificables)**. En dominios con comprobación automática —matemáticas con respuesta exacta, código con pruebas unitarias o acertijos formales— no hace falta un modelo de recompensa humano y ruidoso: un verificador determinista asigna 1 si la solución es correcta y 0 si falla. Algoritmos como **GRPO (Group Relative Policy Optimization)** generan un grupo de respuestas para el mismo problema, calculan la ventaja de cada una respecto al promedio del grupo —evitando entrenar una red crítica gigante aparte— y refuerzan los trazos que aciertan. Con suficiente práctica emergen estrategias como descomponer pasos, comprobar hipótesis y retroceder ante un error.\n\n```python\nimport numpy as np\n\ndef group_advantages(rewards, eps=1e-8):\n    # ventaja relativa por grupo al estilo GRPO (sin red critica aparte)\n    r = np.asarray(rewards, dtype=float)\n    return (r - r.mean()) / (r.std() + eps)\n\ndef best_of_n(candidates, verifier):\n    # selecciona la primera solucion que supera el verificador automatico\n    for answer in candidates:\n        if verifier(answer):\n            return answer\n    return candidates[0]\n```\n\nLa segunda pieza actúa en inferencia, incluso sin reentrenar: generar cadenas de pensamiento extensas, usar **voto mayoritario** sobre múltiples muestras independientes (**self-consistency**) o aplicar **best-of-N** filtrando con pruebas unitarias o un verificador. Además, una vez entrenado un modelo grande de razonamiento, sus trazas correctas sirven para **destilar** gran parte de esa capacidad en modelos mucho más pequeños mediante SFT.\n\nLímites que conviene tener presentes: el **sobrepensamiento** (gastar cientos de tokens y segundos en preguntas triviales), la **falta de fidelidad** (el texto de pensamiento visible no siempre refleja el cálculo interno exacto del modelo) y el alcance acotado de RLVR (en tareas sin verificador objetivo reaparece el riesgo de reward hacking). Con todo el ciclo de construcción visto, falta la pieza que gobierna cada decisión de ingeniería: cómo evaluar un LLM con rigor.",
+          "ideasClave": [
+            "El escalado en inferencia intercambia más tokens y latencia por mayor precisión en problemas complejos.",
+            "RLVR entrena con recompensas automáticas y objetivas (pruebas unitarias, exactitud matemática) en vez de preferencias subjetivas.",
+            "GRPO estima ventajas comparando varias respuestas del mismo problema dentro de un grupo, ahorrando una red crítica separada.",
+            "En inferencia, best-of-N con verificador y el voto mayoritario mejoran la precisión de cualquier modelo base o instruct.",
+            "El sobrepensamiento encarece tareas simples y RLVR pierde fuerza fuera de dominios con verificación automática."
+          ],
+          "practica": {
+            "enunciado": "Diseña un experimento en Python (en Colab o en tu máquina con un modelo abierto pequeño o una capa gratuita de API) que mida el escalado en tiempo de inferencia sobre 20 problemas cortos de programación o aritmética con verificador automático (pruebas unitarias o respuesta numérica exacta). Compara tres estrategias sobre los mismos 20 problemas: una sola muestra directa (`pass@1`), voto mayoritario sobre 5 muestras con temperatura moderada, y `best-of-5` filtrado por el verificador.\n\n**Criterios de logro**\n\n- El script ejecuta los 20 problemas y verifica cada salida automáticamente sin calificación manual.\n- Reportas precisión y tokens totales consumidos para cada una de las tres estrategias.\n- Muestras al menos dos problemas que fallaron en la primera muestra y se resolvieron con voto mayoritario o `best-of-5`.\n- Escribes un cierre de tres líneas analizando el costo en tokens por cada punto porcentual ganado.",
+            "pasos": [
+              "Reúne 20 problemas cortos de aritmética o funciones Python con pruebas unitarias verificables automáticamente.",
+              "Implementa la evaluación de una sola respuesta directa (pass@1) y registra aciertos y tokens usados.",
+              "Genera 5 respuestas por problema con temperatura moderada y aplica voto mayoritario sobre la respuesta extraída.",
+              "Aplica el verificador automático a las 5 muestras para medir best-of-5 y compara contra los dos modos anteriores.",
+              "Arma el resumen de precisión frente a costo en tokens e ilustra dos casos recuperados por el escalado en inferencia."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Reasoning from Scratch",
+              "url": "https://github.com/rasbt/reasoning-from-scratch",
+              "provider": "Sebastian Raschka",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "Apache 2.0", "sourceUrl": "https://github.com/rasbt/reasoning-from-scratch/blob/main/LICENSE" },
+              "roles": ["practice", "summary"],
+              "entryPoints": "Notebooks de inference-time scaling (best-of-N, self-refinement), RL con recompensas verificables (GRPO) y destilación.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "El repositorio de código es Apache 2.0 y tiene curso gratuito en YouTube; el libro de Manning es de pago.",
+              "idioma": "en",
+              "descripcion": "El recurso abierto más estructurado para implementar paso a paso técnicas de inferencia escalada y GRPO en PyTorch."
+            },
+            {
+              "titulo": "Hugging Face LLM Course",
+              "url": "https://huggingface.co/learn/llm-course",
+              "provider": "Hugging Face",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "Apache 2.0", "sourceUrl": "https://github.com/huggingface/llm-course/blob/main/LICENSE" },
+              "roles": ["practice", "summary"],
+              "entryPoints": "Capítulo 12 (Reasoning Models): entrenamiento práctico de modelos de razonamiento con GRPO.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Capítulo práctico en línea para experimentar con entrenamiento de razonamiento usando herramientas abiertas de Hugging Face."
+            },
+            {
+              "titulo": "Stanford CS336: Language Modeling from Scratch",
+              "url": "https://cs336.stanford.edu/",
+              "provider": "Stanford University (Tatsunori Hashimoto y Percy Liang)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Clases finales sobre post-training con RLVR y razonamiento en modelos de lenguaje.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "La web del curso no declara licencia; las asignaciones en GitHub usan licencia permisiva de Stanford (MIT).",
+              "idioma": "en",
+              "descripcion": "Tratamiento riguroso del salto desde RLHF hacia RL con recompensas verificables."
+            },
+            {
+              "titulo": "UC Berkeley: LLM Agents MOOC",
+              "url": "https://llmagents-learning.org/sp25",
+              "provider": "UC Berkeley (Dawn Song)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Módulo de razonamiento (Spring 2025): charlas sobre inference-time scaling y post-training para razonamiento.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Charlas invitadas de investigadores líderes sobre cómo escala el razonamiento y cómo se conecta con agentes."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-06-08-evaluacion-de-llms",
+          "titulo": "Evaluación de LLMs",
+          "minutosEstimados": 270,
+          "resumen": "En clasificación clásica bastaban el accuracy o el F1; evaluar un LLM es mucho más difícil porque una misma pregunta admite cientos de respuestas correctas y un puntaje alto en un ranking público rara vez garantiza que el modelo funcione en tu problema real.\n\nEn la práctica se combinan cuatro capas de medición, cada una con sus límites:\n\n- **Perplejidad**: útil durante el preentrenamiento para comparar checkpoints con el mismo tokenizador, pero inútil para comparar modelos con vocabularios distintos y mala predictora de si el modelo obedece instrucciones.\n- **Benchmarks públicos** (opción múltiple, matemáticas o código con `pass@k`): dan una foto rápida de capacidades generales, pero sufren **contaminación de datos** (ejercicios filtrados al corpus de entrenamiento) y **saturación** (varios modelos empatan cerca del techo).\n- **Evaluación humana y comparaciones pareadas**: capturan utilidad real en tareas abiertas, pero son lentas, costosas y vulnerables a sesgos de presentación (los evaluadores suelen preferir respuestas largas y ordenadas aunque escondan errores factuales).\n- **Verificadores automáticos y LLM-como-juez (LLM-as-a-judge)**: para iterar rápido sobre tu caso, usa primero comprobaciones deterministas donde existan (esquema JSON, pruebas unitarias, coincidencia exacta) y reserva un juez LLM guiado por una rúbrica explícita para criterios abiertos, calibrándolo siempre contra una muestra anotada por humanos.\n\n```python\nimport math\n\ndef pass_at_k(n, c, k):\n    # estimador insesgado de pass@k con n muestras y c correctas\n    if n - c < k:\n        return 1.0\n    return 1.0 - math.comb(n - c, k) / math.comb(n, k)\n\n# ejemplo: 3 de 10 soluciones pasan las pruebas; probabilidad de acertar en 1 o 3 intentos\nprint(round(pass_at_k(10, 3, 1), 3), round(pass_at_k(10, 3, 3), 3))\n```\n\nErrores típicos al evaluar: confiar en rankings públicos sin construir un conjunto propio de casos, usar un juez LLM sin permutar el orden A/B (existe sesgo de posición) ni controlar su preferencia por respuestas largas, y declarar un ganador con apenas 5 ejemplos sin revisar varianza ni leer los casos donde falló.\n\nEste tema cierra el bloque de cómo funciona un LLM por dentro. Con tokenización, arquitectura, preentrenamiento, post-training y evaluación en tu caja de herramientas, estás listo para pasar al siguiente módulo y construir aplicaciones reales con prompting, RAG y herramientas.",
+          "ideasClave": [
+            "Ningún benchmark público predice por sí solo si un LLM funcionará en tu tarea: siempre necesitas un conjunto propio de evaluación.",
+            "La perplejidad solo compara checkpoints con el mismo tokenizador y no mide seguimiento de instrucciones.",
+            "Los benchmarks públicos se degradan por contaminación de datos y saturación cerca del techo.",
+            "Prioriza verificadores deterministas (tests, esquemas) y usa LLM-as-a-judge solo con rúbrica explícita y calibración humana.",
+            "Los jueces humanos y automáticos sufren sesgos de longitud y de posición A/B: permuta el orden y lee siempre los fallos."
+          ],
+          "practica": {
+            "enunciado": "Construye un arnés reproducible de evaluación en Python sobre 25 casos propios (con referencias o verificadores automáticos) para comparar dos modelos: el base frente a tu modelo LoRA del tema 5, o dos modelos abiertos pequeños en Colab. Combina métricas automáticas (formato válido y exactitud) con una rúbrica de 3 criterios puntuada en ciego y entrega un informe de una página.\n\n**Criterios de logro**\n\n- El script evalúa las 25 entradas en ambos modelos con configuración fija y guarda las salidas crudas en JSON.\n- Reportas al menos una métrica determinista y el puntaje en ciego de la rúbrica de 3 criterios.\n- Aleatorizas el orden A/B al puntuar en ciego para evitar sesgo de posición.\n- El informe clasifica los 5 peores fallos por tipo y lista dos limitaciones de tu evaluación.",
+            "pasos": [
+              "Redacta o reúne 25 casos representativos (incluyendo casos límite) con sus respuestas de referencia o pruebas automáticas.",
+              "Ejecuta ambos modelos sobre los 25 casos guardando prompts, salidas y tiempos en un archivo JSON.",
+              "Calcula las métricas deterministas (formato válido, campos requeridos o pruebas unitarias).",
+              "Oculta la identidad de cada modelo, aleatoriza el orden A/B y puntúa los 25 pares con tu rúbrica de 3 criterios.",
+              "Consolida los resultados en un informe de una página con taxonomía de errores y limitaciones del experimento."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Stanford CS224N: Natural Language Processing with Deep Learning",
+              "url": "https://web.stanford.edu/class/cs224n/",
+              "provider": "Stanford University",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Semana de evaluación y benchmarking de LLMs: métricas, contaminación de datos y evaluación humana.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Panorama universitario actual sobre por qué fallan los benchmarks tradicionales y cómo diseñar mejores evaluaciones."
+            },
+            {
+              "titulo": "Stanford CS336: Language Modeling from Scratch",
+              "url": "https://cs336.stanford.edu/",
+              "provider": "Stanford University (Tatsunori Hashimoto y Percy Liang)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Módulo de evaluación: perplejidad, benchmarks, contaminación y metodología para comparar modelos.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "La web del curso no declara licencia; las asignaciones en GitHub usan licencia permisiva de Stanford (MIT).",
+              "idioma": "en",
+              "descripcion": "Análisis en profundidad de los compromisos y trampas técnicas al evaluar modelos de lenguaje."
+            },
+            {
+              "titulo": "Hugging Face: a smol course",
+              "url": "https://huggingface.co/learn/smol-course/en/unit0/1",
+              "provider": "Hugging Face",
+              "kind": "interactive",
+              "access": "free-account",
+              "license": { "spdx": "Apache 2.0", "sourceUrl": "https://github.com/huggingface/smol-course/blob/main/LICENSE" },
+              "roles": ["practice"],
+              "entryPoints": "Unidad de Evaluation: evaluación automática de modelos ajustados y benchmarks reproducibles.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Guía práctica para medir modelos propios después de SFT o DPO sin depender de intuiciones."
+            },
+            {
+              "titulo": "CMU 11-711: Advanced Natural Language Processing",
+              "url": "https://cmu-l3.github.io/anlp-fall2025/",
+              "provider": "Carnegie Mellon University (Sean Welleck)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Clases sobre evaluación de modelos generativos, benchmarks y LLM-as-a-judge.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Curso de posgrado de CMU con tratamiento riguroso de evaluación automática, sesgos de jueces y métricas generativas."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

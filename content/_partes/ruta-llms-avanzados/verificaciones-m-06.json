@@ -1,0 +1,46 @@
+{
+  "verificaciones": [
+    {
+      "url": "https://hanlab.mit.edu/course",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://gfxcourses.stanford.edu/cs149/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200 (redirige a /cs149/fall25)",
+      "status": "verified"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200; licencia MIT confirmada en la página",
+      "status": "verified"
+    },
+    {
+      "url": "https://mlsysbook.ai/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200; licencia Apache-2.0 confirmada en la página",
+      "status": "verified"
+    },
+    {
+      "url": "https://github.com/Dao-AILab/flash-attention",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200; licencia BSD-3-Clause confirmada en la página",
+      "status": "verified"
+    },
+    {
+      "url": "https://fleuret.org/lbdl/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200 (redirige a fleuret.org/francois/lbdl.html)",
+      "status": "verified"
+    }
+  ]
+}

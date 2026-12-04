@@ -1,0 +1,344 @@
+{
+  "id": "ruta-ingenieria-software",
+  "nombre": "Ingeniería de Software",
+  "descripcion": "Para subir de nivel en el oficio, con o sin ML: herramientas, diseño y calidad de código, pruebas, desarrollo web, bases de datos, arquitectura de sistemas, sistemas operativos y redes, sistemas distribuidos, seguridad, cómputo paralelo y GPU, y diseño de software con IA.",
+  "publico": "Personas que ya programan y quieren las bases de ingeniería de software que enseñan las universidades de referencia.",
+  "requisitos": [
+    "Programar con soltura en algún lenguaje",
+    "Ganas de leer código y de construir sistemas completos"
+  ],
+  "modulos": [
+    {
+      "id": "modulo-isw-04-desarrollo-web-completo",
+      "nombre": "Desarrollo web completo",
+      "descripcion": "Al terminar, la persona construye una aplicación web de punta a punta: entiende cómo habla el navegador con el servidor, programa su propio frontend y backend, agrega autenticación, la cubre con pruebas automatizadas y la empaqueta y despliega con CI/CD y contenedores.",
+      "temas": [
+        {
+          "id": "tema-isw-04-01-como-funciona-la-web",
+          "titulo": "Cómo funciona la web: HTTP, cliente y servidor",
+          "minutosEstimados": 75,
+          "resumen": "Todo lo que ocurre en la web cabe en una conversación repetida: tu navegador (el cliente) envía una petición HTTP a un servidor, y este responde con un código de estado y un contenido. **HTTP** (HyperText Transfer Protocol) es el lenguaje de esa conversación, y su detalle importa: los métodos declaran intención (**GET** para leer sin efectos secundarios, **POST** para crear o enviar datos, **PUT** o **PATCH** para modificar, **DELETE** para borrar), y los códigos de estado resumen el resultado (2xx éxito, 3xx redirección, 4xx error del cliente, 5xx error del servidor).\n\nUna URL como `https://api.ejemplo.com/tasks/42?state=open` ya contiene el plan de viaje: el protocolo, el host (que el DNS traduce a una IP), el camino del recurso y los parámetros. La petición viaja sobre TCP, casi siempre cifrada con TLS (el candado de https), llega al servidor, este decide qué hacer y regresa una respuesta con encabezados (headers) y cuerpo: HTML, JSON, una imagen, lo que sea.\n\nEl rasgo que explica casi todo lo demás: HTTP no guarda estado (stateless). Cada petición llega sola, sin memoria de la anterior; por eso existen las cookies y las sesiones, que tratamos en otro tema de este módulo, y por eso el servidor puede escalar horizontalmente: da igual qué máquina atiende la petición.\n\nEn la práctica, abre las herramientas de desarrollo del navegador (pestaña Network) mientras navegas: verás métodos, códigos, encabezados y tiempos de cada petición que dispara la página. Es la forma más rápida de dejar de ver la web como una caja negra.\n\nErrores típicos: usar GET para operaciones con efectos (comprar, borrar) porque «es más fácil»; inventar códigos de error propios en lugar de los estándar; y asumir que las peticiones llegan en orden o que una petición «se acordará» de la anterior.",
+          "ideasClave": [
+            "La web funciona con un ciclo repetido: petición HTTP del cliente, respuesta con código de estado y cuerpo del servidor.",
+            "Los métodos declaran intención (GET leer, POST crear) y los códigos de estado resumen el resultado (2xx, 4xx, 5xx).",
+            "HTTP no guarda estado: cada petición llega sin memoria; las cookies y sesiones existen justo para compensarlo.",
+            "HTTPS es HTTP dentro de TLS: cifrado e identidad del servidor, no un protocolo distinto.",
+            "La pestaña Network del navegador es el mejor laboratorio de HTTP: todo lo que una página hace queda ahí."
+          ],
+          "practica": {
+            "enunciado": "Construye un informe de tráfico real. Abre un sitio que uses a diario con la pestaña Network del navegador, recarga y captura al menos cinco peticiones distintas. Para cada una anota método, URL, código de estado, los tres encabezados que te parezcan más importantes y qué devuelve el cuerpo. Después reproduce dos de esas peticiones con `curl -i` desde la terminal y compara resultados.\n\n**Criterios de logro**\n\n- El informe cubre cinco peticiones con método, estado y encabezados anotados.\n- Hay al menos un 2xx, un 3xx y una respuesta en JSON.\n- Las dos peticiones reproducidas con curl respondieron el mismo código de estado que en el navegador.\n- El informe explica en una línea por qué alguna petición usa POST y no GET.",
+            "pasos": [
+              "Abre la pestaña Network de las herramientas de desarrollo y recarga el sitio con la caché desactivada.",
+              "Elige cinco peticiones variadas (documentos, scripts, llamadas a APIs) y anota sus detalles.",
+              "Confirma que tienes curl instalado y reproduce dos peticiones con curl -i y la misma URL.",
+              "Compara códigos y cuerpos con lo que viste en el navegador y anota las diferencias.",
+              "Redacta el informe en un archivo de texto y guárdalo con el resto de tus prácticas."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Full Stack Open",
+              "url": "https://fullstackopen.com/es/",
+              "provider": "Universidad de Helsinki",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 3.0", "sourceUrl": "https://fullstackopen.com/es/about/" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Parte 0: Fundamentos de las aplicaciones web (cómo funciona la web y HTTP), con sus ejercicios.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "es",
+              "descripcion": "Curso abierto y práctico de la Universidad de Helsinki que cubre el desarrollo web moderno de punta a punta; aquí sirve como mapa y ejercicio guiado."
+            },
+            {
+              "titulo": "High Performance Browser Networking",
+              "url": "https://hpbn.co/",
+              "provider": "Ilya Grigorik (O'Reilly, 2013)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-ND 4.0" },
+              "roles": ["depth"],
+              "entryPoints": "Capítulos «Building blocks of TCP», «TLS» y «HTTP/2»; es un libro de 2013: lee los protocolos, no las cifras de rendimiento.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Libro de 2013: TCP, TLS y HTTP/2 siguen vigentes; los capítulos de rendimiento móvil quedaron desactualizados.",
+              "idioma": "en",
+              "descripcion": "Libro gratuito sobre cómo el navegador y la red funcionan por debajo de HTTP, para quien quiera el detalle de TCP y TLS."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-04-02-frontend-del-documento-a-la-spa",
+          "titulo": "Frontend: del documento HTML a la SPA",
+          "minutosEstimados": 90,
+          "resumen": "Un documento HTML es texto con etiquetas que el navegador convierte en un árbol (el DOM) y luego pinta aplicando CSS. Durante décadas la web fue eso: el servidor enviaba HTML listo y JavaScript añadía detalles. Una **aplicación de una sola página (SPA)** invierte el reparto: el servidor manda una vez el esqueleto y un paquete de JavaScript, y desde ahí el propio navegador pinta y actualiza la interfaz, pidiendo datos a una API en formato JSON.\n\nLo que hace posible una SPA es una triada: **componentes** (piezas de interfaz reutilizables), **estado** (los datos que definen qué se ve ahora) y **renderizado declarativo** (describes cómo se ve la interfaz según el estado, y el framework actualiza el DOM cuando el estado cambia). El código deja de manipular el DOM elemento por elemento.\n\n```js\n// render declarativo en pseudo-JavaScript: la vista es una funcion del estado\nfunction view(state) {\n  if (state.tasks.length === 0) return \"Sin tareas todavia.\";\n  return state.tasks.map((t) => t.title);\n}\n// el framework compara esta salida con la anterior y actualiza solo lo que cambio\n```\n\nEse poder cuesta: la primera carga es más lenta (hay que descargar y ejecutar JavaScript antes de pintar), el SEO de contenido dinámico se complica y la complejidad vive ahora en el cliente. Por eso existen los híbridos: renderizado en el servidor y frameworks que combinan ambos mundos.\n\nLa disciplina que conviene aprender aunque uses un framework: separar la obtención de datos de la presentación, cubrir los estados intermedios (cargando, vacío, error) y respetar la semántica de HTML (botones que son botones, formularios que son formularios), porque accesibilidad y SEO viven ahí.",
+          "ideasClave": [
+            "HTML es un árbol (el DOM) que el navegador pinta con CSS; JavaScript puede reconstruirlo sobre la marcha.",
+            "Una SPA mueve el renderizado al navegador: componentes, estado y actualización declarativa del DOM.",
+            "El costo de una SPA es la primera carga, el SEO y la complejidad del cliente; por eso existen los híbridos con render en servidor.",
+            "Los estados intermedios (cargando, vacío, error) separan un demo de una interfaz real.",
+            "La semántica de HTML no es decorativa: de ella dependen accesibilidad y buscadores."
+          ],
+          "practica": {
+            "enunciado": "Construye, sin frameworks ni paso de build, una página que consulte una API pública gratuita (por ejemplo, Open Library o PokéAPI), muestre un campo de búsqueda y renderice los primeros diez resultados. Debe cubrir los tres estados intermedios: cargando, sin resultados y error de red. Cuando funcione, escribe media página sobre qué parte resolvería un framework de componentes y qué seguiría siendo tuya.\n\n**Criterios de logro**\n\n- La página corre con un servidor local sencillo, sin instaladores ni bundler.\n- Buscar algo que existe muestra diez resultados; buscar algo inexistente muestra un mensaje claro.\n- Desconectar la red durante la búsqueda muestra un error entendible en pantalla.\n- El código separa la función que pide datos de la que renderiza.\n- La nota final identifica al menos dos problemas que un framework de componentes resuelve.",
+            "pasos": [
+              "Elige la API pública y lee en su documentación cómo se pide una búsqueda.",
+              "Maqueta el HTML y CSS básico: campo de búsqueda, contenedor de resultados y zona de mensajes.",
+              "Programa la petición con fetch y el renderizado de resultados, cubriendo cada estado intermedio.",
+              "Prueba los tres caminos: con resultados, sin resultados y sin conexión.",
+              "Escribe la reflexión final sobre qué resolvería un framework."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Full Stack Open",
+              "url": "https://fullstackopen.com/es/",
+              "provider": "Universidad de Helsinki",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 3.0", "sourceUrl": "https://fullstackopen.com/es/about/" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Partes 1 y 2: Introducción a React y Comunicándose con el servidor, con sus ejercicios.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "es",
+              "descripcion": "El curso con el que más gente aprende React con ejercicios guiados; cubre componentes, estado y comunicación con el servidor."
+            },
+            {
+              "titulo": "CS50W: Web Programming with Python and JavaScript",
+              "url": "https://cs50.harvard.edu/web/",
+              "provider": "Universidad de Harvard",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 4.0", "sourceUrl": "https://cs50.harvard.edu/web/license/" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Lectures «JavaScript» y «User Interfaces».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Gratuito sin registro; el certificado verificado se paga vía edX.",
+              "idioma": "en",
+              "descripcion": "Curso de Harvard con clases magistrales impecables; estas lectures cubren JavaScript en el navegador y construcción de interfaces."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-04-03-backend-y-api-rest",
+          "titulo": "Backend: servidores y APIs REST",
+          "minutosEstimados": 90,
+          "resumen": "El backend es el programa que escucha peticiones HTTP y decide qué responder. En casi todos los frameworks el código se organiza igual: **rutas** (qué URL y método atiende cada función), **manejadores** (la función que procesa una petición) y **middleware** (pasos comunes que se aplican a muchas rutas: registrar, autenticar, validar). El trabajo típico de un manejador: leer la petición, validar su entrada, hablar con la base de datos y responder JSON.\n\nSobre eso se construye **REST**, el estilo de API que domina la web: trata cada cosa del dominio como un **recurso** con una URL, usa los métodos HTTP como vocabulario y devuelve códigos de estado honestos. Crear es POST al recurso colección; leer es GET a su URL; actualizar, PUT o PATCH; borrar, DELETE. La respuesta correcta a una creación exitosa es 201, no 200 con un texto que diga ok.\n\n```python\n@app.post(\"/tasks\", status_code=201)\ndef create_task(task: TaskIn):\n    # validar aqui, antes de tocar la base de datos\n    new_task = db.insert(task.title, task.done)\n    return new_task  # el framework lo serializa a JSON y responde 201\n```\n\nDos hábitos separan un backend serio de un prototipo: **validar toda entrada** en el borde (tipos, rangos, formatos), devolviendo 400 con un mensaje claro cuando no cumple; y **mapear los errores a códigos**: recurso inexistente, 404; sin permiso, 403 o 401 según el caso; error interno, 500 sin filtrar detalles internos.\n\nLa persistencia llega por dos caminos: SQL directo o un ORM (una capa que mapea tablas a objetos). El ORM ahorra trabajo mecánico, pero tarde o temprano necesitas saber qué SQL está generando; el módulo siguiente de la ruta va justo de eso.",
+          "ideasClave": [
+            "Un backend es rutas y manejadores: una función por combinación de método y URL, con middleware para lo común.",
+            "REST trata todo como recurso con URL y usa los métodos HTTP como vocabulario completo.",
+            "Los códigos de estado son parte del contrato: 201 al crear, 404 si no existe, 400 si la entrada no valida.",
+            "Valida toda entrada en el borde de tu sistema: nada de lo que llega por HTTP es confiable.",
+            "El ORM ahorra mecánica, pero saber qué SQL genera es lo que salva cuando el rendimiento aprieta."
+          ],
+          "practica": {
+            "enunciado": "Construye una API REST pequeña de tareas (o notas) con el framework que prefieras: crear, listar, leer una, actualizar y borrar, guardando en SQLite o en memoria. Sin interfaz gráfica: el cliente es curl. Documenta los endpoints en un README con método, URL, cuerpo esperado y respuestas.\n\n**Criterios de logro**\n\n- La API corre en local y los cinco endpoints funcionan con curl.\n- Crear devuelve 201 y el objeto con su identificador; leer un identificador inexistente devuelve 404.\n- Enviar un cuerpo inválido devuelve 400 con un mensaje que diga qué falló.\n- Borrar dos veces la misma tarea devuelve 404 la segunda vez.\n- El README muestra, para cada endpoint, un comando curl de ejemplo y su respuesta.",
+            "pasos": [
+              "Crea el proyecto y define el modelo de datos: identificador, título, estado y fecha.",
+              "Implementa primero listar y crear, con validación de entrada y códigos correctos.",
+              "Agrega leer una, actualizar y borrar, cuidando el 404.",
+              "Prueba cada endpoint con curl y guarda los comandos que funcionan.",
+              "Escribe el README con la lista de endpoints y ejemplos de curl."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Full Stack Open",
+              "url": "https://fullstackopen.com/es/",
+              "provider": "Universidad de Helsinki",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 3.0", "sourceUrl": "https://fullstackopen.com/es/about/" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Parte 3: Programando un servidor con NodeJS y Express, con sus ejercicios.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "es",
+              "descripcion": "La parte del curso donde se construye un backend REST completo con Node y Express, paso a paso y con ejercicios."
+            },
+            {
+              "titulo": "CS50W: Web Programming with Python and JavaScript",
+              "url": "https://cs50.harvard.edu/web/",
+              "provider": "Universidad de Harvard",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 4.0", "sourceUrl": "https://cs50.harvard.edu/web/license/" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Lectures «Django» y «SQL, Models, and Migrations».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Gratuito sin registro; el certificado verificado se paga vía edX.",
+              "idioma": "en",
+              "descripcion": "La misma materia de backend vista desde Django: rutas, modelos y migraciones, con un enfoque más académico."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-04-04-autenticacion-sesiones-y-cookies",
+          "titulo": "Autenticación, sesiones y cookies",
+          "minutosEstimados": 60,
+          "resumen": "HTTP no recuerda nada, pero tus usuarios necesitan que el sistema los recuerde. La solución clásica son las **cookies**: el servidor manda al navegador una pequeña clave con el encabezado `Set-Cookie`; el navegador la guarda y la reenvía en cada petición a ese dominio. Si esa clave identifica una **sesión** guardada en el servidor, tienes login: el navegador solo porta la clave, el servidor sabe quién es.\n\nEl otro gran enfoque son los **tokens**: al hacer login, el servidor emite un token firmado (el formato más común es JWT) que el cliente guarda y envía en cada petición; el servidor verifica la firma y no guarda nada. Sesión: fácil de revocar, requiere estado compartido. Token: sin estado, ideal para APIs y servicios separados, más difícil de revocar antes de que expire.\n\nLa contraseña nunca se guarda: se guarda su **hash** con una función lenta y con sal (bcrypt o similares), diseñada para que adivinarla cueste caro. Y autenticación no es autorización: saber quién eres es el primer paso; decidir qué puedes hacer es el segundo, y se verifica en el servidor en cada petición, sin confiar en que la interfaz oculte los botones.\n\nEn las cookies de sesión hay dos banderas que casi siempre quieres: `HttpOnly` (JavaScript no puede leer la cookie, lo que frena el robo por XSS) y `Secure` (solo viaja por HTTPS). La seguridad completa de la web (XSS, CSRF, políticas) se trata a fondo en el módulo de seguridad de esta ruta; aquí basta una regla: no inventes esquemas propios de autenticación, usa las piezas probadas que trae tu framework.",
+          "ideasClave": [
+            "Las cookies son el mecanismo que da memoria a HTTP: el navegador guarda y reenvía una clave en cada petición.",
+            "Sesión: el estado vive en el servidor y se revoca fácil; token firmado: sin estado, pero más difícil de revocar.",
+            "Las contraseñas se guardan solo como hash lento con sal (bcrypt o similar); nunca en texto plano.",
+            "Autenticación responde quién eres; autorización, qué puedes hacer; la autorización se verifica en cada petición del servidor.",
+            "En cookies de sesión, HttpOnly y Secure son valores por defecto razonables.",
+            "No inventes esquemas de autenticación: usa lo que trae el framework."
+          ],
+          "practica": {
+            "enunciado": "Agrega autenticación por sesión a la API del tema anterior: registro, login, logout y una ruta protegida que solo responda con sesión válida. Las contraseñas deben guardarse con hash lento (bcrypt o el equivalente de tu framework) y la cookie de sesión debe llevar HttpOnly (y Secure cuando corra tras HTTPS). Prueba el flujo completo con curl.\n\n**Criterios de logro**\n\n- La base de datos guarda hashes, no contraseñas: se comprueba viendo las filas.\n- Sin cookie, la ruta protegida responde 401; con la cookie del login, responde normal.\n- Tras el logout, la misma cookie ya no abre la ruta protegida.\n- La cookie de sesión lleva HttpOnly, visible con curl -i o en el navegador.\n- Un login con contraseña errónea devuelve 401 sin revelar si el usuario existe.",
+            "pasos": [
+              "Elige la herramienta de hash que trae tu framework o la biblioteca estándar de tu lenguaje.",
+              "Implementa registro y login: valida credenciales y crea la sesión con su cookie HttpOnly.",
+              "Protege una ruta: sin sesión válida debe responder 401.",
+              "Implementa logout: la sesión deja de existir en el servidor.",
+              "Prueba el flujo completo con curl guardando la cookie en un archivo."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Full Stack Open",
+              "url": "https://fullstackopen.com/es/",
+              "provider": "Universidad de Helsinki",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 3.0", "sourceUrl": "https://fullstackopen.com/es/about/" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Parte 4: Probando servidores Express, administración de usuarios (contraseñas, tokens y autenticación).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "es",
+              "descripcion": "La parte del curso que cubre administración de usuarios y autenticación en el backend, con ejercicios sobre tu propio servidor."
+            },
+            {
+              "titulo": "CS50W: Web Programming with Python and JavaScript",
+              "url": "https://cs50.harvard.edu/web/",
+              "provider": "Universidad de Harvard",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 4.0", "sourceUrl": "https://cs50.harvard.edu/web/license/" },
+              "roles": ["depth"],
+              "entryPoints": "Lecture «Django», donde se construyen login y sesiones con cookies.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Gratuito sin registro; el certificado verificado se paga vía edX.",
+              "idioma": "en",
+              "descripcion": "La vista clásica de sesiones y cookies con el sistema de autenticación de Django, explicada desde cero."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-04-05-probar-una-app-web",
+          "titulo": "Probar una aplicación web",
+          "minutosEstimados": 75,
+          "resumen": "Probar una aplicación web es probar tres cosas distintas, y ninguna sustituye a las otras. Las **pruebas unitarias** verifican una función o clase aislada: rápidas, corren cientos en segundos y son tu red de seguridad al refactorizar. Las **pruebas de integración** levantan tu API y le disparan peticiones reales (con la base de datos de pruebas): capturan lo que las unitarias no ven, de rutas mal escritas a errores de serialización. Las **pruebas de extremo a extremo (E2E)** manejan un navegador como lo haría una persona: costosas y frágiles, así que se reservan para los caminos críticos, como registro, login o el flujo que da dinero.\n\nLa proporción importa tanto como las categorías: base ancha de unitarias, capa media de integración y pocos E2E (la clásica pirámide). Cuando algo externo (una API de pagos, el correo) hace lento o incierto el test, se reemplaza con un **doble de prueba**: un objeto que responde como el original para ese caso.\n\n```python\n# pruebas de integracion de la API de tareas, con el cliente de pruebas\ndef test_create_and_read_task():\n    response = client.post(\"/tasks\", json={\"title\": \"estudiar\"})\n    assert response.status_code == 201\n    task_id = response.json()[\"id\"]\n    assert client.get(f\"/tasks/{task_id}\").json()[\"title\"] == \"estudiar\"\n\ndef test_missing_task_returns_404():\n    assert client.get(\"/tasks/99999\").status_code == 404\n```\n\nReglas de supervivencia: cada prueba es independiente (no depende del orden ni de datos que otra dejó), determinista (pasa siempre que el código no cambió) y su nombre describe la conducta esperada. Y las pruebas viven en el mismo repositorio y corren en cada cambio: el tema siguiente las conecta a la integración continua.",
+          "ideasClave": [
+            "Unitarias: rápidas y muchas; integración: peticiones reales a tu API; E2E: navegador completo, pocas y solo caminos críticos.",
+            "La forma importa: si casi todo es E2E, la suite es lenta y frágil; la base debe ser unitaria.",
+            "Lo externo y lento se reemplaza con dobles de prueba; lo interno propio se prueba de verdad.",
+            "Una prueba buena es independiente y determinista: pasa siempre que el código no cambió.",
+            "El nombre de la prueba documenta la conducta esperada; aprovéchalo."
+          ],
+          "practica": {
+            "enunciado": "Cubre tu API del tema 3 con pruebas: al menos seis de integración (los cinco endpoints más los caminos de error 400 y 404) y dos unitarias para la validación de entrada. Un solo comando debe correr la suite completa; anota cuánto tarda. Si te animas, agrega una prueba E2E con Playwright sobre la página del tema 2.\n\n**Criterios de logro**\n\n- Un solo comando corre todas las pruebas y termina en verde.\n- Hay pruebas para los errores: cuerpo inválido (400) e identificador inexistente (404).\n- Cada prueba crea sus propios datos y no depende del orden de ejecución.\n- La suite completa tarda menos de diez segundos.\n- Si agregaste la E2E: abre la página, hace una búsqueda y comprueba el resultado en el navegador.",
+            "pasos": [
+              "Elige el marco de pruebas de tu lenguaje y córrelo sobre un proyecto vacío para comprobar la instalación.",
+              "Escribe primero las pruebas de los errores: obligan a definir bien los códigos de respuesta.",
+              "Cubre los cinco endpoints con peticiones reales y datos creados por cada prueba.",
+              "Agrega dos unitarias para la función de validación.",
+              "Corre la suite, mide el tiempo y documenta el comando en el README."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Full Stack Open",
+              "url": "https://fullstackopen.com/es/",
+              "provider": "Universidad de Helsinki",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 3.0", "sourceUrl": "https://fullstackopen.com/es/about/" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Partes 4 y 5: Probando servidores Express y Probando aplicaciones React.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "es",
+              "descripcion": "Las dos partes del curso dedicadas a pruebas de backend y de frontend, con ejercicios sobre código real."
+            },
+            {
+              "titulo": "CS50W: Web Programming with Python and JavaScript",
+              "url": "https://cs50.harvard.edu/web/",
+              "provider": "Universidad de Harvard",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 4.0", "sourceUrl": "https://cs50.harvard.edu/web/license/" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Lecture «Testing, CI/CD» (incluye Selenium para pruebas E2E).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Gratuito sin registro; el certificado verificado se paga vía edX.",
+              "idioma": "en",
+              "descripcion": "La clase de Harvard sobre pruebas web y su conexión con la integración continua, con demostraciones en vivo."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-04-06-construir-y-desplegar",
+          "titulo": "Construir y desplegar: CI/CD y contenedores",
+          "minutosEstimados": 90,
+          "resumen": "«En mi máquina funciona» es el síntoma de un problema de construcción y despliegue. La solución moderna tiene dos piezas. **CI/CD** (integración y despliegue continuos): en cada cambio al repositorio, un servidor ejecuta automáticamente el pipeline: instalar dependencias, revisar estilo, correr las pruebas y, si todo pasa, construir y desplegar. El efecto cultural es mayor que el técnico: los problemas aparecen en minutos, no en el despliegue del viernes, y si las pruebas no pasan, lo nuevo simplemente no llega a producción.\n\n**Contenedores**: una imagen empaqueta tu aplicación con todo su entorno (runtime, dependencias, configuración) y corre igual en cualquier máquina con un runtime de contenedores. A diferencia de una máquina virtual, comparte el kernel del anfitrión, así que una imagen pesa megabytes, no gigabytes. Y el mismo empaque sirve para escalar: si una instancia responde, correr cinco es repetir el comando. El Dockerfile describe cómo construir la imagen, capa por capa; el orden importa: lo que cambia poco (dependencias) va antes, lo que cambia siempre (tu código) va al final, para aprovechar la caché de capas.\n\n```yaml\n# .github/workflows/ci.yml: el pipeline minimo que vale oro\nname: ci\non: [push]\njobs:\n  tests:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: npm install\n      - run: npm test\n```\n\nLos errores clásicos: secretos dentro de la imagen o del repositorio (van como variables de entorno o secretos del CI), y pipelines que solo corren pruebas a veces. El despliegue puede quedarse simple por ahora: un servicio con capa gratuita que construya la imagen, o un servidor propio; lo importante es que el mismo comando que corre en tu máquina corra en el pipeline.",
+          "ideasClave": [
+            "El pipeline (instalar, probar, construir, desplegar) se ejecuta solo en cada cambio: los errores aparecen en minutos.",
+            "Un contenedor empaqueta la aplicación con su entorno: la misma imagen corre en tu máquina y en producción.",
+            "En un Dockerfile, lo que cambia menos va en capas antes; la caché hace el resto.",
+            "Los secretos nunca viven en el código ni en la imagen: llegan por variables de entorno o secretos del CI.",
+            "CI en verde no significa software sin errores: significa que los errores conocidos están bajo control."
+          ],
+          "practica": {
+            "enunciado": "Empaqueta tu API del tema 3 en un contenedor y dale su pipeline. Crea el Dockerfile que construya la imagen y corra el servidor, y verifica la API desde el contenedor. Después crea un repositorio para el proyecto con un workflow de GitHub Actions que, en cada push, instale dependencias y corra las pruebas del tema 5.\n\n**Criterios de logro**\n\n- docker build construye la imagen sin errores y el contenedor responde en el puerto publicado.\n- Borrar la base local y reconstruir deja la API funcionando: el entorno vive en la imagen.\n- El workflow se ve verde en GitHub en el primer push.\n- Introducir a propósito un fallo en una prueba vuelve rojo el workflow (y luego lo reparas).\n- No hay secretos en el código: la configuración llega por variables de entorno.",
+            "pasos": [
+              "Escribe el Dockerfile copiando dependencias primero y código después, para aprovechar la caché.",
+              "Construye la imagen, corre el contenedor y prueba los endpoints contra el puerto publicado.",
+              "Crea el repositorio y sube el proyecto con el Dockerfile.",
+              "Escribe el workflow que instala dependencias y corre la suite de pruebas.",
+              "Rompe una prueba a propósito, comprueba el rojo en GitHub y reviértelo."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Full Stack Open",
+              "url": "https://fullstackopen.com/es/",
+              "provider": "Universidad de Helsinki",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 3.0", "sourceUrl": "https://fullstackopen.com/es/about/" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Parte 11 (CI/CD, disponible en inglés) y Parte 12: Contenedores.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "es",
+              "descripcion": "Las partes del curso dedicadas a pipelines de CI/CD y a contenedores, con un despliegue real como meta."
+            },
+            {
+              "titulo": "Documentación de GitHub Actions",
+              "url": "https://docs.github.com/en/actions",
+              "provider": "GitHub",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC-BY 4.0" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "«Quickstart for GitHub Actions» y «Understanding GitHub Actions».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La referencia oficial del CI más usado en repos públicos: workflows, triggers, secretos y despliegues."
+            },
+            {
+              "titulo": "Documentación de Docker",
+              "url": "https://docs.docker.com/",
+              "provider": "Docker, Inc.",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "Apache-2.0" },
+              "roles": ["practice"],
+              "entryPoints": "Guías «Docker Build» y «Docker Compose».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La documentación oficial para escribir tu primer Dockerfile y correr contenedores en tu máquina."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

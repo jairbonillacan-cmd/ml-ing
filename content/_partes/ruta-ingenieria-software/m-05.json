@@ -1,0 +1,326 @@
+{
+  "id": "ruta-ingenieria-software",
+  "nombre": "Ingeniería de Software",
+  "descripcion": "Para subir de nivel en el oficio, con o sin ML: herramientas, diseño y calidad de código, pruebas, desarrollo web, bases de datos, arquitectura de sistemas, sistemas operativos y redes, sistemas distribuidos, seguridad, cómputo paralelo y GPU, y diseño de software con IA.",
+  "publico": "Personas que ya programan y quieren las bases de ingeniería de software que enseñan las universidades de referencia.",
+  "requisitos": [
+    "Programar con soltura en algún lenguaje",
+    "Ganas de leer código y de construir sistemas completos"
+  ],
+  "modulos": [
+    {
+      "id": "modulo-isw-05-datos-del-sql-a-las-bases-por-dentro",
+      "nombre": "Datos: del SQL a las bases de datos por dentro",
+      "descripcion": "La persona escribe SQL con criterio y entiende lo que pasa dentro del motor: cómo funcionan los índices y los planes de ejecución, cómo se almacenan los datos y se ejecutan los joins, qué garantizan las transacciones y qué compromisos trae salir del mundo relacional.",
+      "temas": [
+        {
+          "id": "tema-isw-05-01-modelo-relacional-y-sql",
+          "titulo": "El modelo relacional y SQL",
+          "minutosEstimados": 75,
+          "resumen": "El **modelo relacional** ordena el mundo en tablas: filas (registros) y columnas (atributos), donde cada fila se identifica con una **llave primaria** y las relaciones entre tablas se expresan con **llaves foráneas** que apuntan a otra tabla. No hay una idea más sofisticada que esa: referencias explícitas, sin punteros ocultos. Las restricciones (única, no nula, llave foránea) convierten las reglas del negocio en contratos que la base hace cumplir: si intentas insertar un pedido de un cliente que no existe, la base lo rechaza antes de que el error llegue a tu código.\n\n**SQL** es el lenguaje, y su rasgo radical es que es **declarativo**: tú dices qué quieres (qué columnas, de qué filas que cumplan qué condición) y el motor decide cómo obtenerlo. Esa delegación es la que permite que el mismo SQL siga sirviendo cuando el motor mejora por debajo.\n\n```sql\nSELECT c.name, COUNT(*) AS orders, SUM(o.total) AS revenue\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nWHERE o.placed_at >= '2026-01-01'\nGROUP BY c.name\nORDER BY revenue DESC\nLIMIT 10;\n```\n\nEl **JOIN** combina tablas por sus llaves; **GROUP BY** agrega (contar, sumar) por grupos. Una regla que se olvida a menudo: INNER JOIN conserva solo las filas que aparecen en ambas tablas, mientras que LEFT JOIN conserva las de la izquierda aunque no tengan pareja, rellenando con NULL. Y NULL no se compara como un valor más: es desconocido, no cero ni falso.\n\nAl diseñar esquemas, la pregunta guía es evitar la duplicación: cada dato vive en un lugar (normalización), porque cada copia extra es una oportunidad de contradecirse. La desnormalización se gana a propósito, por rendimiento medido, no por comodidad.",
+          "ideasClave": [
+            "El modelo relacional son tablas unidas por llaves explícitas, con restricciones que la base hace cumplir.",
+            "SQL es declarativo: describes el qué y el motor decide el cómo.",
+            "JOIN combina por llaves: INNER exige pareja en ambas tablas, LEFT conserva la izquierda sin pareja.",
+            "NULL es desconocido: ni cero ni falso, y se compara distinto.",
+            "La normalización evita duplicación: cada dato vive en un lugar; desnormalizar es una decisión de rendimiento."
+          ],
+          "practica": {
+            "enunciado": "Diseña e implementa una mini base en SQLite para una librería: tablas de autores, libros y préstamos, con llaves primarias y foráneas declaradas. Carga datos desde dos o tres CSV (pueden ser inventados por ti, unas 100 filas) y responde cinco consultas: libros de un autor, préstamos vencidos, top de libros más prestados con JOIN y GROUP BY, autores sin préstamos (LEFT JOIN) y conteo de préstamos por mes.\n\n**Criterios de logro**\n\n- El esquema declara llaves primarias y foráneas, e insertar un préstamo de un libro inexistente falla.\n- Las cinco consultas corren y cada una queda guardada en un archivo .sql.\n- La consulta de autores sin préstamos usa LEFT JOIN y demuestra un caso con NULL.\n- El top de libros usa GROUP BY con ORDER BY y LIMIT.",
+            "pasos": [
+              "Dibuja el esquema en papel: tablas, columnas, llaves y relaciones.",
+              "Crea la base en SQLite con las restricciones declaradas desde el inicio.",
+              "Genera los CSV y cárgalos con el importador de SQLite o un script corto.",
+              "Escribe y ejecuta las cinco consultas, guardando cada una en su archivo.",
+              "Prueba la restricción: intenta insertar un préstamo huérfano y documenta el error."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Berkeley CS186: Introduction to Database Systems (Fall 2026)",
+              "url": "https://cs186berkeley.net/",
+              "provider": "UC Berkeley",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Lectures «SQL I» y «SQL II» (inicio del semestre) y el Project 1: SQL, con autograder público.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Los proyectos son públicos; los videos quedan restringidos a Berkeley.",
+              "idioma": "en",
+              "descripcion": "Curso completo de bases de datos de Berkeley con notas y proyectos públicos; su proyecto de SQL es la mejor práctica guiada del tema."
+            },
+            {
+              "titulo": "CMU 15-445/645: Intro to Database Systems (Fall 2025)",
+              "url": "https://15445.courses.cs.cmu.edu/fall2025/",
+              "provider": "Carnegie Mellon University (Andy Pavlo)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary"],
+              "entryPoints": "Lectures «Relational Model & Algebra» y «Modern SQL» (agosto 2025).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Edición Fall 2025 archivada, con videos públicos; los proyectos usan el motor BusTub y requieren C++.",
+              "idioma": "en",
+              "descripcion": "El curso de referencia en bases de datos por dentro, del profesor Andy Pavlo; estas lectures cubren el modelo relacional y el SQL moderno."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-05-02-indices-y-planes-de-ejecucion",
+          "titulo": "Índices y planes de ejecución",
+          "minutosEstimados": 90,
+          "resumen": "Sin índices, cada consulta recorre la tabla completa: un **full scan** que con diez millones de filas se nota y con cien millones mata la aplicación. Un índice es una estructura auxiliar, ordenada por una o más columnas, que permite saltar directo a las filas de interés. El rey es el **árbol B+**: llaves ordenadas con punteros a las filas, búsqueda y rangos en tiempo logarítmico, y hojas encadenadas que hacen baratos los recorridos por rango. Es la idea del índice de un libro, con la ventaja de que también sirve para «mayor que» y «entre».\n\nEl costo es real: cada índice ocupa espacio y hace más lenta cada escritura, porque hay que mantenerlo. La pregunta no es «¿qué columnas indexo?» sino «¿qué consultas reales tengo?», y solo para ellas.\n\n```sql\n-- el motor explica el plan que elige\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE customer_id = 42;\n-- SCAN orders  (sin indice: recorre todo)\n-- SEARCH orders USING INDEX idx_orders_customer  (con indice: salto ordenado)\n```\n\nTres trampas comunes: condiciones que anulan el índice (aplicar funciones a la columna indexada, o un LIKE que empieza con comodín); esperar que un índice compuesto sirva desde su segunda columna (el orden de las columnas importa: la primera es la puerta); e indexar columnas de baja selectividad (un campo con tres valores posibles filtra poco y el motor preferirá el scan).\n\nEl hábito que lo resume: escribe la consulta, mira su plan con EXPLAIN, mide, y solo entonces decide si el índice vale su costo en escrituras.",
+          "ideasClave": [
+            "Sin índice, la consulta recorre la tabla entera; con un índice B+, salta a las filas de interés en tiempo logarítmico.",
+            "Un índice se paga dos veces: espacio y escrituras más lentas; se indexa lo que se consulta, no lo que podría consultarse.",
+            "EXPLAIN muestra el plan: SCAN significa recorrido completo; SEARCH USING INDEX significa salto ordenado.",
+            "Funciones sobre la columna indexada y comodines al inicio del LIKE anulan el índice.",
+            "En índices compuestos, el orden de las columnas importa: la primera es la puerta de entrada."
+          ],
+          "practica": {
+            "enunciado": "Comprueba el efecto con tus manos y tu cronómetro. Genera una tabla SQLite con un millón de pedidos (un script que inserte filas aleatorias), mide con precisión de milisegundos una consulta por cliente sin índice, crea el índice y mide de nuevo. Captura ambos planes con EXPLAIN QUERY PLAN. Repite el experimento con una consulta que anule el índice (una función sobre la columna) y con una columna de baja selectividad.\n\n**Criterios de logro**\n\n- La tabla tiene al menos un millón de filas y el script de generación queda guardado.\n- El acelerón con índice es visible y anotado.\n- Los dos planes capturados muestran SCAN antes y SEARCH USING INDEX después.\n- El informe explica por qué la consulta con función sobre la columna no usa el índice.\n- Se mide el costo en escritura: tiempo de insertar un lote antes y después de crear los índices.",
+            "pasos": [
+              "Escribe el script que genera el millón de filas y córrelo.",
+              "Mide la consulta sin índice varias veces y guarda el mejor tiempo estable.",
+              "Crea el índice, mide de nuevo y captura los dos planes con EXPLAIN.",
+              "Diseña la consulta trampa (función sobre la columna) y verifica que no usa el índice.",
+              "Mide el costo de escritura antes y después, y redacta el informe con los números."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Use The Index, Luke",
+              "url": "https://use-the-index-luke.com/",
+              "provider": "Markus Winand",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Capítulo «Anatomy of an SQL Index» y el «3-minute test» dentro de «Execute Plan Analysis».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "El libro impreso de pago es SQL Performance Explained; la web completa es gratuita.",
+              "idioma": "en",
+              "descripcion": "El libro gratuito de referencia para que desarrolladores entiendan índices y planes, agnóstico del motor de base de datos."
+            },
+            {
+              "titulo": "Berkeley CS186: Introduction to Database Systems (Fall 2026)",
+              "url": "https://cs186berkeley.net/",
+              "provider": "UC Berkeley",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["practice"],
+              "entryPoints": "Project 2: B+ Trees y Project 3: Joins + QO, con autograder público.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Los proyectos son públicos; los videos quedan restringidos a Berkeley.",
+              "idioma": "en",
+              "descripcion": "Los proyectos de Berkeley te hacen implementar el árbol B+ y el optimizador, no solo usarlos."
+            },
+            {
+              "titulo": "CMU 15-445/645: Intro to Database Systems (Fall 2025)",
+              "url": "https://15445.courses.cs.cmu.edu/fall2025/",
+              "provider": "Carnegie Mellon University (Andy Pavlo)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary"],
+              "entryPoints": "Lectures «Hash Tables», «Indexes & Filters I-II» y «Query Planning & Optimization I-II».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Edición Fall 2025 archivada, con videos públicos; los proyectos usan el motor BusTub y requieren C++.",
+              "idioma": "en",
+              "descripcion": "Las lectures de Pavlo sobre estructuras de índice y optimización de consultas, con el detalle por dentro."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-05-03-almacenamiento-y-ejecucion",
+          "titulo": "Por dentro: almacenamiento y ejecución de consultas",
+          "minutosEstimados": 90,
+          "resumen": "Entre tu SQL y el disco hay dos máquinas que conviene conocer. La primera guarda los datos: la tabla vive en archivos divididos en **páginas** (bloques de tamaño fijo, de unos pocos kilobytes); una fila nunca viaja sola, viaja su página. El **buffer pool** es la caché en memoria del motor: guarda las páginas usadas recientemente, y el rendimiento depende en gran medida de su tasa de aciertos. Una consulta que encuentra todo en memoria es órdenes de magnitud más rápida que una que va a disco; por eso el patrón de acceso importa tanto: leer filas contiguas lee pocas páginas, saltar por toda la tabla lee todas.\n\nLa segunda máquina ejecuta: el motor traduce tu SQL a un **árbol de operadores** (scan, filtro, join, agregación) que se evalúa de las hojas a la raíz. La decisión más cara es el **join**, y hay tres algoritmos concretos: **nested loop** (para cada fila de una tabla, buscar en la otra; con índice en la interior se convierte en muchas búsquedas rápidas), **hash join** (construir una tabla hash con la tabla pequeña y sondearla con la grande) y **sort-merge** (ordenar ambas por la llave y combinarlas en una sola pasada).\n\n```text\njoin (hash)\n├── scan orders        (tabla grande)\n└── build hash(customers)  (tabla pequeña, cabe en memoria)\n```\n\n¿Quién elige el plan? El **optimizador**: estima costos con estadísticas (tamaños, distribuciones) y busca el más barato. Estima bien pero no adivina: reconocer un mal plan en EXPLAIN es una de las habilidades más rentables del oficio, porque los cambios de plan explican muchos «ayer tardaba dos segundos y hoy dos minutos».",
+          "ideasClave": [
+            "Los datos viven en páginas de tamaño fijo; la unidad de lectura del motor es la página, nunca la fila.",
+            "El buffer pool es la caché del motor: acertar en memoria es órdenes de magnitud más barato que ir a disco.",
+            "El motor ejecuta un árbol de operadores; el join es la decisión más cara y tiene tres algoritmos concretos.",
+            "Nested loop busca fila por fila (rápido con índice), hash join construye y sondea, sort-merge ordena y combina.",
+            "El optimizador elige el plan con estadísticas: cuando algo se pone lento de repente, mira EXPLAIN antes de culpar al código."
+          ],
+          "practica": {
+            "enunciado": "Implementa un motor de operadores en miniatura en el lenguaje que prefieras: carga dos CSV (pedidos, unas 200 mil filas; clientes, 5 mil) en memoria como listas de diccionarios, y ejecuta sobre ellos un filtro y un join de dos maneras: nested loop y hash join. Compara los tiempos de ambos con el mismo resultado esperado y escribe un informe de una página.\n\n**Criterios de logro**\n\n- Ambos joins producen exactamente el mismo número de filas de resultado.\n- El hash join es claramente más rápido y el factor queda anotado.\n- El informe explica la complejidad de cada algoritmo con las cifras de tu experimento.\n- El código distingue operadores (scan, filtro, join) como funciones separadas y encadenables.",
+            "pasos": [
+              "Genera o consigue los dos CSV y cárgalos en memoria.",
+              "Implementa el nested loop join y verifica el conteo de filas contra una consulta SQL equivalente.",
+              "Implementa el hash join sobre la tabla pequeña y verifica el mismo resultado.",
+              "Mide ambos con un cronómetro reproducible y guarda las cifras.",
+              "Escribe el informe: algoritmos, cifras y por qué se diferencia la complejidad."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "CMU 15-445/645: Intro to Database Systems (Fall 2025)",
+              "url": "https://15445.courses.cs.cmu.edu/fall2025/",
+              "provider": "Carnegie Mellon University (Andy Pavlo)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary"],
+              "entryPoints": "Lectures «Database Storage I-II», «Memory Management» y «Query Execution I-II».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Edición Fall 2025 archivada, con videos públicos; los proyectos usan el motor BusTub y requieren C++.",
+              "idioma": "en",
+              "descripcion": "Las lectures de referencia sobre páginas, buffer pool y ejecución de consultas por dentro."
+            },
+            {
+              "titulo": "Berkeley CS186: Introduction to Database Systems (Fall 2026)",
+              "url": "https://cs186berkeley.net/",
+              "provider": "UC Berkeley",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["practice", "depth"],
+              "entryPoints": "Lectures de almacenamiento (disks, buffers, files y cost models) y Project 3: Joins + QO.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Los proyectos son públicos; los videos quedan restringidos a Berkeley.",
+              "idioma": "en",
+              "descripcion": "Las notas de almacenamiento de Berkeley y el proyecto de joins y optimización como práctica guiada."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-05-04-transacciones-acid",
+          "titulo": "Transacciones: ACID, concurrencia y recuperación",
+          "minutosEstimados": 90,
+          "resumen": "Una **transacción** agrupa varias operaciones en una unidad con una garantía: o todo se aplica o no se aplica nada. La disciplina se llama **ACID**. Atomicidad: si algo falla a la mitad, el motor deshace todo (el traspaso entre cuentas debita y acredita, o no toca nada). Consistencia: las restricciones declaradas (llaves, únicos, chequeos) se cumplen al final de cada transacción. Aislamiento: las transacciones concurrentes no ven el trabajo a medias de otras. Durabilidad: lo confirmado (commit) sobrevive a un corte de luz; el motor lo logra escribiendo primero en un **registro de escritura anticipada (WAL)** en disco y aplicando los cambios a las páginas después.\n\nEl aislamiento perfecto es serializable (como si las transacciones corrieran una a la vez) y caro; por eso los motores ofrecen niveles. En **read committed** no ves datos sin confirmar, pero dos lecturas de la misma fila dentro de tu transacción pueden devolver valores distintos. En **repeatable read** tus lecturas son estables, pero pueden aparecer filas nuevas (fantasmas). En **serializable**, nada de eso, a costa de más bloqueos y abortos. Las anomalías que estos niveles atan: lectura sucia, lectura no repetible, fantasma y la actualización perdida (dos transacciones leen el mismo valor, ambas escriben, una pisa a la otra).\n\n```sql\nBEGIN;\nUPDATE accounts SET balance = balance - 100 WHERE id = 1;\nUPDATE accounts SET balance = balance + 100 WHERE id = 2;\nCOMMIT;  -- si algo falla antes: ROLLBACK y nada cambio\n```\n\nLa regla práctica: agrupa en una transacción toda secuencia de escrituras que deba verse completa; no la alargues de más (los bloqueos largos estrangulan la concurrencia); y aprende el nivel de aislamiento por defecto de tu motor, porque ahí viven los bugs que solo aparecen con carga.",
+          "ideasClave": [
+            "Una transacción es todo-o-nada: la atomicidad la garantiza el motor con su registro (WAL), no tu código.",
+            "El aislamiento tiene niveles: read committed, repeatable read y serializable; cada nivel sube el precio en bloqueos.",
+            "Las anomalías clásicas (lectura sucia, no repetible, fantasma, actualización perdida) son las que los niveles de aislamiento atan.",
+            "Durabilidad significa que lo confirmado sobrevive al corte: primero se escribe el registro, después las páginas.",
+            "Transacciones cortas: agrupa lo que debe verse completo, y nada más."
+          ],
+          "practica": {
+            "enunciado": "Provoca las anomalías con tus manos. En SQLite (con dos conexiones en un mismo script) o en PostgreSQL local con dos sesiones de terminal, documenta: la actualización perdida (dos conexiones leen el mismo saldo, ambas actualizan, una pisa a la otra), cómo la transacción con BEGIN/COMMIT la evita, y qué queda en la base si abortas con ROLLBACK a mitad de una transferencia. Termina con una tabla que conecte cada letra de ACID con un hecho observado en tus experimentos.\n\n**Criterios de logro**\n\n- El script reproduce la actualización perdida y luego la versión corregida con transacción.\n- El ROLLBACK a mitad de transferencia deja el saldo original intacto.\n- El informe nombra el nivel de aislamiento por defecto del motor usado.\n- La tabla ACID conecta cada letra con un hecho observado en tus experimentos.",
+            "pasos": [
+              "Crea una tabla de cuentas con dos filas y saldos conocidos.",
+              "Escribe el script de dos conexiones que provoca la actualización perdida sin transacción.",
+              "Corrígelo con BEGIN, COMMIT y bloqueos, y verifica que el saldo final cuadra.",
+              "Provoca un error deliberado a mitad de transferencia y confirma el efecto del ROLLBACK.",
+              "Redacta el informe con la tabla ACID y el nivel de aislamiento documentado."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "CMU 15-445/645: Intro to Database Systems (Fall 2025)",
+              "url": "https://15445.courses.cs.cmu.edu/fall2025/",
+              "provider": "Carnegie Mellon University (Andy Pavlo)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary"],
+              "entryPoints": "Lectures «Concurrency Control Theory», «Two-Phase Locking Concurrency Control», «Database Logging» y «Database Recovery».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Edición Fall 2025 archivada, con videos públicos; los proyectos usan el motor BusTub y requieren C++.",
+              "idioma": "en",
+              "descripcion": "La secuencia completa de Pavlo sobre transacciones: de la teoría de concurrencia a los logs y la recuperación."
+            },
+            {
+              "titulo": "Berkeley CS186: Introduction to Database Systems (Fall 2026)",
+              "url": "https://cs186berkeley.net/",
+              "provider": "UC Berkeley",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["practice"],
+              "entryPoints": "Project 4: Locking y Project 5: Recovery, con autograder público.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Los proyectos son públicos; los videos quedan restringidos a Berkeley.",
+              "idioma": "en",
+              "descripcion": "Los proyectos de locking y recovery de Berkeley, para quien quiera implementar la concurrencia y no solo entenderla."
+            },
+            {
+              "titulo": "Designing Data-Intensive Applications",
+              "url": "https://dataintensive.net/",
+              "provider": "Martin Kleppmann (O'Reilly, 2017)",
+              "kind": "open-book",
+              "access": "paid",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Capítulo 7: Transactions (los niveles de aislamiento explicados con sus anomalías).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Libro de pago: solo se enlaza como ampliación. Existe una 2.ª edición en early release según O'Reilly, no confirmada formalmente a 2026-12-04.",
+              "idioma": "en",
+              "descripcion": "El libro de referencia sobre el lado de datos de la ingeniería de software; su capítulo de transacciones es la mejor explicación de aislamiento escrita."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-05-05-nosql-y-bases-distribuidas",
+          "titulo": "Más allá del relacional: NoSQL y bases distribuidas",
+          "minutosEstimados": 75,
+          "resumen": "La familia relacional no es el único diseño, y «NoSQL» no es una tecnología sino un cajón con varias, cada una optimizada para un patrón de acceso. **Clave-valor** (Redis): un diccionario gigante en memoria, perfecto para cachés y sesiones. **Documentos** (MongoDB): JSON flexible sin joins, cómodo cuando el acceso siempre es por documento completo. **Columnas anchas** (Cassandra): escrituras masivas distribuidas. **Grafos** (Neo4j): relaciones profundas y recursivas. Y el recién llegado dominante a fines de 2026: los **índices vectoriales**, base de la búsqueda semántica y del RAG, hoy integrados en motores clásicos como PostgreSQL.\n\nEl común denominador es el compromiso: para escalar escribiendo en muchas máquinas, la mayoría relaja la atomicidad global y la consistencia estricta que el modelo relacional da en una sola máquina. Cuando los datos se **replican** (copias para leer rápido y sobrevivir fallos) y se **particionan** (sharding: trozos por llave en nodos distintos), aparece la pregunta que gobierna todo sistema distribuido: si la red se parte, ¿prefieres responder con datos viejos (disponibilidad) o negarte a responder mal (consistencia)? Ese es el corazón del teorema CAP, y su versión práctica es elegir por tipo de dato, no por moda.\n\nTener varios almacenes especializados en un mismo producto (persistencia políglota) es real, pero cada almacén extra cuesta operación: respaldos, monitoreo, otra forma de consultar.\n\nLa regla que resiste años: el relacional sigue siendo el valor por defecto; un almacén especializado se gana con un patrón de acceso concreto que el relacional atiende mal (caché de lectura intensiva, documentos sin relaciones, eventos en flujo). Empezar por NoSQL «porque habrá que escalar» es la decisión que más sistemas ha costado.",
+          "ideasClave": [
+            "NoSQL es un cajón de diseños distintos (clave-valor, documentos, columnas anchas, grafos, vectores), cada uno con su patrón de acceso ideal.",
+            "Escalar distribuyendo datos cuesta consistencia: la réplica puede ir rezagada y el sharding encarece las consultas cruzadas.",
+            "CAP en la práctica: si la red se parte, eliges por tipo de dato entre responder con datos viejos o negarte a responder.",
+            "Los índices vectoriales, base de la búsqueda semántica y el RAG, ya viven dentro de motores relacionales (a fines de 2026).",
+            "El relacional es el valor por defecto; un almacén especializado se gana con un patrón de acceso concreto."
+          ],
+          "practica": {
+            "enunciado": "Compara dos almacenes con el mismo problema. Sobre la API de tareas que construiste en el módulo de desarrollo web, agrega una caché Redis (o, si no quieres instalar nada, un diccionario en memoria con expiración) delante del endpoint de lectura más frecuente. Mide la latencia con y sin caché, en frío y en caliente, implementa la invalidación al actualizar una tarea y documenta la regla que usaste para decidir qué se cachea y por cuánto tiempo.\n\n**Criterios de logro**\n\n- Las mediciones muestran la latencia en frío, en caliente y sin caché, con números.\n- Actualizar una tarea invalida la caché: la siguiente lectura devuelve el dato nuevo.\n- El documento explica qué se cacheó, qué no y por qué.\n- La instalación y el arranque de la caché quedan descritos para reproducirse.",
+            "pasos": [
+              "Instala Redis en local (o decide la alternativa sin instalación) y arráncalo.",
+              "Agrega lectura con caché al endpoint elegido y mide en frío y en caliente.",
+              "Implementa la invalidación en la escritura y compruébala actualizando una tarea.",
+              "Repite las mediciones y guarda las cifras en el informe.",
+              "Escribe la regla de decisión: qué se cachea, con qué TTL y por qué."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Berkeley CS186: Introduction to Database Systems (Fall 2026)",
+              "url": "https://cs186berkeley.net/",
+              "provider": "UC Berkeley",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Lectures de NoSQL (data models, MongoDB, MapReduce/Spark) y Project 6: NoSQL.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Los proyectos son públicos; los videos quedan restringidos a Berkeley.",
+              "idioma": "en",
+              "descripcion": "El cierre del curso de Berkeley cubre NoSQL y sistemas distribuidos, y el proyecto 6 lo hace practicar con datos reales."
+            },
+            {
+              "titulo": "CMU 15-445/645: Intro to Database Systems (Fall 2025)",
+              "url": "https://15445.courses.cs.cmu.edu/fall2025/",
+              "provider": "Carnegie Mellon University (Andy Pavlo)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary"],
+              "entryPoints": "Lectures «Distributed Database Systems I-II» (noviembre-diciembre 2025).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Edición Fall 2025 archivada, con videos públicos; los proyectos usan el motor BusTub y requieren C++.",
+              "idioma": "en",
+              "descripcion": "Las lectures finales de Pavlo sobre arquitecturas distribuidas y NoSQL, el puente natural hacia el módulo de arquitectura."
+            },
+            {
+              "titulo": "Designing Data-Intensive Applications",
+              "url": "https://dataintensive.net/",
+              "provider": "Martin Kleppmann (O'Reilly, 2017)",
+              "kind": "open-book",
+              "access": "paid",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Capítulos 5 (Replication), 6 (Partitioning) y 9 (Consistency & Consensus).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Libro de pago: solo se enlaza como ampliación. Existe una 2.ª edición en early release según O'Reilly, no confirmada formalmente a 2026-12-04.",
+              "idioma": "en",
+              "descripcion": "Los capítulos de replicación y particionado son la lectura de fondo para quien quiera entender por qué las bases distribuidas son como son."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,548 @@
+{
+  "id": "ruta-ml-ia-programadores",
+  "nombre": "ML e IA para programadores",
+  "descripcion": "De «sé programar» a «construyo y pongo en producción un sistema con machine learning»: intuiciones, matemáticas justas, ML clásico, deep learning desde el código, modelos de lenguaje, aplicaciones con LLMs, agentes y puesta en producción.",
+  "publico": "Personas que ya programan en algún lenguaje y quieren trabajar con machine learning e IA; los ejemplos usan Python.",
+  "requisitos": [
+    "Programar con soltura en algún lenguaje (idealmente Python básico)",
+    "Matemáticas de secundaria: álgebra y funciones; el resto se aprende en la ruta"
+  ],
+  "modulos": [
+    {
+      "id": "modulo-mlia-05-deep-learning-desde-el-codigo",
+      "nombre": "Deep learning desde el código",
+      "descripcion": "Al terminar construyes y entrenas una red neuronal propia en PyTorch: autograd y backpropagation, redes totalmente conectadas, convoluciones, atención y Transformer, y el método para mejorar un modelo con disciplina.",
+      "temas": [
+        {
+          "id": "tema-mlia-05-01-autograd-y-backpropagation",
+          "titulo": "Autograd y backpropagation",
+          "minutosEstimados": 345,
+          "resumen": "Entrenar una red neuronal es ajustar parámetros para minimizar una pérdida, y eso exige calcular derivadas respecto de millones de parámetros a la vez. Backpropagation (propagación hacia atrás) es el algoritmo que lo hace: aplica la regla de cadena de atrás hacia adelante sobre el grafo de operaciones que forma la red, reutilizando resultados intermedios. Su costo es del mismo orden que el del forward: por eso entrenar es viable.\n\nAutograd es la versión programada de esa idea: mientras ejecutas el forward, el framework anota qué operación produjo cada tensor; cuando llamas a backward(), recorre el grafo en orden inverso y llena el atributo grad de cada parámetro. Tú nunca escribes una derivada a mano, pero entender la regla de cadena te permite depurar cuando algo sale mal.\n\n```python\nimport torch\n\nx = torch.tensor(2.0, requires_grad=True)\nw = torch.tensor(3.0, requires_grad=True)\n\ny = w * x + x ** 2   # el grafo se construye al ejecutar\ny.backward()         # backprop: regla de cadena hacia atrás\n\nprint(x.grad)        # dy/dx = w + 2x = 7.0\nprint(w.grad)        # dy/dw = x = 2.0\n```\n\nErrores típicos: los gradientes se acumulan en .grad entre llamadas, así que el loop de entrenamiento debe limpiarlos con zero_grad; las métricas y la generación se calculan bajo no_grad para no construir grafo inútil; y las operaciones in-place pueden romper el historial del grafo.\n\nLímites: backprop no te dice qué tasa de aprendizaje usar ni garantiza convergencia; solo calcula gradientes. Qué sigue: con esta pieza clara, el ciclo de entrenamiento de PyTorch del tema siguiente es pura mecánica. Para esta ruta, la forma de aprenderla de verdad es construirla tú: la práctica recrea micrograd, la mini-librería con que Karpathy abre su serie.",
+          "ideasClave": [
+            "Entrenar es minimizar una pérdida, y backpropagation calcula todas las derivadas a la vez con la regla de cadena.",
+            "Autograd construye el grafo de operaciones al ejecutar el forward; backward() lo recorre al revés y llena los .grad.",
+            "El costo de backprop es del mismo orden que el del forward: por eso entrenar millones de parámetros es viable.",
+            "Los gradientes se acumulan entre llamadas: el loop de entrenamiento los limpia con zero_grad.",
+            "Medir o generar dentro del entrenamiento se hace bajo no_grad: no construyas grafo que no vas a usar."
+          ],
+          "practica": {
+            "enunciado": "Implementa en un notebook de Colab una mini-librería de autograd estilo micrograd: una clase Value que guarda su valor, sus padres y la operación que la creó, y que al llamar a backward() propaga gradientes con la regla de cadena. Soporta suma, producto, potencia y tanh.\n\n**Criterios de logro:**\n\n1. El notebook corre de principio a fin en Colab sin intervención manual.\n2. Para 5 expresiones compuestas aleatorias, el gradiente calculado por backprop coincide con la diferencia finita con error menor a 1e-6.\n3. El mismo gradiente coincide con torch.autograd en las 5 expresiones.\n4. Entrenas una neurona (una capa lineal con tanh) sobre un dataset 2D de dos grupos y la pérdida baja hasta clasificarlos.",
+            "pasos": [
+              "Define la clase Value con valor, padres y operación; implementa los gradientes locales de suma, producto, potencia y tanh.",
+              "Ordena el grafo topológicamente y ejecuta backward en orden inverso.",
+              "Genera 5 expresiones compuestas aleatorias y compara contra diferencias finitas.",
+              "En Colab, instala PyTorch y contrasta con torch.autograd en las mismas expresiones.",
+              "Entrena la neurona sobre dos grupos 2D y grafica la pérdida por época."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Neural Networks: Zero to Hero",
+              "url": "https://karpathy.ai/zero-to-hero.html",
+              "provider": "Andrej Karpathy",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["practice", "depth"],
+              "entryPoints": "Lecture 1: construir micrograd y backpropagation desde cero, en código.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Los videos no declaran licencia; el código de la serie es MIT en github.com/karpathy/nn-zero-to-hero.",
+              "idioma": "en",
+              "descripcion": "La serie donde se construye todo en código: el video de micrograd es la mejor explicación práctica de backprop que existe para programadores."
+            },
+            {
+              "titulo": "CS231n: Deep Learning for Computer Vision (notas)",
+              "url": "https://cs231n.github.io/",
+              "provider": "Stanford University",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "MIT", "sourceUrl": "https://github.com/cs231n/cs231n.github.io/blob/master/LICENSE" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Las notas «Backpropagation, Intuitions» (optimization-2) y «Neural Networks Part 1» (arquitectura).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Notas de Stanford técnicamente perfectas para entender la regla de cadena sobre redes y verificar gradientes a mano."
+            },
+            {
+              "titulo": "3Blue1Brown: serie Neural Networks",
+              "url": "https://www.3blue1brown.com/topics/neural-networks",
+              "provider": "Grant Sanderson (3Blue1Brown)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Episodios 1 a 3: qué es una red neuronal, gradiente descendente y backpropagation.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La explicación visual de referencia para construir intuición de qué hace backprop antes de leer los detalles."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-05-02-tensores-y-entrenamiento-en-pytorch",
+          "titulo": "Tensores y entrenamiento en PyTorch",
+          "minutosEstimados": 375,
+          "resumen": "Un tensor es un arreglo multidimensional como el de NumPy, con tres extras que lo hacen el estándar de deep learning: corre en GPU, guarda el grafo para autograd y es la unidad sobre la que están construidas las capas del framework. Casi todo en PyTorch se lee igual que en NumPy: indexado, broadcasting, operaciones elemento a elemento; lo nuevo es el dispositivo (device) y el gradiente.\n\nTodo modelo de PyTorch es un nn.Module: una clase con capas y un método forward que dice cómo se calcula la salida. El entrenamiento, en cambio, es siempre el mismo ciclo de cinco pasos, y conviene memorizarlo porque lo vas a escribir mil veces: forward, pérdida, backward, paso del optimizador y limpieza de gradientes.\n\n```python\nfrom torch import nn\n\nmodelo = nn.Sequential(nn.Linear(20, 64), nn.ReLU(), nn.Linear(64, 1))\noptimizador = torch.optim.Adam(modelo.parameters(), lr=1e-3)\nperdida = nn.MSELoss()\n\nfor epoca in range(10):\n    for xb, yb in loader:        # batches que arma el DataLoader\n        optimizador.zero_grad()  # limpia gradientes acumulados\n        pred = modelo(xb)        # forward\n        loss = perdida(pred, yb) # mide el error\n        loss.backward()          # backprop: gradientes\n        optimizador.step()       # actualiza parámetros\n```\n\nAlrededor del ciclo vive el resto del ecosistema: Dataset y DataLoader arman y barajan los batches, .train() y .eval() alternan el modo del modelo, y .to(device) manda todo a la GPU cuando hay una disponible en Colab.\n\nErrores típicos: olvidar optimizer.zero_grad() (el gradiente se acumula y el paso apunta a un lado raro), medir en validación sin torch.no_grad() (gasta memoria construyendo grafo inútil) y mezclar tensores de CPU y GPU en la misma operación. Qué sigue: con el ciclo claro, el siguiente paso es entender qué hay dentro de las capas que estás apilando.",
+          "ideasClave": [
+            "Un tensor es un arreglo de NumPy con GPU, autograd y capas encima: el átomo de PyTorch.",
+            "Todo el entrenamiento es un ciclo: forward, pérdida, backward, step y zero_grad.",
+            "Dataset y DataLoader arman y barajan los batches; .to(device) manda todo a la GPU.",
+            "Olvidar zero_grad es el bug número uno de los primeros notebooks.",
+            "Cualquier modelo nuevo encaja en el mismo ciclo: cambia el modelo, no el loop."
+          ],
+          "practica": {
+            "enunciado": "Completa el 60 Minute Blitz de PyTorch y luego arma tu propio ciclo de entrenamiento en Colab para clasificar Fashion-MNIST con una red pequeña, sin usar Trainer ni abstracciones: tensores, DataLoader, forward, pérdida, backward y paso del optimizador, escritos por ti.\n\n**Criterios de logro:**\n\n1. El notebook corre de principio a fin en Colab sin errores.\n2. Reportas pérdida de entrenamiento y validación por época, con gráfico de curvas.\n3. El accuracy en el set de prueba supera el 85 %.\n4. Fijas semillas y dos corridas con la misma semilla dan el mismo resultado final.\n5. El notebook muestra 5 imágenes del set de prueba con su predicción y su etiqueta real.",
+            "pasos": [
+              "Completa las cuatro secciones del 60 Minute Blitz en Colab: tensores, autograd, redes y entrenamiento de un clasificador.",
+              "Carga Fashion-MNIST con datasets y DataLoader, separando una parte de validación.",
+              "Define tu red con nn.Module y escribe el ciclo de entrenamiento completo a mano.",
+              "Reporta pérdidas por época y calcula el accuracy sobre el set de prueba.",
+              "Fija semillas, vuelve a correr y verifica el mismo resultado; muestra 5 predicciones con su etiqueta."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Deep Learning with PyTorch: A 60 Minute Blitz",
+              "url": "https://docs.pytorch.org/tutorials/beginner/deep_learning_60min_blitz.html",
+              "provider": "PyTorch Foundation",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "BSD 3-Clause", "sourceUrl": "https://github.com/pytorch/tutorials/blob/main/LICENSE" },
+              "roles": ["practice"],
+              "entryPoints": "Las 4 secciones en orden: Tensors, autograd, Neural Networks y Training a Classifier.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El primer contacto oficial con PyTorch: tensores, autograd y un clasificador entrenado en una hora."
+            },
+            {
+              "titulo": "Learn PyTorch for Deep Learning",
+              "url": "https://www.learnpytorch.io/",
+              "provider": "Daniel Bourke",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "MIT", "sourceUrl": "https://github.com/mrdbourke/pytorch-deep-learning" },
+              "roles": ["practice", "summary"],
+              "entryPoints": "Capítulos 00 y 01: fundamentos y workflow de entrenamiento.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El material abierto más práctico y mantenido para aprender PyTorch paso a paso, con notebooks y ejercicios."
+            },
+            {
+              "titulo": "Dive into Deep Learning",
+              "url": "https://d2l.ai/",
+              "provider": "Zhang, Lipton, Li y Smola",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0", "sourceUrl": "https://d2l.ai/" },
+              "roles": ["summary", "practice", "depth"],
+              "entryPoints": "Capítulo 1: Preliminaries — manipulación de datos (1.1) y autodiferenciación (1.5).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Libro-texto adoptado por cientos de universidades, con notebooks ejecutables en PyTorch; el apoyo de referencia de todo el módulo."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-05-03-redes-totalmente-conectadas",
+          "titulo": "Redes totalmente conectadas",
+          "minutosEstimados": 255,
+          "resumen": "Una red totalmente conectada (fully connected, o MLP) es la arquitectura más simple que funciona: capas donde cada entrada conecta con cada salida, seguidas de una no linealidad. Su forma es pura álgebra: cada capa multiplica por una matriz, suma un sesgo y aplica una función como ReLU.\n\nSin la no linealidad no hay nada: componer transformaciones lineales da otra transformación lineal, y la red completa colapsa a una sola matriz. La no linealidad es lo que permite aproximar funciones complicadas; con suficientes neuronas, un MLP puede aproximar cualquier función continua (teorema de aproximación universal), aunque eso no dice cuántos datos ni cuánto cómputo necesitas para encontrar la buena.\n\n```python\nfrom torch import nn\n\nred = nn.Sequential(\n    nn.Flatten(),          # aplana la imagen 28x28 a un vector de 784\n    nn.Linear(784, 256),   # capa conectada: 784 entradas, 256 salidas\n    nn.ReLU(),             # no linealidad: corta los negativos\n    nn.Linear(256, 10),    # 10 salidas, una por clase\n)\n```\n\nEl diseño es elegir anchura (neuronas por capa) y profundidad (capas): más capacidad aprende patrones más finos, pero sobreajusta antes y entrena más lento. Regla práctica: empieza chico y crece solo si la pérdida de validación se estanca alta.\n\nLímites que conviene conocer temprano: un MLP trata la entrada como un vector sin estructura; en una imagen, aplanar descarta que los píxeles vecinos forman patrones. Ese hueco lo cubren las convoluciones del tema siguiente. Para datos tabulares y patrones sin geometría, el MLP sigue siendo el caballo de trabajo, y en la práctica de este tema lo llevas a su límite de intuición con el playground de TensorFlow y con experimentos medidos en Colab.",
+          "ideasClave": [
+            "Un MLP es capas lineales apiladas con no linealidades; sin la no linealidad, todo colapsa a una sola matriz.",
+            "Cada capa multiplica por una matriz y suma un sesgo: la forma es pura álgebra.",
+            "Anchura y profundidad compran capacidad; más capacidad aprende más fino y sobreajusta antes.",
+            "Empieza con el modelo más pequeño razonable y crece solo si la validación se estanca alta.",
+            "Aplanar una imagen descarta su estructura espacial: ese hueco lo cubren las convoluciones."
+          ],
+          "practica": {
+            "enunciado": "Estudia cómo la arquitectura de un MLP afecta lo que aprende, en dos niveles: intuición en el navegador y medición en Colab. Primero, en TensorFlow Playground, encuentra la configuración mínima que clasifica el dataset spiral. Después, en tu notebook, entrena tres variantes de MLP sobre Fashion-MNIST (angosta, ancha y profunda) con el mismo ciclo de entrenamiento, la misma semilla y las mismas épocas.\n\n**Criterios de logro:**\n\n1. Documentas la configuración de Playground (capas, neuronas, activación, regularización) que resuelve spiral, con captura o registro de valores.\n2. Muestras qué pasa al quitar la no linealidad y lo explicas en una línea.\n3. Hay una tabla con las tres variantes y su accuracy de prueba.\n4. Escribes la conclusión: cuándo valió la pena crecer el modelo y cuándo no.",
+            "pasos": [
+              "En Playground, carga el dataset spiral y busca la configuración mínima que lo resuelve.",
+              "Quita la no linealidad y documenta qué pasa.",
+              "En Colab, define tres variantes de MLP (angosta, ancha, profunda) sobre Fashion-MNIST.",
+              "Entrena las tres con la misma semilla, el mismo ciclo y las mismas épocas.",
+              "Llena la tabla de resultados y escribe la conclusión sobre tamaño y desempeño."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "CS231n: Deep Learning for Computer Vision (notas)",
+              "url": "https://cs231n.github.io/",
+              "provider": "Stanford University",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "MIT", "sourceUrl": "https://github.com/cs231n/cs231n.github.io/blob/master/LICENSE" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "«Neural Networks Part 1: Setting up the Architecture».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Cómo se arma la arquitectura capa por capa y por qué la no linealidad es imprescindible."
+            },
+            {
+              "titulo": "Dive into Deep Learning",
+              "url": "https://d2l.ai/",
+              "provider": "Zhang, Lipton, Li y Smola",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0", "sourceUrl": "https://d2l.ai/" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Capítulo 4: Multilayer Perceptrons, con backpropagation en 4.3.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El capítulo de MLPs con notebooks ejecutables: de la forma matemática al entrenamiento en PyTorch."
+            },
+            {
+              "titulo": "A Neural Network Playground",
+              "url": "https://playground.tensorflow.org/",
+              "provider": "Google (TensorFlow)",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "Apache 2.0" },
+              "roles": ["practice"],
+              "entryPoints": "Dataset «spiral» con ReLU y dos capas ocultas.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Laboratorio en el navegador para ver en vivo cómo la arquitectura y la no linealidad cambian lo que una red puede aprender."
+            },
+            {
+              "titulo": "The Little Book of Deep Learning",
+              "url": "https://fleuret.org/lbdl/",
+              "provider": "François Fleuret (Universidad de Ginebra)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC no comercial", "sourceUrl": "https://fleuret.org/lbdl/" },
+              "roles": ["depth"],
+              "entryPoints": "Los capítulos de MLP y backpropagation.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Síntesis breve y rigurosa de deep learning (v1.3, 2026), ideal para consulta rápida."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-05-04-convoluciones-y-vision",
+          "titulo": "Convoluciones y visión",
+          "minutosEstimados": 330,
+          "resumen": "Una imagen no es un vector cualquiera: los píxeles cercanos forman bordes, texturas y objetos, y un gato sigue siendo gato aunque se mueva unos píxeles. La convolución codifica esas dos ideas: un filtro pequeño (por ejemplo, de 3x3) se desliza por toda la imagen produciendo un mapa de características, y los mismos pesos sirven en todas las posiciones (pesos compartidos). Resultado: muchos menos parámetros que un MLP y sensibilidad a patrones locales que aparecen en cualquier lugar.\n\nApilando capas se forma una jerarquía: las primeras detectan bordes, las intermedias texturas y partes, las últimas ensamblan conceptos. Entre bloques, el pooling reduce el tamaño espacial y hace la detección más tolerante a traslaciones pequeñas. La receta clásica (de LeNet a AlexNet y VGG) apila bloques de convolución, no linealidad y pooling; ResNet (2015) añadió conexiones residuales que permiten redes muy profundas, y esa idea sigue viva en casi todo lo moderno.\n\n```python\nfrom torch import nn\n\nbloque = nn.Sequential(\n    nn.Conv2d(3, 32, kernel_size=3, padding=1),  # 32 filtros de 3x3 sobre RGB\n    nn.ReLU(),\n    nn.MaxPool2d(2),  # reduce alto y ancho a la mitad\n)\n# una CNN apila varios bloques, aplana al final y clasifica con una capa lineal\n```\n\nErrores típicos: calcular mal la forma de salida (kernel, stride y padding la cambian), olvidar el Flatten antes de la capa final y entrenar desde cero con pocos datos, cuando transfer learning (partir de una red preentrenada y ajustarla) rinde mucho más.\n\nLímite: las convoluciones solo ven cercanías locales y fijas; para secuencias de largo variable hay otras herramientas, y ese es el tema que sigue.",
+          "ideasClave": [
+            "La convolución comparte pesos en todas las posiciones: menos parámetros y detección de patrones locales.",
+            "Las capas forman una jerarquía: bordes, texturas, partes y conceptos.",
+            "El pooling reduce el tamaño espacial y da tolerancia a traslaciones pequeñas.",
+            "Con pocos datos, transfer learning rinde más que entrenar desde cero.",
+            "Kernel, stride y padding deciden la forma de salida: calcularla mal rompe la red en el primer forward."
+          ],
+          "practica": {
+            "enunciado": "Entrena una red convolucional en CIFAR-10 y demuestra que la estructura local importa: compárala contra un MLP que recibe las mismas imágenes aplanadas. El entrenamiento corre en Colab; con la GPU gratuita es rápido, y sin GPU bastan menos épocas para cumplir los criterios.\n\n**Criterios de logro:**\n\n1. El notebook corre de principio a fin, con normalización de los datos y semillas fijadas.\n2. El MLP baseline y la CNN usan el mismo split y el mismo número de épocas.\n3. La CNN supera el 70 % de accuracy en la prueba y al MLP por al menos 10 puntos.\n4. Incluyes curvas de pérdida de ambos modelos y 8 imágenes de prueba con sus predicciones.\n5. Escribes qué confusiones comete más la CNN (por ejemplo, gato contra perro).",
+            "pasos": [
+              "Carga CIFAR-10 con normalización y semillas fijadas.",
+              "Entrena el MLP aplanado como baseline y anota su accuracy de prueba.",
+              "Define una CNN de dos o tres bloques conv + pooling y entrena el mismo número de épocas.",
+              "Grafica las curvas de pérdida de ambos y compara accuracy.",
+              "Muestra 8 imágenes de prueba con predicciones y lista las confusiones más frecuentes."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "CS231n: Deep Learning for Computer Vision (notas)",
+              "url": "https://cs231n.github.io/",
+              "provider": "Stanford University",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "MIT", "sourceUrl": "https://github.com/cs231n/cs231n.github.io/blob/master/LICENSE" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Las notas de «Convolutional Networks».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La explicación de referencia de convoluciones, pooling y arquitecturas de visión, del curso más influyente del área."
+            },
+            {
+              "titulo": "Dive into Deep Learning",
+              "url": "https://d2l.ai/",
+              "provider": "Zhang, Lipton, Li y Smola",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0", "sourceUrl": "https://d2l.ai/" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Capítulos 6 y 7: Convolutional Neural Networks y CNNs modernas (de LeNet a ResNet).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "De la operación convolución a las arquitecturas históricas, con notebooks entrenables en Colab."
+            },
+            {
+              "titulo": "Practical Deep Learning for Coders (fast.ai)",
+              "url": "https://course.fast.ai/",
+              "provider": "fast.ai (Jeremy Howard y Rachel Thomas)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["practice"],
+              "entryPoints": "Lección 1: entrenar un clasificador de imágenes funcional desde el primer notebook.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "El curso no declara licencia; los notebooks del libro (fastbook) son GPL 3.0.",
+              "idioma": "en",
+              "descripcion": "El enfoque top-down: un clasificador de imágenes real funcionando desde la primera sesión, con transfer learning desde el inicio."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-05-05-de-las-rnn-a-la-atencion",
+          "titulo": "De las RNN a la atención",
+          "minutosEstimados": 270,
+          "resumen": "Texto, audio y series temporales llegan como secuencias de largo variable, y las redes del tema anterior no saben lidiar con eso. La red recurrente (RNN) procesa la secuencia un token a la vez, arrastrando un estado oculto que resume lo visto: la salida de cada paso vuelve a entrar en el siguiente. Sus variantes LSTM y GRU agregan puertas que controlan qué recordar y qué olvidar.\n\nTiene dos problemas graves: en secuencias largas el gradiente que viaja paso a paso se desvanece y el estado olvida lo lejano; y el procesamiento secuencial no se puede paralelizar, así que la GPU trabaja con una sola muestra a la vez. Los modelos secuencia-a-secuencia (2014–2015) agregaron un parche que resultó ser la solución definitiva: atención (attention), dejar que cada posición mire todas las demás y tome una media ponderada por relevancia.\n\n```python\nimport torch\n\n# atención por producto punto escalado: el corazón de los transformers\nsimilitud = queries @ keys.transpose(-2, -1) / keys.shape[-1] ** 0.5\npesos = torch.softmax(similitud, dim=-1)  # cuánto mira cada posición a las demás\nsalida = pesos @ values                   # mezcla ponderada de la información\n```\n\nCada posición pregunta (query) qué busca, se compara con lo que las demás ofrecen (keys) y recibe una mezcla de sus contenidos (values). No hay recurrencia: todo se calcula a la vez y en paralelo. Ese mecanismo, apilado y organizado, es el Transformer del tema siguiente, que en pocos años desplazó a las RNN en casi todo el campo. Queda una pregunta abierta: si la atención no tiene orden interno, ¿de dónde sale la noción de posición? La respuesta llega con el Transformer.",
+          "ideasClave": [
+            "Las RNN leen la secuencia token a token con un estado oculto: simples, pero lentas y olvidadizas en secuencias largas.",
+            "El gradiente que viaja paso a paso se desvanece: por eso las secuencias largas vencen a las RNN.",
+            "Atención es una media ponderada por relevancia: cada posición mira a las demás y decide cuánto escuchar.",
+            "La atención se calcula en paralelo, y eso es lo que hace escalable la familia Transformer.",
+            "Query, key y value: qué busco, qué ofreces y qué me llevas; el producto punto da el parecido."
+          ],
+          "practica": {
+            "enunciado": "Construye dos modelos de lenguaje a nivel de carácter sobre un corpus corto en español (nombres, títulos o fragmentos de un libro): un bigrama por conteos como baseline, y un MLP con embeddings y contexto de varios caracteres, al estilo makemore de la serie de Karpathy. Compara cuánto reduce cada uno la sorpresa del siguiente carácter y qué tan bien generan.\n\n**Criterios de logro:**\n\n1. El bigrama se implementa con conteos normalizados y su pérdida se reporta.\n2. El MLP usa embeddings de caracteres y contexto de al menos 5 caracteres.\n3. La pérdida de validación del MLP es al menos un 20 % menor que la del bigrama.\n4. Cada modelo genera 10 muestras y se nota la diferencia de coherencia.\n5. El notebook corre de principio a fin en Colab.",
+            "pasos": [
+              "Elige un corpus corto en español y construye el vocabulario de caracteres con sus ids.",
+              "Implementa el bigrama por conteos y su pérdida de validación como baseline.",
+              "Implementa el MLP con embeddings y contexto de al menos 5 caracteres.",
+              "Entrena ambos con el mismo split y compara pérdidas de validación.",
+              "Genera 10 muestras por modelo y adjúntalas con tus comentarios."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Dive into Deep Learning",
+              "url": "https://d2l.ai/",
+              "provider": "Zhang, Lipton, Li y Smola",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0", "sourceUrl": "https://d2l.ai/" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Capítulo 8: Sequence Models (RNN en 8.4) y capítulo 10: Attention.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El recorrido completo de RNN a atención con notebooks ejecutables en PyTorch."
+            },
+            {
+              "titulo": "The Little Book of Deep Learning",
+              "url": "https://fleuret.org/lbdl/",
+              "provider": "François Fleuret (Universidad de Ginebra)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC no comercial", "sourceUrl": "https://fleuret.org/lbdl/" },
+              "roles": ["depth"],
+              "entryPoints": "El capítulo de attention.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La síntesis más compacta y rigurosa de secuencias y atención; buena para cerrar la idea antes del Transformer."
+            },
+            {
+              "titulo": "MIT 6.S191: Introduction to Deep Learning",
+              "url": "https://introtodeeplearning.com/",
+              "provider": "MIT (Alexander y Ava Amini)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "MIT", "sourceUrl": "https://introtodeeplearning.com/" },
+              "roles": ["summary"],
+              "entryPoints": "La lectura de la edición 2026 sobre secuencias (RNN y transformers).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Los materiales están abiertos bajo licencia MIT con la atribución «© Alexander Amini and Ava Amini, MIT Introduction to Deep Learning».",
+              "idioma": "en",
+              "descripcion": "Clase anual actualizada que conecta RNN y atención con el Transformer en una sola lectura."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-05-06-el-transformer-por-dentro",
+          "titulo": "El Transformer por dentro",
+          "minutosEstimados": 300,
+          "resumen": "El Transformer (2017) apila un bloque simple hasta lograr todo: auto-atención (cada token mira a todos los demás), un MLP por posición, conexiones residuales y normalización. Sin recurrencia, todo el cálculo ocurre en paralelo: es la arquitectura que las GPU aprovechan bien y la razón por la que escalar a modelos gigantes fue posible.\n\nDos detalles hacen que funcione para lenguaje. Primero, la atención por sí sola no sabe el orden: como toma una media sobre posiciones, «el perro mordió al hombre» y «el hombre mordió al perro» se verían igual; la información de posición se suma a los embeddings como positional encoding. Segundo, un modelo de lenguaje no debe ver el futuro: una máscara causal bloquea la atención hacia posiciones posteriores, y así el modelo aprende a predecir el siguiente token. Esa variante (decoder) es la de los GPT; la variante encoder (BERT) mira en ambas direcciones para tareas de comprensión.\n\n```python\nfrom torch import nn\n\natencion = nn.MultiheadAttention(embed_dim=64, num_heads=4, batch_first=True)\nsalida, pesos = atencion(x, x, x)  # self-attention: queries, keys y values vienen de lo mismo\n```\n\nLos heads (num_heads) parten la atención en grupos que aprenden relaciones distintas; no hay que confundirlos con capas. Los detalles de implementación siguen moviéndose (implementaciones de atención rápida en GPU y contextos cada vez más largos; a fines de 2026 sigue siendo un área activa), pero el bloque conceptual —atención, residuos, MLP— lleva casi una década estable.\n\nEste tema cierra el módulo: lo que construyes en la práctica es exactamente el bloque que, entrenado sobre texto, se convierte en el GPT pequeño de la ruta.",
+          "ideasClave": [
+            "El Transformer apila un mismo bloque: auto-atención, MLP por posición, residuos y normalización.",
+            "Sin recurrencia todo se calcula en paralelo: la arquitectura que las GPU aprovechan y la que hizo posible el escalado.",
+            "La atención no ve el orden: el positional encoding le inyecta la posición de cada token.",
+            "La máscara causal impide ver el futuro: es lo que convierte el bloque en un modelo de lenguaje (GPT).",
+            "Los heads parten la atención en grupos; no son capas."
+          ],
+          "practica": {
+            "enunciado": "Transforma tu modelo de lenguaje de caracteres: reemplaza el MLP de contexto por un bloque de self-attention con máscara causal, implementado por ti (softmax sobre productos punto) o con nn.MultiheadAttention. Entrena ambas versiones con la misma semilla, el mismo corpus y épocas comparables, y compara resultados y costos.\n\n**Criterios de logro:**\n\n1. La máscara causal funciona: al predecir el token en la posición t, el modelo no ve tokens posteriores (lo verificas con una prueba pequeña).\n2. La versión con atención logra una pérdida de validación menor que la del MLP de contexto.\n3. Adjuntas 10 generaciones de cada versión y comentas la diferencia.\n4. Reportas el tiempo por época de ambas y lo discutes en dos líneas (paralelismo contra contexto).",
+            "pasos": [
+              "Parte del modelo de lenguaje del tema anterior.",
+              "Implementa el bloque de self-attention con máscara causal (o usa nn.MultiheadAttention con la máscara).",
+              "Verifica la máscara con una prueba pequeña: la posición t no puede atender posiciones posteriores.",
+              "Entrena con la misma semilla, el mismo corpus y épocas comparables que el baseline.",
+              "Compara pérdida, generaciones y tiempo por época, y escribe la conclusión."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "The Illustrated Transformer",
+              "url": "https://jalammar.github.io/illustrated-transformer/",
+              "provider": "Jay Alammar",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 4.0" },
+              "roles": ["summary"],
+              "entryPoints": "El artículo completo; después «The Illustrated GPT-2» del mismo autor.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La explicación visual más citada del Transformer: cada pieza del bloque, dibujada paso a paso."
+            },
+            {
+              "titulo": "Dive into Deep Learning",
+              "url": "https://d2l.ai/",
+              "provider": "Zhang, Lipton, Li y Smola",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0", "sourceUrl": "https://d2l.ai/" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Capítulos 10 y 11: Attention y Transformers.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "De la fórmula de atención al bloque Transformer completo, con notebooks ejecutables en PyTorch."
+            },
+            {
+              "titulo": "The Little Book of Deep Learning",
+              "url": "https://fleuret.org/lbdl/",
+              "provider": "François Fleuret (Universidad de Ginebra)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC no comercial", "sourceUrl": "https://fleuret.org/lbdl/" },
+              "roles": ["depth"],
+              "entryPoints": "El capítulo de attention.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La versión compacta y rigurosa del Transformer, para consolidar después de la explicación visual."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-05-07-optimizadores-inicializacion-y-regularizacion",
+          "titulo": "Optimizadores, inicialización y regularización",
+          "minutosEstimados": 300,
+          "resumen": "Una arquitectura correcta puede entrenar mal por tres motivos, y cada uno tiene su caja de herramientas.\n\nInicialización y estabilidad: si los pesos arrancan muy grandes o muy chicos, las activaciones (y sus gradientes) explotan o se desvanecen capa a capa. Las inicializaciones estándar (Xavier, He) dimensionan los pesos según el tamaño de cada capa, y la normalización por lotes (batch normalization) mantiene las activaciones en un rango sano durante el entrenamiento.\n\nSobreajuste: la red memoriza el entrenamiento y falla en validación. Herramientas, en orden de impacto: más datos o aumentación (data augmentation), weight decay (penaliza pesos grandes; es el L2 de siempre), dropout (apaga neuronas al azar durante el entrenamiento para que no se encadenen) y detención temprana. Ojo al medir: dropout solo actúa en modo train; en eval se desactiva.\n\n```python\nfrom torch import nn\n\noptimizador = torch.optim.AdamW(modelo.parameters(), lr=3e-4, weight_decay=0.01)\n\nmodelo.train()  # dropout y batchnorm en modo entrenamiento\nmodelo.eval()   # desactivados para medir en validación\n```\n\nOptimización: SGD da pasos fijos en la dirección del gradiente; el momentum acumula velocidad para no rebotar en valles estrechos; Adam y AdamW adaptan el tamaño del paso por parámetro y son el default razonable hoy. La tasa de aprendizaje sigue siendo el hiperparámetro más importante: si el loss oscila violento, bájala; si tarda eternidades en bajar, súbela.\n\nCómo combinar todo esto sin engañarte con corridas ruidosas es el tema siguiente.",
+          "ideasClave": [
+            "Inicializaciones estándar y normalización evitan gradientes que explotan o se desvanecen.",
+            "Contra el sobreajuste, en orden de impacto: más datos, weight decay, dropout y detención temprana.",
+            "Dropout y batchnorm cambian entre train y eval: medir con dropout activo arruina la validación.",
+            "AdamW es el optimizador por defecto razonable; la tasa de aprendizaje sigue siendo la perilla más importante.",
+            "Un loss que oscila pide tasa más baja; uno que no baja pide revisar todo lo anterior."
+          ],
+          "practica": {
+            "enunciado": "Diseña un experimento controlado de seis corridas sobre el clasificador del tema de convoluciones (o sobre Fashion-MNIST), cambiando una sola cosa por vez: SGD sin momentum, SGD con momentum, Adam, Adam con tasa alta, AdamW con dropout, y AdamW con dropout más weight decay. Misma arquitectura, mismas épocas y misma semilla en todas.\n\n**Criterios de logro:**\n\n1. Hay una tabla con las seis configuraciones, su pérdida de validación y su accuracy de prueba.\n2. Todas las corridas usan exactamente la misma semilla y el mismo conjunto de validación.\n3. Identificas la mejor configuración por validación, no por entrenamiento.\n4. Escribes una conclusión por factor: qué aportó el momentum, la tasa alta y la regularización.",
+            "pasos": [
+              "Congela arquitectura, datos y épocas del experimento.",
+              "Define las seis configuraciones cambiando una sola cosa por corrida.",
+              "Corre las seis con la misma semilla y registra pérdida de validación y accuracy.",
+              "Llena la tabla y marca la mejor configuración por validación.",
+              "Escribe la conclusión por factor: optimizador, tasa y regularización."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "CS231n: Deep Learning for Computer Vision (notas)",
+              "url": "https://cs231n.github.io/",
+              "provider": "Stanford University",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "MIT", "sourceUrl": "https://github.com/cs231n/cs231n.github.io/blob/master/LICENSE" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "«Neural Networks Part 2» (inicialización, batchnorm y regularización) y «Part 3» (chequeo de gradientes y búsqueda de hiperparámetros).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Las notas más claras sobre cómo configurar el entrenamiento de una red: inicialización, regularización y diagnóstico."
+            },
+            {
+              "titulo": "Dive into Deep Learning",
+              "url": "https://d2l.ai/",
+              "provider": "Zhang, Lipton, Li y Smola",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0", "sourceUrl": "https://d2l.ai/" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Capítulo 9: Optimization Algorithms (momentum 9.4, Adam y AdamW 9.5) y dropout en el capítulo 4.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Los optimizadores clásicos y modernos explicados con sus fórmulas y notebooks ejecutables."
+            },
+            {
+              "titulo": "A Neural Network Playground",
+              "url": "https://playground.tensorflow.org/",
+              "provider": "Google (TensorFlow)",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "Apache 2.0" },
+              "roles": ["practice"],
+              "entryPoints": "Prueba regularización L1/L2 y distintas tasas de aprendizaje sobre datasets ruidosos.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Ver en vivo el efecto de la regularización y la tasa de aprendizaje antes de medirlo en Colab."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-05-08-como-entrenar-bien",
+          "titulo": "Cómo entrenar bien",
+          "minutosEstimados": 300,
+          "resumen": "Conocer las herramientas no garantiza un buen modelo; lo que garantiza progreso es un método. El consejo central del tuning playbook de Google Research suena obvio y casi nadie lo sigue: cambia una cosa a la vez y mide siempre en el mismo conjunto de validación.\n\nLa secuencia que funciona: primero un baseline end-to-end (el modelo más simple que corre completo); segundo, sobreajusta a propósito un lote pequeño: si la pérdida de entrenamiento no llega casi a cero, hay un bug, no falta de capacidad; tercero, mejora de a un paso (tasa de aprendizaje, arquitectura, regularización, más datos), registrando cada corrida.\n\n- Loss de entrenamiento alto: el modelo no puede aprender; prueba más capacidad, más épocas o revisa los datos.\n- Train bien y validación muy arriba: sobreajuste; regulariza o consigue más datos.\n- Loss que oscila o explota: tasa de aprendizaje alta; bájala y reinicia.\n- Curvas que no se mueven: revisa inicialización, normalización y que el gradiente no sea cero.\n\nDos hábitos que ahorran semanas: fijar semillas y guardar checkpoints para que cada corrida sea reproducible y reanudable, y registrar cada experimento (configuración, curvas, resultado), aunque sea en una tabla de una hoja.\n\nTransfer learning — partir de un modelo preentrenado y ajustarlo a tu tarea — es el atajo más rentable cuando hay pocos datos. Y el límite a recordar: cuando varios intentos no mueven la validación, el problema suele estar en los datos, no en el modelo. Este es el cierre del módulo: con redes, ciclo de entrenamiento y método, ya puedes construir y mejorar tu propio clasificador completo.",
+          "ideasClave": [
+            "Cambia una cosa a la vez y mide siempre en el mismo conjunto de validación.",
+            "Si no puedes sobreajustar un lote pequeño hasta pérdida casi cero, tienes un bug, no falta de capacidad.",
+            "Las curvas diagnostican: train alto es capacidad o datos; validación muy arriba es sobreajuste; oscilación es tasa alta.",
+            "Semillas fijas, checkpoints y registro de experimentos hacen cada corrida reproducible y reanudable.",
+            "Transfer learning es el atajo más rentable con pocos datos; si nada mueve la validación, mira los datos."
+          ],
+          "practica": {
+            "enunciado": "Aplica el método del Tuning Playbook para rescatar un modelo débil: toma el MLP de CIFAR-10 del tema de convoluciones (o la peor configuración del tema anterior) y mejóralo con disciplina. Primero demuestra que puedes sobreajustar a propósito un subconjunto pequeño; después aplica al menos tres mejoras, una por corrida, midiendo siempre en el mismo conjunto de validación.\n\n**Criterios de logro:**\n\n1. El experimento de sobreajuste deliberado llega casi a pérdida cero en el subconjunto chico.\n2. Cada mejora se probó sola, con la misma semilla y el mismo set de validación, y quedó registrada (configuración, curva, resultado).\n3. La combinación final supera al baseline por al menos 5 puntos de accuracy de prueba.\n4. El informe de una página muestra curvas y concluye qué valió la pena.",
+            "pasos": [
+              "Elige el modelo débil y fija el conjunto de validación que no vas a tocar.",
+              "Sobreajusta a propósito un subconjunto pequeño hasta pérdida casi cero.",
+              "Aplica tres mejoras, una por corrida, con la misma semilla.",
+              "Registra cada corrida: configuración, curvas y resultado.",
+              "Escribe el informe de una página con la combinación final y su mejora sobre el baseline."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Deep Learning Tuning Playbook",
+              "url": "https://github.com/google-research/tuning_playbook",
+              "provider": "Google Research",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "No estándar (ver repositorio)", "sourceUrl": "https://github.com/google-research/tuning_playbook" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Las secciones «A scientific approach to improving model performance» y «Efficient tuning».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Documento vivo de Google Research; el README aclara que no es un producto oficial de Google.",
+              "idioma": "en",
+              "descripcion": "La guía de referencia (2023) para mejorar modelos de forma sistemática, de la que casi ningún curso habla."
+            },
+            {
+              "titulo": "Learn PyTorch for Deep Learning",
+              "url": "https://www.learnpytorch.io/",
+              "provider": "Daniel Bourke",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "MIT", "sourceUrl": "https://github.com/mrdbourke/pytorch-deep-learning" },
+              "roles": ["practice"],
+              "entryPoints": "Capítulos 06 y 07: transfer learning y seguimiento de experimentos.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Los hábitos prácticos del tema — transfer learning y experiment tracking — con notebooks completos."
+            },
+            {
+              "titulo": "Dive into Deep Learning",
+              "url": "https://d2l.ai/",
+              "provider": "Zhang, Lipton, Li y Smola",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0", "sourceUrl": "https://d2l.ai/" },
+              "roles": ["depth"],
+              "entryPoints": "Capítulo 13: Computational Performance.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Qué hace que un entrenamiento sea rápido y estable: hardware, combinación de operaciones y ejecución."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

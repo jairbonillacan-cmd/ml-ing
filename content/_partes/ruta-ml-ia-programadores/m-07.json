@@ -1,0 +1,463 @@
+{
+  "id": "ruta-ml-ia-programadores",
+  "nombre": "ML e IA para programadores",
+  "descripcion": "De «sé programar» a «construyo y pongo en producción un sistema con machine learning»: intuiciones, matemáticas justas, ML clásico, deep learning desde el código, modelos de lenguaje, aplicaciones con LLMs, agentes y puesta en producción.",
+  "publico": "Personas que ya programan en algún lenguaje y quieren trabajar con machine learning e IA; los ejemplos usan Python.",
+  "requisitos": [
+    "Programar con soltura en algún lenguaje (idealmente Python básico)",
+    "Matemáticas de secundaria: álgebra y funciones; el resto se aprende en la ruta"
+  ],
+  "modulos": [
+    {
+      "id": "modulo-mlia-07-aplicaciones-con-llms",
+      "nombre": "Aplicaciones con LLMs: prompting, RAG y herramientas",
+      "descripcion": "Al terminar, construyes una aplicación con LLMs que va más allá del chat: prompts con estructura y técnicas medidas, salidas que tu código valida, RAG sobre documentos propios, funciones que el modelo puede llamar, y una suite de evaluación que guía cada cambio, con una idea clara de lo que cuesta en dinero y latencia.",
+      "temas": [
+        {
+          "id": "tema-mlia-07-01-anatomia-de-un-prompt",
+          "titulo": "Anatomía de un prompt",
+          "minutosEstimados": 180,
+          "resumen": "Un prompt no es una pregunta suelta: es un programa escrito en lenguaje natural. La diferencia entre un resultado mediocre y uno confiable casi nunca está en el modelo, sino en qué le pediste y cómo se lo organizaste.\n\nTodo prompt serio tiene cuatro partes, aunque quepan en un solo mensaje. **Instrucciones**: qué hacer, para quién y qué restricciones aplican (idioma, extensión, tono). **Contexto o datos**: los documentos y fragmentos que el modelo necesita leer; llegan en la misma ventana que las instrucciones, así que hay que marcarlos con delimitadores claros para que no se confundan con órdenes. **Entrada concreta**: el texto o la pregunta de este caso puntual. **Formato de salida**: qué estructura esperas de vuelta, porque lo que no se pide explícitamente no se puede asumir.\n\nLas APIs de LLMs también distinguen dos niveles de mensaje que conviene separar: el mensaje de sistema fija el rol y las reglas permanentes («responde solo con información del contexto»), y los mensajes del usuario llevan la entrada variable. Separarlos hace los prompts reutilizables: cambias la entrada, no el programa.\n\nDos perillas completan la anatomía. La **temperatura** regula cuánta aleatoriedad acepta el muestreo: baja para tareas factuales y de extracción, más alta para lluvia de ideas. Y el **límite de tokens de salida** (tokens son los trozos en que el modelo parte el texto, y también su unidad de medida) evita respuestas cortadas que rompen tu parser.\n\n```\n# Plantilla mínima de un prompt de clasificación (texto plano)\nrol: eres un clasificador de correos de soporte\nreglas: responde solo con JSON válido; si dudas, usa categoría 'otros'\nformato: {'categoria': 'facturacion|bug|otros', 'urgencia': 1-3}\nejemplo:\n  entrada: 'no puedo pagar con mi tarjeta'\n  salida: {'categoria': 'facturacion', 'urgencia': 3}\nentrada: [pega aquí el mensaje del usuario]\n```\n\nLos errores típicos se resuelven con estructura: instrucciones vagas («hazlo bien») se vuelven criterios verificables («si no encuentras el dato, responde exactamente: no disponible»); el contexto mezclado con órdenes se delimita; y la falta de ejemplos se corrige mostrando uno o dos casos ideales, que es la técnica del próximo tema. Un prompt así se versiona en Git como cualquier código: cada cambio se justifica porque mejora la medición, no porque «se sintió mejor».",
+          "ideasClave": [
+            "Un prompt es un programa en lenguaje natural: se estructura y se versiona, no se improvisa.",
+            "Anatomía básica: instrucciones, contexto delimitado, entrada concreta y formato de salida pedido explícitamente.",
+            "El mensaje de sistema fija las reglas permanentes; la entrada del usuario cambia en cada llamada.",
+            "Define siempre el caso dudoso: «si no hay evidencia, responde no disponible» evita invenciones.",
+            "La temperatura regula la aleatoriedad: baja para extracción y hechos, alta para ideas."
+          ],
+          "practica": {
+            "enunciado": "Construye tu primera biblioteca de prompts para una tarea real y repetible: clasificar o extraer información de textos que te llegan (correos, notas, avisos). Trabaja con la interfaz web gratuita de dos proveedores distintos (no necesitas API key para esta práctica): escribe tres variantes del prompt, pruébalas sobre el mismo lote de 10 casos fijos y conserva la que gane. Registra cada variante y sus resultados en un archivo, como si fuera código.\n\n**Criterios de logro**:\n- El prompt final separa instrucciones, contexto, entrada y formato de salida.\n- Defines qué hacer con el caso dudoso y el modelo lo respeta.\n- Tienes evidencia escrita de las tres variantes con sus aciertos sobre los 10 casos.\n- El prompt ganador acierta al menos 8 de 10 casos nuevos sin editarlo.\n- El archivo queda versionado en Git.",
+            "pasos": [
+              "Elige la tarea y junta 10 ejemplos reales con su respuesta correcta escrita por ti.",
+              "Escribe la versión 1 del prompt con las cuatro partes de la anatomía.",
+              "Crea dos variantes: una más específica en las restricciones y otra con el caso dudoso definido.",
+              "Prueba las tres variantes sobre los 10 casos y anota los aciertos de cada una.",
+              "Elige la ganadora, pruébala con 10 casos nuevos y guarda todo en un repositorio Git."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Prompt Engineering Guide",
+              "url": "https://www.promptingguide.ai/",
+              "provider": "DAIR.AI (Elvis Saravia)",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "MIT" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Sección Techniques: empieza por zero-shot y few-shot; CoT y ReAct se cubren en el tema siguiente.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La guía de prompting de código abierto más citada; apoya el resumen y sirve como lectura de profundización."
+            },
+            {
+              "titulo": "Guía de prompt engineering de OpenAI",
+              "url": "https://developers.openai.com/api/docs/guides/prompt-engineering",
+              "provider": "OpenAI",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Secciones de structuring prompts y few-shot learning.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Fuente primaria de un proveedor sobre cómo estructurar prompts; sirve para comparar criterios entre proveedores."
+            },
+            {
+              "titulo": "Guía de prompt engineering de Anthropic",
+              "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview",
+              "provider": "Anthropic",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Prompting best practices: claridad, ejemplos y delimitación de bloques.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Guía oficial de Anthropic; sus buenas prácticas coinciden con la anatomía del resumen y añaden técnicas propias."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-07-02-tecnicas-de-prompting",
+          "titulo": "Técnicas: few-shot, cadena de pensamiento y descomposición",
+          "minutosEstimados": 225,
+          "resumen": "Cuando el prompt bien estructurado no alcanza, hay cuatro técnicas duraderas que resuelven la mayoría de los casos difíciles.\n\n**Few-shot**: en vez de explicar la tarea, muéstrala: dos a cinco ejemplos completos (entrada y salida ideal) dentro del prompt. El modelo imita el patrón, incluido el formato exacto. Es la primera técnica a probar en extracción y clasificación, y suele bastar.\n\n**Cadena de pensamiento** (chain-of-thought): pedir al modelo que razone paso a paso antes de la respuesta final. Funciona en tareas con varias decisiones encadenadas (aritmética con condiciones, clasificación con criterios compuestos): escribir los pasos intermedios reduce los errores de atajo. Tiene costo: la respuesta se alarga y sube la latencia. Y un matiz vigente: desde fines de 2024 existen modelos de razonamiento que producen ese razonamiento internamente, así que pedirles «piensa paso a paso» es redundante; la técnica sigue siendo útil con modelos estándar.\n\n**Descomposición** (prompt chaining): partir el trabajo en varios prompts encadenados, donde la salida de uno alimenta al siguiente: primero extraer, luego clasificar, luego redactar. Cada paso es más simple, se puede probar y fallar por separado, y cuando algo falla, el fallo localiza el problema. Es la técnica más importante de este tema: la mayoría de los «prompts imposibles» son una cadena no escrita.\n\n**Autocoherencia** (self-consistency): correr la misma pregunta varias veces con algo de temperatura y quedarse con la respuesta más repetida. Multiplica el costo, así que se reserva para decisiones caras.\n\n```python\nborrador = llamar(prompt_extraccion, texto)      # paso 1 de la cadena\ndatos = json.loads(borrador)\nrevision = llamar(prompt_clasificacion, datos)   # paso 2\ninforme = llamar(prompt_redaccion, revision)     # paso 3\n```\n\nRegla de selección: primero ejemplos; si el fallo es de razonamiento, cadena de pensamiento; si el prompt ya no se puede mantener, descomposición; si el error es aleatorio e intermitente, autocoherencia. Y un detalle que se olvida: cada técnica se evalúa igual que un modelo, con los mismos casos de prueba fijos, para decidir si de verdad mejora o solo cambia el tipo de error.",
+          "ideasClave": [
+            "Few-shot enseña con ejemplos: es la primera técnica a probar y suele bastar.",
+            "La cadena de pensamiento reduce errores en tareas de varias decisiones; cuesta tokens y latencia.",
+            "Descomponer en una cadena de prompts hace cada paso simple, testeable y localizable cuando falla.",
+            "Autocoherencia: repetir y votar la respuesta más frecuente, solo para decisiones caras.",
+            "Cada técnica se evalúa con casos fijos; si no mejora la medición, no entra."
+          ],
+          "practica": {
+            "enunciado": "Toma la tarea de la práctica anterior (o una similar) y mejora el prompt con técnicas, midiendo como lo harías con un modelo. Sobre los mismos 10 casos fijos, aplica en orden: añade tres ejemplos few-shot; pide razonamiento paso a paso; parte la tarea en una cadena de dos prompts. Registra aciertos y costo relativo (palabras del prompt y de la respuesta) y decide con datos qué versión queda.\n\n**Criterios de logro**:\n- Tienes una versión por técnica con sus resultados sobre los 10 casos.\n- La cadena de dos prompts funciona y su salida intermedia se puede inspeccionar.\n- Documentas en qué mejora o empeora cada técnica.\n- La versión final gana a la original en al menos 2 casos más sin romper los que ya salían bien.\n- Todo queda en el repositorio Git con un informe de una página.",
+            "pasos": [
+              "Recupera el lote de 10 casos y los resultados de la práctica del tema anterior.",
+              "Añade tres ejemplos few-shot al prompt y vuelve a medir.",
+              "Añade la petición de razonamiento paso a paso y compara.",
+              "Parte la tarea en una cadena de dos prompts y verifica la salida intermedia.",
+              "Elige la versión final con datos y escribe el informe comparativo en el repo."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Prompt Engineering Guide",
+              "url": "https://www.promptingguide.ai/",
+              "provider": "DAIR.AI (Elvis Saravia)",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "MIT" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Sección Techniques: few-shot, chain-of-thought y self-consistency.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Explica cada técnica con ejemplos y enlaza los papers que las introdujeron; base del resumen."
+            },
+            {
+              "titulo": "Guía de prompt engineering de Anthropic",
+              "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview",
+              "provider": "Anthropic",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "La técnica de prompt chaining (cadenas de prompts) y las secciones de claridad y ejemplos.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Documenta la descomposición en cadenas con ejemplos completos; complemento directo del resumen."
+            },
+            {
+              "titulo": "ChatGPT Prompt Engineering for Developers",
+              "url": "https://www.deeplearning.ai/short-courses/chatgpt-prompt-engineering-for-developers/",
+              "provider": "DeepLearning.AI y OpenAI",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["practice"],
+              "entryPoints": "Los notebooks de Iterative (iterar el prompt) e Inferring.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Curso corto clásico (~1 h 40 min). La URL original redirige a /courses/chatgpt-prompt-eng (comprobado hoy). El certificado verificado es de pago.",
+              "idioma": "en",
+              "descripcion": "Curso corto con notebooks para practicar el ciclo de iterar un prompt; práctica guiada de este tema."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-07-03-salidas-estructuradas",
+          "titulo": "Salidas estructuradas",
+          "minutosEstimados": 180,
+          "resumen": "Una aplicación con LLMs no muestra texto: muestra datos. En cuanto el resultado de un modelo alimenta a tu código (una interfaz, una base de datos, un flujo de trabajo), el texto libre se vuelve un bug en potencia: claves que faltan, comas de más, una frase rodeando el JSON. Salida estructurada es el conjunto de técnicas para que el modelo devuelva exactamente el formato que tu programa espera.\n\nTres niveles, del más frágil al más robusto:\n\n1. **Pedir el formato y dar un ejemplo.** Especificas el esquema en el prompt («devuelve JSON con estas claves y nada más») y agregas un ejemplo de salida ideal. Funciona, pero depende de que el modelo obedezca.\n2. **Restringir la generación con un esquema.** Los proveedores principales ofrecen, a fines de 2026, un modo de salida estructurada: les pasas un esquema JSON y el servidor garantiza que la respuesta lo cumpla. En producción, este es el nivel a usar: el contrato pasa a ser responsabilidad del servidor.\n3. **Validar y reintentar en tu código.** Aunque el nivel 2 garantice JSON válido, no garantiza contenido con sentido: el campo fecha puede traer una fecha imposible. Validas con un esquema de tu lenguaje (pydantic en Python, Zod en TypeScript) y, si falla, reintentas con el error pegado al prompt: los modelos corrigen bastante bien cuando les muestras su error.\n\n```python\nclass Respuesta(BaseModel):\n    categoria: Literal['facturacion', 'bug', 'otros']\n    urgencia: int\n\ndef extraer(texto: str) -> Respuesta:\n    for intento in range(3):\n        crudo = llamar(prompt, texto)   # salida JSON del modelo\n        try:\n            return Respuesta.model_validate_json(crudo)\n        except ValidationError as e:\n            prompt += f'\\nTu salida fue inválida: {e}'\n    raise ValueError('el modelo no produjo salida válida')\n```\n\nErrores típicos: asumir que JSON válido implica datos correctos (el nivel 3 existe por eso); olvidar el límite de tokens y recibir salidas cortadas a la mitad; y pedir campos «opcionales» ambiguos: el esquema debe decidir si un campo vacío es nulo, lista vacía o error.",
+          "ideasClave": [
+            "Texto libre en la salida del modelo es un bug en potencia: define el contrato antes de llamar.",
+            "Tres niveles: pedir formato en el prompt, restringir la generación con esquema, validar y reintentar en tu código.",
+            "JSON válido no significa datos correctos: la validación de contenido vive en tu código.",
+            "Con el límite de tokens bajo, la salida se corta a la mitad: cuida el tamaño de la respuesta.",
+            "Reintentar con el error pegado al prompt corrige la mayoría de los fallos de formato."
+          ],
+          "practica": {
+            "enunciado": "Construye un extractor robusto: convierte 20 avisos o listados en texto libre (escríbelos tú o tómalos de un sitio público) en registros JSON con al menos 4 campos tipados y un campo de categoría con valores cerrados. Implementa el nivel 1 (prompt con esquema y ejemplo) y el nivel 3: validación con pydantic y reintento con el error devuelto al modelo. Si tienes API key de algún proveedor (costo ínfimo para este volumen; varios dan crédito gratuito al registrarse), automatiza la corrida; si no, hazla a mano con la interfaz web y registra los 20 resultados.\n\n**Criterios de logro**:\n- El esquema queda escrito y versionado.\n- Los 20 casos producen registros válidos: ningún fallo de parseo al final.\n- Al menos un caso fuerza el reintento y lo muestras en la bitácora.\n- Documentas los 3 fallos más frecuentes que encontraste y cómo los atrapa tu validación.",
+            "pasos": [
+              "Escribe el esquema de salida: campos, tipos, valores cerrados y qué cuenta como nulo.",
+              "Junta 20 textos de entrada variados, con al menos 5 difíciles (fechas raras, campos faltantes).",
+              "Escribe el prompt con esquema y ejemplo de salida ideal.",
+              "Corre los 20 casos y valida cada salida con pydantic; registra los fallos.",
+              "Añade el reintento con el error en el prompt y vuelve a correr.",
+              "Versiona esquema, prompt, bitácora y un informe corto de fallos frecuentes."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "OpenAI Cookbook",
+              "url": "https://github.com/openai/openai-cookbook",
+              "provider": "OpenAI",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "MIT" },
+              "roles": ["practice"],
+              "entryPoints": "Los ejemplos de structured outputs (salida restringida por esquema).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Recetas oficiales con notebooks ejecutables; aquí, cómo pedir y validar salidas estructuradas."
+            },
+            {
+              "titulo": "Guía de prompt engineering de OpenAI",
+              "url": "https://developers.openai.com/api/docs/guides/prompt-engineering",
+              "provider": "OpenAI",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Sección de structuring prompts: formatos de respuesta y delimitación.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Documentación viva de OpenAI sobre cómo pedir y estructurar la salida del modelo."
+            },
+            {
+              "titulo": "Generative AI for Beginners",
+              "url": "https://github.com/microsoft/generative-ai-for-beginners",
+              "provider": "Microsoft",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "MIT" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Lecciones de prompting fundamentals.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "21 lecciones con texto, video y código; incluye traducción al español mantenida.",
+              "idioma": "en",
+              "descripcion": "Curso abierto de Microsoft sobre construir aplicaciones con IA generativa; apoyo general para las prácticas del módulo."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-07-04-rag",
+          "titulo": "RAG: dar contexto propio al modelo",
+          "minutosEstimados": 300,
+          "resumen": "Un modelo solo responde con dos cosas: lo que aprendió en su entrenamiento (que puede estar viejo o simplemente no incluir tus datos) y lo que pones en su ventana de contexto. RAG (retrieval-augmented generation) cierra esa brecha: **recupera los fragmentos relevantes de tus documentos y los pone en el contexto antes de generar**. Es la arquitectura estándar para asistentes sobre documentación, manuales, contratos o tickets propios.\n\nEl pipeline tiene cinco pasos, todos entendibles sin matemática:\n\n1. **Trocear** (chunking): dividir los documentos en fragmentos de unas cien a unas mil palabras, respetando encabezados y párrafos. Es el paso que más afecta la calidad: un fragmento que corta una tabla a la mitad no se recupera bien.\n2. **Vectorizar**: cada fragmento pasa por un modelo de embeddings, que lo convierte en un vector donde los textos con significado parecido quedan cerca.\n3. **Indexar**: los vectores se guardan en un índice que responde «dame los k más cercanos a este vector» (por similitud de coseno). Para miles de fragmentos basta algo en memoria; los almacenes vectoriales dedicados aparecen cuando la escala crece.\n4. **Recuperar**: la pregunta del usuario se vectoriza igual y el índice devuelve los k fragmentos más parecidos.\n5. **Generar**: el prompt final junta instrucciones, los fragmentos recuperados con su fuente y la pregunta; el modelo responde citando qué fragmento usó.\n\n```python\ndef responder(pregunta: str) -> str:\n    vec = embed(pregunta)                    # el mismo modelo de embeddings\n    top = indice.buscar(vec, k=5)            # los 5 fragmentos más cercanos\n    contexto = '\\n---\\n'.join(f'{f.fuente}: {f.texto}' for f in top)\n    return llamar(INSTRUCCIONES + contexto + pregunta)\n```\n\nDos decisiones que la gente pospone y no debería: qué hacer cuando nada recuperado es relevante (el asistente debe decir «no está en los documentos», y eso se prueba) y qué es un fragmento (trocear por secciones suele funcionar mejor que por número fijo de palabras).\n\nRAG no compite con el ajuste fino: RAG enseña hechos nuevos; el ajuste fino cambia comportamiento o estilo. Y tampoco compite con las ventanas largas: meter 500 páginas en el contexto cuesta caro en cada llamada y degrada la atención; recuperar 5 fragmentos cuesta poco y acierta más.",
+          "ideasClave": [
+            "RAG = recuperar fragmentos relevantes de tus documentos y ponerlos en el contexto antes de generar.",
+            "El chunking decide la calidad: por secciones suele funcionar mejor que por número fijo de palabras.",
+            "Embeddings: vectores donde lo semánticamente parecido queda cerca; la pregunta se vectoriza igual que los fragmentos.",
+            "El asistente debe poder decir «no está en los documentos», y eso se prueba con preguntas fuera del corpus.",
+            "RAG enseña hechos; el ajuste fino cambia comportamiento: no compiten.",
+            "Recuperar 5 fragmentos cuesta poco; meter 500 páginas en el contexto cuesta caro en cada llamada."
+          ],
+          "practica": {
+            "enunciado": "Construye un asistente RAG sobre 10 a 20 documentos tuyos (PDFs, Markdown o páginas guardadas) que responda solo con lo que está en ellos. Usa Python: un modelo de embeddings gratuito y local (por ejemplo sentence-transformers en Colab; sin GPU necesaria) o la API de embeddings de un proveedor (requiere API key, costo ínfimo para este volumen), un índice en memoria y las llamadas al LLM por API o pegando el contexto en la interfaz web. Escríbele 10 preguntas: 6 con respuesta en los documentos, 2 parciales y 2 que no están.\n\n**Criterios de logro**:\n- El pipeline completo corre de principio a fin y queda versionado.\n- El asistente responde las 6 preguntas con la cita del fragmento fuente.\n- A las 2 preguntas ausentes responde que la información no está en los documentos.\n- Registras qué modelo de embeddings y qué tamaño de fragmento usaste, y por qué.",
+            "pasos": [
+              "Junta tus documentos y conviértelos a texto plano.",
+              "Trocea por secciones y genera los embeddings; guárdalos con su fuente.",
+              "Implementa recuperar top-k y armar el prompt con instrucciones y fuentes.",
+              "Prueba las 10 preguntas y anota aciertos, citas y fallos.",
+              "Ajusta una decisión (tamaño de fragmento o k) y vuelve a medir."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "OpenAI Cookbook",
+              "url": "https://github.com/openai/openai-cookbook",
+              "provider": "OpenAI",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "MIT" },
+              "roles": ["practice"],
+              "entryPoints": "Los ejemplos de RAG y de embeddings.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Recetas oficiales con código; el ejemplo de RAG con embeddings es la base de la práctica."
+            },
+            {
+              "titulo": "Generative AI for Beginners",
+              "url": "https://github.com/microsoft/generative-ai-for-beginners",
+              "provider": "Microsoft",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "MIT" },
+              "roles": ["practice"],
+              "entryPoints": "Las lecciones sobre RAG.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Incluye traducción al español mantenida.",
+              "idioma": "en",
+              "descripcion": "Las lecciones de RAG del curso de Microsoft van del concepto al código; apoyo directo para la práctica."
+            },
+            {
+              "titulo": "Prompt Engineering Guide",
+              "url": "https://www.promptingguide.ai/",
+              "provider": "DAIR.AI (Elvis Saravia)",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "MIT" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Sección Techniques: la página de RAG.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Explica RAG como técnica de prompting y enlaza los papers originales; buena vista panorámica."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-07-05-function-calling",
+          "titulo": "Function calling: que el modelo use tus funciones",
+          "minutosEstimados": 225,
+          "resumen": "Un chatbot responde; una aplicación actúa. El puente entre ambos es el **function calling** (también llamado tool use): tú declaras funciones con nombre, descripción y esquema de parámetros, y el modelo, en vez de texto final, devuelve una llamada: qué función usar y con qué argumentos. **Tu código la ejecuta** (el modelo no ejecuta nada ni tiene acceso a tus sistemas) y devuelve el resultado al modelo, que continúa. Ese ida y vuelta puede repetirse varias veces hasta la respuesta final.\n\nLo que sorprende a los programadores: el modelo no «tiene» la función. Es un generador de argumentos estructurados sobre tus funciones reales, con la validación de tu lado. Eso significa que la descripción de cada función es literalmente parte del prompt: el modelo la lee para decidir cuándo usarla. Una descripción vaga produce llamadas equivocadas, igual que un nombre de variable mal puesto confunde a quien lee el código.\n\n```python\nherramientas = [{\n    'nombre': 'obtener_pedido',\n    'descripcion': 'Devuelve estado, total y fecha de un pedido por su id',\n    'parametros': {'id': 'string'}\n}]\nrespuesta = llamar(mensajes, herramientas)\nif respuesta.quiere_llamar:               # el modelo pide una función\n    args = validar(respuesta.args)        # valida contra el esquema: tu regla\n    resultado = obtener_pedido(**args)    # tu código, con tus permisos\n    final = llamar(mensajes + [respuesta, resultado], herramientas)\n```\n\nLas reglas de oro: valida siempre los argumentos antes de ejecutar (el modelo puede inventar un id inexistente); limita la lista de funciones a las necesarias (cada una suma tokens y superficie de error); devuelve errores útiles como observación («pedido 123 no existe; ids válidos: ...») para que el modelo corrija; y nunca expongas una función que no quieras ver usada: no hay modo «solo lectura» implícito, los permisos los pone tu código.\n\nFunction calling es, además, la pieza base del módulo siguiente: aquí tú decides cuándo se puede llamar una función, dentro de un flujo fijo; en un agente, el modelo decide el momento.",
+          "ideasClave": [
+            "El modelo no ejecuta funciones: devuelve argumentos estructurados y tu código decide y ejecuta.",
+            "La descripción de una función es parte del prompt: descripción vaga, llamadas equivocadas.",
+            "Valida los argumentos contra el esquema antes de ejecutar: el modelo inventa ids con confianza.",
+            "Cada función declarada suma tokens y superficie de error: declara pocas y necesarias.",
+            "Los permisos viven en tu código; no existe un modo «solo lectura» implícito en el modelo."
+          ],
+          "practica": {
+            "enunciado": "Construye un asistente que responda preguntas sobre una base SQLite pequeña (por ejemplo usuarios y pedidos que generas tú) usando exclusivamente function calling: declara 2 o 3 funciones (buscar usuario, listar pedidos, total por usuario) y prohíbe en las reglas que el modelo escriba SQL o invente datos. Requiere API key de algún proveedor (hay crédito gratuito al registrarse en varios, y el costo de esta práctica es ínfimo: decenas de llamadas). Registra cada llamada: función, argumentos y resultado.\n\n**Criterios de logro**:\n- Las 8 preguntas de tu lote obtienen la respuesta correcta, verificada contra una consulta SQL directa hecha por ti.\n- Ninguna respuesta viene de invención: los datos siempre vienen de una función.\n- El log muestra al menos una llamada con argumento inválido capturada por tu validación.\n- Una pregunta fuera de alcance (no hay función para eso) recibe un rechazo honesto.",
+            "pasos": [
+              "Crea la base SQLite y genera datos de prueba (20 usuarios, 100 pedidos).",
+              "Escribe y prueba las funciones Python que el modelo podrá llamar.",
+              "Define el esquema de cada función con descripciones precisas.",
+              "Implementa el ciclo: llamada del modelo, validación, ejecución y devolución del resultado.",
+              "Prueba las 8 preguntas y registra cada llamada en un log.",
+              "Añade un caso límite (id inexistente) y verifica el manejo del error."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "OpenAI Cookbook",
+              "url": "https://github.com/openai/openai-cookbook",
+              "provider": "OpenAI",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "MIT" },
+              "roles": ["practice"],
+              "entryPoints": "Los ejemplos de function calling.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Recetas oficiales del patrón completo: declarar, ejecutar y devolver resultados al modelo."
+            },
+            {
+              "titulo": "Cursos oficiales de Anthropic (repositorio)",
+              "url": "https://github.com/anthropics/courses",
+              "provider": "Anthropic",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC 4.0" },
+              "roles": ["practice"],
+              "entryPoints": "El tutorial de tool use.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Requiere API key de Anthropic para correr los notebooks; el material del repo es gratuito.",
+              "idioma": "en",
+              "descripcion": "Tutoriales en notebooks de la API de Anthropic; el de tool use es la práctica guiada de este tema."
+            },
+            {
+              "titulo": "Prompt Engineering Guide",
+              "url": "https://www.promptingguide.ai/",
+              "provider": "DAIR.AI (Elvis Saravia)",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "MIT" },
+              "roles": ["depth"],
+              "entryPoints": "Sección Techniques: la página de function calling.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Reúne el patrón con variantes por proveedor y su conexión con los agentes; útil como vista panorámica."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-07-06-evaluacion-de-la-aplicacion",
+          "titulo": "Evaluar la aplicación",
+          "minutosEstimados": 240,
+          "resumen": "Lo que hace distinta la evaluación de una app con LLMs frente al software clásico: no hay una salida determinista que comparar con un valor esperado. La misma pregunta puede traer dos respuestas correctas redactadas distinto, y un cambio mínimo del prompt arregla tres casos y rompe dos que salían bien. Por eso la disciplina aquí es construir una **suite de evaluación** antes de optimizar.\n\nLas piezas, todas comprobables sin herramientas pagas:\n\n1. **Casos de prueba fijos**: entradas reales con la respuesta esperada, o con criterios de aceptación escritos («cita la fuente», «rechaza si no hay evidencia»). Empieza con 20, elegidos para representar los tipos de caso, incluidos los difíciles.\n2. **Comparación automática**: para tareas con formato (extracción, clasificación) la comparación es exacta o por campos. Para respuestas abiertas existe el **LLM como juez**: otro modelo puntúa la salida contra una rúbrica. Es útil pero sesgado: prefiere criterios cerrados cuando se pueda y revisa a mano una muestra.\n3. **Métricas agregadas**: tasa de acierto, y para cadenas o apps con herramientas, pasos y costo por tarea. Una sola cifra global esconde todo: separa por tipo de caso.\n4. **Regresión**: cada vez que cambias prompt, modelo o temperatura, corres la suite completa y comparas. El cambio que arregla un caso y rompe otro solo se ve así.\n\n```python\ncasos = cargar_casos('casos.json')       # entrada + esperado + criterio\nfor caso in casos:\n    salida = app(caso.entrada)\n    nota = juez(caso.criterio, salida)   # 0 o 1, con razón corta\n    registrar(nota, costo, latencia)     # por tipo de caso\n```\n\nLos fallos típicos: evaluar solo los casos que se te ocurren (que son los fáciles); celebrar la media mientras un tipo de caso falla el 80% del tiempo; y cambiar el prompt mirando un caso a la vez, a ciegas. La evaluación no es el paso final: es el tablero que guía todo lo demás del módulo, y tu asistente RAG del tema 4 es el candidato natural para construir esta suite encima.",
+          "ideasClave": [
+            "Sin salida determinista, la suite de evaluación (casos + criterios) es el reemplazo del assert.",
+            "20 casos representativos con criterios escritos valen más que mil impresiones sueltas.",
+            "LLM como juez: útil para respuestas abiertas, pero sesgado; prefiere criterios cerrados cuando existan.",
+            "Métricas por tipo de caso: la media global esconde el tipo que falla.",
+            "Sin suite de regresión, cada cambio de prompt es una apuesta a ciegas."
+          ],
+          "practica": {
+            "enunciado": "Arma la suite de evaluación de tu asistente RAG (tema 4) o de tu app de function calling (tema 5): 20 casos con respuesta esperada o criterio de aceptación escrito, de los cuales al menos 5 son casos borde (fuera del corpus, ambiguos, con trampa). Si tienes API key, automatiza la corrida con un script (costo ínfimo); si no, sigue la lista a mano con la interfaz web, registrando cada resultado.\n\n**Criterios de logro**:\n- Los 20 casos están escritos con su criterio antes de correr nada.\n- Obtienes tasa de acierto global y por tipo de caso.\n- Identificas el tipo de caso con peor desempeño y analizas 3 fallos concretos: ¿falló la recuperación, el prompt o el modelo?\n- Corres la suite con dos variantes del prompt y reportas el cambio por tipo de caso.",
+            "pasos": [
+              "Escribe los 20 casos con criterio de aceptación, incluidos 5 casos borde.",
+              "Define la escala del juez: criterios cerrados y verificables, no «buena respuesta».",
+              "Corre la suite y registra acierto, costo y tiempo por caso y por tipo.",
+              "Analiza los 3 peores fallos y decide si el problema es de recuperación, prompt o modelo.",
+              "Prueba una variante del prompt y reporta el cambio por tipo de caso."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "OpenAI Cookbook",
+              "url": "https://github.com/openai/openai-cookbook",
+              "provider": "OpenAI",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "MIT" },
+              "roles": ["practice"],
+              "entryPoints": "Los ejemplos de evaluación (evals).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Recetas oficiales para evaluar aplicaciones con LLMs; base de la práctica de este tema."
+            },
+            {
+              "titulo": "Anthropic Academy",
+              "url": "https://academy.claude.com/",
+              "provider": "Anthropic",
+              "kind": "bootcamp",
+              "access": "free-account",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "El curso AI capabilities and limitations.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Registro gratuito. El repo educativo de Anthropic (github.com/anthropics/courses) está bajo CC BY-NC 4.0.",
+              "idioma": "en",
+              "descripcion": "Cursos cortos oficiales; el de capacidades y limitaciones calibra qué exigirle a tu app y qué contar como fallo de diseño."
+            },
+            {
+              "titulo": "Prompt Engineering Guide",
+              "url": "https://www.promptingguide.ai/",
+              "provider": "DAIR.AI (Elvis Saravia)",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "MIT" },
+              "roles": ["depth"],
+              "entryPoints": "Sección Risks: riesgos y modos de fallo conocidos.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Catálogo de modos de fallo de los LLMs; útil para diseñar los casos borde de tu suite."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-07-07-costo-latencia-y-modelos-pequenos",
+          "titulo": "Costo, latencia y modelos pequeños",
+          "minutosEstimados": 150,
+          "resumen": "Hasta ahora le pediste al modelo que funcione; ahora que funcione **a escala**: cada llamada cuesta dinero y segundos, y a diferencia de tu servidor, el costo crece con el uso. Tres conceptos duraderos lo gobiernan.\n\n**El token es la unidad de cuenta.** Se cobra distinto la entrada y la salida (la salida suele costar varias veces más), y los precios cambian con frecuencia: revisa la tabla vigente del proveedor al momento de calcular. Consecuencia inmediata: en RAG, el contexto recuperado se paga en cada llamada; si tu app atiende mil consultas con el mismo manual en el contexto, pagas ese manual mil veces.\n\n**El caché de prompts** ataca justo eso. Los proveedores principales ofrecen, a fines de 2026, prompt caching: el servidor guarda el estado del prefijo largo y reutilizado (instrucciones, documentos, ejemplos) y cobra la relectura con un descuento fuerte, además de recortar latencia. El patrón resultante: lo estable y repetido va al inicio del prompt; lo variable, al final.\n\n**La latencia la domina la longitud de la salida**, no la de la entrada: generar es mucho más lento que leer. Pedir respuestas más cortas ayuda más que recortar el contexto. El streaming (recibir la respuesta por trozos) no acelera el total, pero mejora la percepción de velocidad en una interfaz.\n\nY queda la palanca más grande: **el tamaño del modelo**. Clasificar, extraer o enrutar son tareas para modelos pequeños, más baratos y rápidos; los grandes se reservan para lo que de verdad los necesita. El patrón de producción es el enrutamiento: un modelo barato decide la ruta y solo los casos difíciles llegan al caro. Si una tarea pequeña es estable y se repite mucho, ajustar finamente un modelo pequeño puede reemplazar al prompt gigante.\n\nLa práctica de este tema cierra el módulo con medición: instrumentar tu app, medir tokens y tiempo por llamada, encontrar el componente que domina el costo y calcular el ahorro de una optimización concreta.",
+          "ideasClave": [
+            "El token es la unidad de cuenta: la salida cuesta más que la entrada, y el contexto se paga en cada llamada.",
+            "Caché de prompts: lo estable va al inicio y lo variable al final; el prefijo reutilizado se cobra con descuento.",
+            "La latencia la domina la longitud de la salida; el streaming mejora la percepción, no el total.",
+            "Clasificar y extraer son tareas de modelos pequeños; enruta y reserva el modelo grande para lo difícil.",
+            "Medir antes de optimizar: tokens y latencia por llamada, y el componente dominante del costo."
+          ],
+          "practica": {
+            "enunciado": "Instrumenta la app que construiste en este módulo (RAG o function calling): registra por llamada los tokens de entrada y salida (el proveedor los reporta en la respuesta; el conteo local con un tokenizador como tiktoken es gratuito) y la latencia. Corre tu suite de 20 casos, calcula el costo total con la tabla de precios vigente del proveedor que uses (los precios cambian; usa los del día de hoy) y encuentra el componente que domina el costo. Luego evalúa una optimización: activar caché de prompts, recortar la salida pedida o enrutar los casos fáciles a un modelo más pequeño.\n\n**Criterios de logro**:\n- Tienes el registro de tokens y latencia de las 20 llamadas.\n- El informe calcula el costo total y señala el componente dominante con su porcentaje.\n- Describes la optimización elegida con su ahorro estimado en porcentaje.\n- La medición queda versionada y es reproducible.",
+            "pasos": [
+              "Registra tokens de entrada y salida y latencia en cada llamada de tu suite.",
+              "Calcula el costo total con la tabla de precios vigente del proveedor.",
+              "Calcula qué porcentaje del costo aporta cada componente (contexto, salida, herramientas).",
+              "Elige una optimización (caché, salida más corta o enrutamiento) y estima su ahorro.",
+              "Escribe el informe de una página con las cifras estimadas antes y después."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Guía de prompt engineering de OpenAI",
+              "url": "https://developers.openai.com/api/docs/guides/prompt-engineering",
+              "provider": "OpenAI",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Las secciones sobre caching (caché de prompts) dentro de la guía.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Documentación viva con el patrón de caché y recomendaciones de eficiencia de un proveedor principal."
+            },
+            {
+              "titulo": "a smol course",
+              "url": "https://huggingface.co/learn/smol-course/en/unit0/1",
+              "provider": "Hugging Face (community)",
+              "kind": "interactive",
+              "access": "free-account",
+              "license": { "spdx": "Apache 2.0" },
+              "roles": ["depth"],
+              "entryPoints": "Unit 1: instruction tuning.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Registro gratuito; la práctica de fine-tuning conviene hacerla en Colab (GPU gratuita) o similar.",
+              "idioma": "en",
+              "descripcion": "Curso abierto sobre modelos pequeños (SLM): cuándo bastan y cómo ajustarlos; el camino para reemplazar prompts caros por modelos afinados."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

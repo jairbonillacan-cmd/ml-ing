@@ -1,0 +1,70 @@
+{
+  "verificaciones": [
+    {
+      "url": "https://cs336.stanford.edu/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://web.stanford.edu/~jurafsky/slp3/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200; capítulos confirmados con WebFetch en esta sesión",
+      "status": "verified"
+    },
+    {
+      "url": "https://karpathy.ai/zero-to-hero.html",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://nlp.seas.harvard.edu/annotated-transformer/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://github.com/rasbt/LLMs-from-scratch",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://jalammar.github.io/illustrated-transformer/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://github.com/karpathy/nanochat",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://github.com/google-research/tuning_playbook",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://d2l.ai/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://huggingface.co/learn/llm-course",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200 (redirige a /learn/llm-course/chapter1/1); capítulos confirmados con WebFetch",
+      "status": "verified"
+    },
+    {
+      "url": "https://web.stanford.edu/class/cs224n/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    }
+  ]
+}

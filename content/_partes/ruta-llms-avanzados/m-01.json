@@ -1,0 +1,418 @@
+{
+  "id": "ruta-llms-avanzados",
+  "nombre": "LLMs avanzados: construir y entrenar modelos",
+  "descripcion": "Continuación de la ruta ML e IA para programadores para quien quiere llegar al fondo: construir un LLM completo, sistemas de deep learning, NLP avanzado, razonamiento y post-training, la frontera de la investigación y eficiencia en inferencia.",
+  "publico": "Personas que terminaron la ruta ML e IA para programadores, o tienen el equivalente, y quieren entrenar y optimizar modelos de lenguaje a fondo.",
+  "requisitos": [
+    "El contenido de la ruta ML e IA para programadores o equivalente: PyTorch, entrenamiento, tokenización y Transformers",
+    "Acceso a GPU para las prácticas avanzadas"
+  ],
+  "modulos": [
+    {
+      "id": "modulo-llma-01-construir-un-llm-completo",
+      "nombre": "Construir un LLM completo",
+      "descripcion": "Las piezas de un modelo de lenguaje de verdad, con el porqué de cada decisión: tokenizador BPE, arquitectura Transformer moderna, ciclo de entrenamiento, corpus de datos, presupuesto de cómputo y evaluación. Es la práctica de Stanford CS336 y de nanochat en formato de ruta.",
+      "temas": [
+        {
+          "id": "tema-llma-01-01-tokenizacion-bpe",
+          "titulo": "Tokenización: BPE desde cero",
+          "minutosEstimados": 90,
+          "resumen": "Un modelo de lenguaje no ve letras ni palabras: ve enteros. El tokenizador es la función que convierte texto en esa secuencia de enteros (tokens) y de vuelta, sin perder nada, y es la primera pieza que se entrena en un LLM: el vocabulario queda congelado antes de tocar el modelo, y cambiarlo después invalida todo lo entrenado.\n\nEl algoritmo estándar es byte-pair encoding (BPE) por bytes. Se parte del texto como bytes crudos (así cualquier idioma, emoji o código es representable) y, sobre un corpus de entrenamiento, se repite un paso simple: contar qué par de símbolos contiguos aparece más veces y fusionarlo en un símbolo nuevo. Tras unas decenas de miles de fusiones queda el vocabulario y la lista ordenada de reglas de fusión; codificar es aplicar las reglas en orden, y decodificar es recuperar los bytes y escribirlos como texto.\n\nLa decisión de diseño clave es el tamaño del vocabulario: uno grande produce secuencias más cortas (menos cómputo por documento) pero una tabla de embeddings más gorda y tokens raros que el modelo ve poco; uno pequeño alarga las secuencias. En los modelos actuales va de decenas a cientos de miles de entradas (GPT-2 usaba cerca de 50 mil en 2019). El segundo efecto práctico es el sesgo: el mismo texto cuesta más tokens si está en un idioma poco representado en el corpus del tokenizador, y eso encarece su uso. También hay que aprender a manejar tokens especiales (inicio y fin de documento, y luego los del formato de chat) que no salen de BPE.\n\nErrores típicos: entrenar el tokenizador sobre un corpus distinto al de preentrenamiento, asumir que cada palabra es un token, y redondear tamaños de contexto sin contar que el código y el español «cuestan» más tokens que el inglés simple.",
+          "ideasClave": [
+            "El tokenizador se entrena antes que el modelo y queda congelado: cambiarlo invalida el modelo entrenado.",
+            "BPE por bytes parte de bytes crudos y fusiona en cada paso el par contiguo más frecuente; codificar es aplicar las fusiones en orden.",
+            "El tamaño del vocabulario es una negociación entre secuencias cortas y una tabla de embeddings grande con tokens raros.",
+            "Textos fuera de la distribución del tokenizador (otros idiomas, código) cuestan más tokens y por eso cuestan más dinero y contexto.",
+            "Los tokens especiales (fin de documento, formato de chat) se reservan aparte, no salen de BPE."
+          ],
+          "practica": {
+            "enunciado": "Implementa BPE de entrenamiento y de codificación en Python puro (sin librerías de tokenización) y characterízalo sobre dos corpus: uno en inglés y otro en español.\n\n**Criterios de logro**\n\n- El entrenamiento produce el vocabulario pedido (por ejemplo 500 fusiones) y `codificar`/`decodificar` son inversos exactos: decodificar(codificar(texto)) reproduce el texto byte a byte en varios casos, incluidos acentos y emojis.\n- El informe muestra la curva de frecuencia del par más común a lo largo del entrenamiento (decae rápido).\n- El informe compara compresión: promedio de bytes por token en inglés vs. español, con una frase de interpretación.\n- El script corre de principio a fin con corpus pequeños (unos cientos de kilobytes) en una laptop sin GPU.",
+            "pasos": [
+              "Descarga dos textos pequeños de dominio público, uno en inglés y otro en español.",
+              "Escribe la función de entrenamiento: contar pares contiguos, fusionar el máximo, repetir hasta el tamaño de vocabulario objetivo.",
+              "Escribe codificar y decodificar usando la lista ordenada de fusiones, y prueba el ciclo inverso con textos con acentos y emojis.",
+              "Mide bytes por token en cada corpus y grafica la frecuencia del par más común por paso.",
+              "Escribe cinco líneas con lo que observaste sobre el sesgo entre idiomas."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Stanford CS336: Language Modeling from Scratch",
+              "url": "https://cs336.stanford.edu/",
+              "provider": "Stanford University",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth", "practice"],
+              "entryPoints": "Lecture 1 (Overview, tokenization) y Assignment 1 (assignment1-basics: el tokenizador BPE se implementa en la primera parte).",
+              "idioma": "en",
+              "descripcion": "El curso universitario de referencia para construir un LLM de verdad; sus cinco asignaciones son públicas y aquí cubre la parte de tokenización.",
+              "notes": "Las asignaciones en GitHub tienen licencia permisiva de Stanford; la web del curso no declara licencia para slides y videos.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Speech and Language Processing (3.ª edición, borrador abierto)",
+              "url": "https://web.stanford.edu/~jurafsky/slp3/",
+              "provider": "Jurafsky y Martin (Stanford / Colorado Boulder)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Capítulo 2, «Words and Tokens» (tokenización, BPE y vocabularios).",
+              "idioma": "en",
+              "descripcion": "El libro de texto de referencia de NLP; da el marco conceptual del vocabulario y la segmentación detrás de la implementación.",
+              "notes": "Borrador gratuito de agosto de 2026; los autores permiten usarlo en clases. Sin licencia formal: solo se enlaza.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Neural Networks: Zero to Hero",
+              "url": "https://karpathy.ai/zero-to-hero.html",
+              "provider": "Andrej Karpathy",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["practice"],
+              "entryPoints": "«Let's build the GPT Tokenizer» (2024): construye BPE byte a byte y discute sus trampas.",
+              "idioma": "en",
+              "descripcion": "Video para programar el tokenizador a la par, con las decisiones prácticas (bytes, tokens especiales, sesgo de idioma) hechas en vivo.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        },
+        {
+          "id": "tema-llma-01-02-arquitectura-transformer",
+          "titulo": "El Transformer moderno: decisiones de diseño",
+          "minutosEstimados": 120,
+          "resumen": "El bloque de un LLM actual es un Transformer decodificador autorregresivo, pero casi ningún detalle coincide con el artículo de 2017. La arquitectura moderna es una pila de bloques sobre un «río residual»: en cada bloque, la atención y el MLP le agregan información al flujo con sumas, y dos normalizaciones lo mantienen estable.\n\nLas decisiones y su porqué: la normalización va antes de la capa (pre-norm, como en GPT-2), porque con modelos muy profundos el post-norm del artículo original se vuelve inestable de entrenar. La variante usada es RMSNorm, más barata que LayerNorm porque no centra la media. La posición se codifica con embeddings rotatorios (RoPE, 2021): se rotan los vectores de query y key según la posición, así la atención solo ve distancias relativas y escala mejor a contextos largos. El MLP usa una variante con compuerta (SwiGLU, 2020), que rinde mejor por parámetro que el MLP simple. Y la atención suele usar grupos compartidos de keys y values (grouped-query attention), que achican la caché de inferencia sin perder mucha calidad.\n\nEl mecanismo sigue siendo el mismo: cada proyección de query compara con todas las keys previas, se hace softmax de esas afinidades y se promedian los values, con máscara causal para que nadie mire el futuro.\n\n```python\n# Atención causal: cada posicion solo atiende a las anteriores\ndef atencion(x, Wq, Wk, Wv):\n    Q, K, V = x @ Wq, x @ Wk, x @ Wv\n    afin = Q @ K.transpose(-2, -1) / K.shape[-1] ** 0.5\n    p = softmax(afin + mascara_causal)   # -inf en el futuro\n    return p @ V\n```\n\nErrores típicos: olvidar la máscara causal, escalar por el tamaño de capa en lugar de la de key, y confundir la dimensión del modelo con la de cabeza de atención. Sigue: con la arquitectura clara, el siguiente límite es cómo alimentarla y entrenarla.",
+          "ideasClave": [
+            "Un LLM moderno es una pila de bloques con conexiones residuales: cada capa suma información al mismo flujo.",
+            "Pre-norm y RMSNorm se adoptaron por estabilidad y costo, no por gusto: entrenar post-norm a gran escala era frágil.",
+            "RoPE codifica la posición como rotaciones de query y key: la atención ve distancias relativas y el contexto escala mejor.",
+            "SwiGLU y grouped-query attention son cambios de eficiencia: mejor calidad por parámetro y una caché de inferencia más chica.",
+            "El núcleo no cambió: softmax de afinidades query-key y promedio de values, con máscara causal."
+          ],
+          "practica": {
+            "enunciado": "Implementa un bloque Transformer moderno (pre-norm, RoPE, SwiGLU, atención causal) en PyTorch y verifica que solo puede mirar hacia atrás.\n\n**Criterios de logro**\n\n- El bloque corre un forward con un lote de secuencias y produce salidas del tamaño esperado.\n- La prueba de causalidad pasa: alterar un token de la posición 10 o posterior no cambia las salidas de las posiciones 0 a 9.\n- Un gráfico de parámetros por componente muestra que la mayoría del presupuesto está en los MLP y en la tabla de embeddings.\n- El notebook entrena unas horas sobre texto de caracteres y baja la pérdida de forma monótona.",
+            "pasos": [
+              "Escribe los módulos: RMSNorm, atención con RoPE y máscara causal, y el MLP con compuerta SwiGLU.",
+              "Apílalos con conexiones residuales en el orden pre-norm y arma el bloque completo.",
+              "Escribe la prueba de causalidad descrita arriba antes de entrenar.",
+              "Entrena sobre un corpus de caracteres pequeño y registra la curva de pérdida.",
+              "Reporta el conteo de parámetros por componente y compáralo con tu intuición inicial."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "The Annotated Transformer",
+              "url": "https://nlp.seas.harvard.edu/annotated-transformer/",
+              "provider": "Harvard NLP",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "MIT", "sourceUrl": "https://github.com/harvardnlp/annotated-transformer/blob/master/LICENSE" },
+              "roles": ["depth", "practice"],
+              "entryPoints": "Secciones de attention y del decoder: el paper «Attention Is All You Need» línea a línea, ejecutable como notebook.",
+              "idioma": "en",
+              "descripcion": "La implementación comentada de referencia del Transformer original; sirve para ver qué cambió respecto a los modelos actuales.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "LLMs-from-scratch",
+              "url": "https://github.com/rasbt/LLMs-from-scratch",
+              "provider": "Sebastian Raschka",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "Apache 2.0", "sourceUrl": "https://github.com/rasbt/LLMs-from-scratch/blob/main/LICENSE.txt" },
+              "roles": ["practice", "summary"],
+              "entryPoints": "Notebooks de los capítulos de attention y del GPT completo (construcción paso a paso en PyTorch).",
+              "idioma": "en",
+              "descripcion": "Repositorio que construye un GPT tipo Llama en PyTorch, capítulo a capítulo; es la guía de implementación del tema.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "The Illustrated Transformer",
+              "url": "https://jalammar.github.io/illustrated-transformer/",
+              "provider": "Jay Alammar",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 4.0" },
+              "roles": ["summary"],
+              "entryPoints": "El artículo completo: visualización paso a paso de self-attention, multi-head y embeddings posicionales.",
+              "idioma": "en",
+              "descripcion": "La explicación visual clásica del Transformer; útil para fijar la mecánica antes de leer código.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Stanford CS336: Language Modeling from Scratch",
+              "url": "https://cs336.stanford.edu/",
+              "provider": "Stanford University",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Lecture 3 (Architectures, hyperparameters): el catálogo de variantes modernas y por qué se usan.",
+              "idioma": "en",
+              "descripcion": "La clase donde CS336 justifica cada decisión de diseño de la arquitectura de un LLM actual.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        },
+        {
+          "id": "tema-llma-01-03-entrenamiento-optimizacion",
+          "titulo": "Entrenar el modelo: optimización y estabilidad",
+          "minutosEstimados": 120,
+          "resumen": "Preentrenar es minimizar la pérdida cruzada de predecir el siguiente token sobre un corpus enorme, con el mismo optimizador durante semanas. El estándar es AdamW: descenso adaptativo por parámetro (Adam) con weight decay desacoplado; los betas típicos son 0.9 y 0.95. Lo que marca la diferencia no es elegir el optimizador, sino su coreografía: la tasa de aprendizaje sube linealmente durante unos pasos de calentamiento (warmup) y luego decae siguiendo un coseno hasta un 10 por ciento del pico; el gradiente global se recorta por norma (cerca de 1.0) para sobrevivir los picos de pérdida, y la inicialización se escala para que las sumas residuales no crezcan con la profundidad.\n\nAntes de entrenar hay que saber si se puede: la contabilidad de recursos es una habilidad central de CS336. Una aproximación duradera para el cómputo del entrenamiento son 6 veces el número de parámetros por token procesado (ida y vuelta del backpropagation); la memoria de estado va de unos 16 bytes por parámetro con AdamW en precisión mixta, más las activaciones. Con eso se calcula el presupuesto antes de gastarlo, y se mide el aprovechamiento real del hardware (model FLOPs utilization, MFU).\n\nLa precisión mixta es parte del diseño: forward y backward en bfloat16 (mismo rango de exponente que float32, sin necesidad de escalado de pérdida) y estados acumulados en float32. Los errores típicos: tasa de aprendizaje pico demasiado alta (la pérdida explota o diverge temprano), batch size fijo cuando convendría crecer con la escala, y optimizar a ciegas sin registrar curvas ni configuración. La práctica: entrenar un modelo chico, romperlo a propósito y arreglarlo, midiendo MFU.",
+          "ideasClave": [
+            "AdamW con weight decay desacoplado es el optimizador estándar del preentrenamiento; la coreografía importa más que la elección.",
+            "Warmup lineal, decaimiento coseno y recorte de gradiente por norma son las tres piezas de estabilidad.",
+            "El costo de entrenar se estima en unos 6 FLOPs por parámetro y por token, y la memoria de estado en unos 16 bytes por parámetro en precisión mixta.",
+            "bfloat16 sustituyó a float16 en entrenamiento porque su rango evita el escalado de pérdida.",
+            "MFU mide qué fracción del pico teórico del hardware realmente usas: sin ella, no sabes si tu código es lento o tu presupuesto mal calculado."
+          ],
+          "practica": {
+            "enunciado": "Entrena un Transformer pequeño de caracteres en Colab con su ciclo completo de optimización, y produce un informe de estabilidad y aprovechamiento.\n\n**Criterios de logro**\n\n- La corrida base usa warmup lineal, decaimiento coseno y recorte de gradiente, y la curva de pérdida es monótona después del warmup.\n- El experimento de ruptura muestra qué pasa al quitar el warmup o subir el pico de tasa de aprendizaje tres veces, con la curva incluida.\n- El informe calcula el costo teórico con la aproximación 6N por token y lo compara con el tiempo real medido.\n- El informe reporta la MFU estimada de la corrida y una hipótesis de por qué queda por debajo del pico.",
+            "pasos": [
+              "Escribe el bucle de entrenamiento con AdamW, scheduler de calentamiento y coseno, y recorte de norma.",
+              "Entrena la corrida base y registra pérdida, tasa de aprendizaje y tiempo por paso.",
+              "Rompe el entrenamiento a propósito: sin warmup y con tasa tres veces mayor; guarda esas curvas.",
+              "Calcula el costo teórico y la MFU de la corrida base.",
+              "Escribe el informe con las curvas y tus conclusiones de estabilidad."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Stanford CS336: Language Modeling from Scratch",
+              "url": "https://cs336.stanford.edu/",
+              "provider": "Stanford University",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Lecture 2 (PyTorch, resource accounting) y Lecture 3 (hyperparameters); la parte de optimizador de Assignment 1.",
+              "idioma": "en",
+              "descripcion": "Contabilidad de FLOPs y memoria, y los hiperparámetros de entrenamiento con sus valores típicos, en el contexto real de preentrenar.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Deep Learning Tuning Playbook",
+              "url": "https://github.com/google-research/tuning_playbook",
+              "provider": "Google Research",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "no estándar (ver repositorio)" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Secciones «A scientific approach to improving model performance» y la guía de hiperparámetros a ajustar primero.",
+              "idioma": "en",
+              "descripcion": "Metodología sistemática para ajustar hiperparámetros sin probar al azar; es la disciplina detrás de la práctica del tema.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "nanochat",
+              "url": "https://github.com/karpathy/nanochat",
+              "provider": "Andrej Karpathy",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "MIT", "sourceUrl": "https://github.com/karpathy/nanochat/blob/master/LICENSE" },
+              "roles": ["practice", "depth"],
+              "entryPoints": "El script de preentrenamiento y su README: la configuración completa y mínima de un entrenamiento real.",
+              "idioma": "en",
+              "descripcion": "Pipeline que entrena, evalúa y sirve un ChatGPT chico de principio a fin; aquí es el ejemplo de producción del bucle de entrenamiento.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Dive into Deep Learning",
+              "url": "https://d2l.ai/",
+              "provider": "Zhang, Lipton, Li y Smola",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0" },
+              "roles": ["depth"],
+              "entryPoints": "Capítulo de Optimization Algorithms: Adam, schedules de tasa de aprendizaje y sus fundamentos, con notebooks.",
+              "idioma": "en",
+              "descripcion": "El libro abierto con los fundamentos matemáticos de los optimizadores que el preentrenamiento usa como caja negra.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        },
+        {
+          "id": "tema-llma-01-04-datos-preentrenamiento",
+          "titulo": "Datos: de la web cruda al corpus",
+          "minutosEstimados": 105,
+          "resumen": "La calidad de un LLM tiene techo en la calidad de sus datos de preentrenamiento, y el pipeline que va de la web cruda al corpus final es más importante que la arquitectura. La fuente dominante es Common Crawl, un rastreo público masivo de la web que publica snapshots periódicos; los corpus actuales (por ejemplo FineWeb, 2024, con unos 15 billones de tokens) salen de filtrar esos snapshots.\n\nEl pipeline tiene cinco etapas y cada una existe por un motivo. Extracción: del HTML al texto plano (bibliotecas tipo trafilatura), porque el rastreo trae marcado, menús y publicidad. Filtrado por reglas: descartar páginas con demasiado código o muy pocas palabras. Filtrado por modelo: un clasificador chico entrenado con ejemplos etiquetados de calidad (como hizo FineWeb-Edu) puntúa y corta la cola de basura; es el mayor salto de calidad reciente. Deduplicación: quitar documentos exactos (hash) y casi exactos (MinHash con búsqueda aproximada), porque los duplicados desperdician cómputo y favorecen la memorización. Descontaminación: quitar del corpus lo que coincide con los benchmarks de evaluación, o las métricas mienten (conexión directa con el tema de evaluación). Al final, mezclar fuentes con pesos: la proporción de código, matemática y multilingüe se elige, no se hereda.\n\nEl tokenizador se entrena sobre este corpus (tema 1), así que las decisiones de datos y de vocabulario están acopladas. Errores típicos: evaluar la calidad del corpus «a ojo» en vez de entrenar modelos proxy chicos, y no registrar la receta: un corpus sin su pipeline documentado no es reproducible. La práctica: construir un mini pipeline sobre una muestra real y medir el efecto de cada filtro.",
+          "ideasClave": [
+            "El techo de calidad de un LLM lo pone su corpus: el pipeline de datos pesa más que los cambios de arquitectura.",
+            "Common Crawl es la materia prima, pero cruda es basura: extraer, filtrar, deduplicar y descontaminar es obligatorio.",
+            "El filtrado por modelo (un clasificador chico de calidad) es el mayor salto reciente en calidad de corpus.",
+            "La deduplicación protege dos cosas a la vez: presupuesto de cómputo y privacidad frente a la memorización.",
+            "Descontaminar quita del corpus lo que coincide con los benchmarks: sin eso, las métricas de evaluación mienten."
+          ],
+          "practica": {
+            "enunciado": "Construye un mini pipeline de datos: parte de una muestra real de un corpus web (por ejemplo un shard de FineWeb en Hugging Face) y aplica extracción, dos filtros, deduplicación exacta y estadísticas.\n\n**Criterios de logro**\n\n- El notebook carga la muestra desde Hugging Face datasets y reporta su tamaño en documentos y en bytes.\n- Los dos filtros (regla heurística y puntuación de calidad) reducen el corpus con porcentajes reportados y ejemplos de lo descartado.\n- La deduplicación exacta encuentra y elimina repeticiones, con conteo reportado.\n- El informe compara estadísticas antes y después (longitud, distribución de idioma) y explica qué etapa cambió qué.",
+            "pasos": [
+              "Carga un shard chico de FineWeb con la librería datasets de Hugging Face.",
+              "Escribe dos filtros: una regla heurística (proporción de símbolos, longitud mínima) y una puntuación simple de calidad.",
+              "Implementa deduplicación exacta por hash del documento.",
+              "Calcula estadísticas del corpus en cada etapa y guarda ejemplos descartados.",
+              "Escribe el informe antes/después con la receta completa registrada."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Stanford CS336: Language Modeling from Scratch",
+              "url": "https://cs336.stanford.edu/",
+              "provider": "Stanford University",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Lectures 13 y 14 (Data: fuentes, filtrado, deduplicación, mezcla y datos sintéticos) y Assignment 4 (assignment4-data: procesar Common Crawl).",
+              "idioma": "en",
+              "descripcion": "El tratamiento académico completo del pipeline de datos de preentrenamiento, con práctica sobre Common Crawl real.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "nanochat",
+              "url": "https://github.com/karpathy/nanochat",
+              "provider": "Andrej Karpathy",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "MIT", "sourceUrl": "https://github.com/karpathy/nanochat/blob/master/LICENSE" },
+              "roles": ["practice"],
+              "entryPoints": "La sección de datos del README y su código de mezcla de corpus (usa FineWeb): una receta completa y ejecutable.",
+              "idioma": "en",
+              "descripcion": "Muestra qué datos usa un LLM real entrenado hoy y cómo se mezclan; complementa la teoría de CS336 con una receta concreta.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Hugging Face LLM Course",
+              "url": "https://huggingface.co/learn/llm-course",
+              "provider": "Hugging Face",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "Apache 2.0", "sourceUrl": "https://github.com/huggingface/llm-course/blob/main/LICENSE" },
+              "roles": ["practice"],
+              "entryPoints": "Capítulos 5 a 8: la librería Datasets, Tokenizers y técnicas de LLM (la práctica del tema sale de aquí).",
+              "idioma": "en",
+              "descripcion": "Laboratorio del ecosistema para cargar, filtrar y procesar corpus reales con la librería datasets.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        },
+        {
+          "id": "tema-llma-01-05-scaling-laws",
+          "titulo": "Scaling laws: presupuesto de cómputo",
+          "minutosEstimados": 105,
+          "resumen": "La pérdida de un LLM cae como una ley de potencias al escalar parámetros, datos o cómputo: en escala logarítmica, la curva es una recta. Ese hecho empírico, estable a lo largo de órdenes de magnitud, es la herramienta de planificación más usada del campo: permite predecir cuánta pérdida tendrá un modelo de 50 mil millones de parámetros sin entrenarlo primero.\n\nDos referencias fijan el marco. Kaplan et al. (2020) mostraron las leyes de potencias sobre parámetros, datos y cómputo. Chinchilla (Hoffmann et al., 2022) corrigió el óptimo: a cómputo fijo conviene escalar parámetros y tokens juntos, en una proporción cercana a 20 tokens por parámetro; los modelos anteriores estaban sobredimensionados en parámetros y hambrientos de datos. La aproximación de cómputo que se usa para presupuestar es de unos 6 FLOPs por parámetro y por token de entrenamiento.\n\nEl matiz que importa en la práctica: el óptimo de Chinchilla minimiza la pérdida de preentrenamiento, pero los modelos actuales se sobreentrenan deliberadamente con muchos más tokens de lo óptimo, porque conviene al rendimiento posterior y al costo de inferencia: un modelo chico bien sobreentrenado sirve más barato. La segunda regla práctica es entrenar series de modelos proxy chicos, ajustar la recta logarítmica y extrapolar: así se deciden tamaño y datos antes del entrenamiento grande. Errores típicos: extrapolar fuera del rango donde la ley sigue siendo recta (las leyes se rompen en los bordes), y optimizar pérdida cuando el objetivo real es una tarea posterior. La práctica: entrenar varios modelos chicos con presupuesto fijo y ajustar tu propia ley.",
+          "ideasClave": [
+            "La pérdida cae como ley de potencias con parámetros, datos y cómputo: en log-log es una recta extrapolable.",
+            "Chinchilla (2022) fijó el óptimo de cómputo: parámetros y tokens crecen juntos, cerca de 20 tokens por parámetro.",
+            "El cómputo de entrenamiento se presupuesta con unos 6 FLOPs por parámetro y por token.",
+            "Los modelos actuales se sobreentrenan más allá del óptimo de pérdida porque baratan la inferencia y mejoran las tareas posteriores.",
+            "La metodología profesional es entrenar modelos proxy chicos y extrapolar la recta antes de gastar el presupuesto grande."
+          ],
+          "practica": {
+            "enunciado": "Ajusta tu propia scaling law: entrena una serie de Transformers de caracteres de tamaños crecientes con el mismo dataset y presupuesto por corrida, y extrapola.\n\n**Criterios de logro**\n\n- Se entrenan al menos 4 tamaños de modelo con el mismo corpus y el mismo número de pasos, con curvas de pérdida registradas.\n- El ajuste log-log de pérdida contra parámetros y contra cómputo tiene su recta graficada con el coeficiente estimado.\n- La predicción de pérdida para un quinto tamaño (no entrenado o entrenado después) queda dentro de un margen razonable respecto a la medición real.\n- El informe discute dónde empieza a fallar la recta y por qué.",
+            "pasos": [
+              "Fija un corpus de caracteres y un número de pasos por corrida; define 4 tamaños de modelo crecientes.",
+              "Entrena cada tamaño y registra la pérdida final y el conteo de parámetros.",
+              "Ajusta una recta sobre los puntos (log cómputo, log pérdida) y reporta el coeficiente.",
+              "Predice la pérdida de un quinto tamaño y verifícala con una corrida extra.",
+              "Escribe el informe con el gráfico y la discusión de límites."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Stanford CS336: Language Modeling from Scratch",
+              "url": "https://cs336.stanford.edu/",
+              "provider": "Stanford University",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Lectures 9 y 11 (Scaling laws) y Assignment 3 (assignment3-scaling): componentes, ajuste y extrapolación.",
+              "idioma": "en",
+              "descripcion": "El tratamiento completo de las leyes de escalado, desde las curvas hasta la metodología de modelos proxy; incluye la práctica del tema.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "nanochat",
+              "url": "https://github.com/karpathy/nanochat",
+              "provider": "Andrej Karpathy",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "MIT", "sourceUrl": "https://github.com/karpathy/nanochat/blob/master/LICENSE" },
+              "roles": ["depth"],
+              "entryPoints": "El README documenta la serie de presupuestos del speedrun (costo, tokens, pérdida y benchmarks obtenidos).",
+              "idioma": "en",
+              "descripcion": "Puntos reales de la curva costo-calidad de un LLM completo, servidos como datos para contrastar las leyes del tema.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        },
+        {
+          "id": "tema-llma-01-06-evaluacion-llm",
+          "titulo": "Evaluar un modelo de lenguaje",
+          "minutosEstimados": 90,
+          "resumen": "Evaluar un LLM tiene dos vistas y ninguna alcanza sola. La intrínseca es la pérdida (y su exponencial, la perplejidad) sobre texto retenido: comparable dentro del mismo tokenizador y el mismo corpus, pero no entre modelos con vocabularios distintos, y poco correlacionada con lo que le importa al usuario. La extrínseca son benchmarks de tareas: conocimiento y razonamiento en formato de opción múltiple, matemática con respuesta corta, código con casos de prueba; a fines de 2026, nombres como MMLU, GSM8K y HumanEval siguen siendo la referencia común.\n\nLa mecánica importa tanto como la lista: algunos benchmarks se resuelven comparando log-probabilidades de las opciones; otros generan texto y extraen la respuesta, y ahí entran el formato del prompt, el few-shot y la extracción. De ahí los tres modos de fallo clásicos. Contaminación: la pregunta del benchmark estaba en el corpus de preentrenamiento (por eso la descontaminación del tema de datos existe). Saturación y Goodhart: un benchmark público se vuelve un objetivo de entrenamiento y deja de medir. Sensibilidad al prompt: el mismo modelo mueve puntos según formato y ejemplos, así que las diferencias chicas no son hallazgos.\n\nPara tu propio modelo la receta es una suite pequeña y retenida: perplejidad en un corpus propio, un set de preguntas de tu dominio con log-probabilidad, y pass al evaluar código, ejecutando casos de prueba. nanochat hace exactamente eso en dos puntos del pipeline (modelo base y modelo ajustado). Errores típicos: reportar un solo número de un benchmark público, y comparar modelos con prompts distintos.",
+          "ideasClave": [
+            "Perplejidad es comparable solo dentro del mismo tokenizador y corpus: sirve para seguir el entrenamiento, no para elegir un producto.",
+            "Los benchmarks de tareas miden lo que importa, pero se contaminan, se saturan y se Goodhartean: un número público nunca basta.",
+            "La mecánica del benchmark (log-probabilidad contra generación con extracción) cambia el resultado: el formato del prompt es parte de la métrica.",
+            "Diferencias chicas entre modelos son ruido de prompt y de muestreo hasta que se demuestra lo contrario.",
+            "La evaluación honesta es una suite propia, retenida y versionada, corrida igual para todos los modelos que comparas."
+          ],
+          "practica": {
+            "enunciado": "Arma la suite de evaluación de tu modelo de caracteres (el del tema de entrenamiento): perplejidad retenida, un set propio de opción múltiple y un chequeo de contaminación.\n\n**Criterios de logro**\n\n- La suite calcula perplejidad sobre un corpus retenido que jamás entró al entrenamiento, y lo documenta.\n- El set propio tiene al menos 50 preguntas de opción múltiple en formato fijo, con precisión reportada por log-probabilidad de las opciones.\n- El chequeo de contaminación compara (por solapamiento de n-gramas) el set de evaluación contra el corpus de entrenamiento y reporta el nivel de solapamiento.\n- La suite corre completa con un comando y produce un informe en un solo archivo.",
+            "pasos": [
+              "Separa desde ahora un corpus retenido y verifica que no se usó en entrenamiento.",
+              "Escribe la evaluación de perplejidad sobre ese corpus.",
+              "Redacta 50 preguntas de opción múltiple de un tema que conozcas y evalúa por log-probabilidad.",
+              "Implementa el chequeo de solapamiento por n-gramas entre eval y entrenamiento.",
+              "Empaqueta todo en un script que genere el informe de un solo comando."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Stanford CS336: Language Modeling from Scratch",
+              "url": "https://cs336.stanford.edu/",
+              "provider": "Stanford University",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Lecture 12 (Evaluation): mecánica de benchmarks, contaminación y sus modos de fallo.",
+              "idioma": "en",
+              "descripcion": "La clase que desarma cómo se evalúan los LLMs de verdad, con la práctica en la Assignment 1.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "nanochat",
+              "url": "https://github.com/karpathy/nanochat",
+              "provider": "Andrej Karpathy",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "MIT", "sourceUrl": "https://github.com/karpathy/nanochat/blob/master/LICENSE" },
+              "roles": ["practice"],
+              "entryPoints": "La sección de evaluación del README y su script: benchmarks de modelo base y de modelo ajustado en un pipeline real.",
+              "idioma": "en",
+              "descripcion": "Ejemplo ejecutable de una suite de evaluación incorporada al ciclo de entrenamiento completo.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Stanford CS224N: NLP with Deep Learning",
+              "url": "https://web.stanford.edu/class/cs224n/",
+              "provider": "Stanford University",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "La clase de benchmarking/evaluación de la edición Winter 2026 (tema LLM evaluation).",
+              "idioma": "en",
+              "descripcion": "Complemento de curso completo sobre evaluación y benchmarks de LLMs con el contexto de post-training de las clases siguientes.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

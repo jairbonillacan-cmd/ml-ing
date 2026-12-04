@@ -1,0 +1,64 @@
+{
+  "verificaciones": [
+    {
+      "url": "https://missing.csail.mit.edu/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://swcarpentry.github.io/shell-novice/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200; licencia CC BY 4.0 confirmada en la página (WebFetch)",
+      "status": "verified"
+    },
+    {
+      "url": "https://git-scm.com/book/es/v2",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://lectures.scientific-python.org/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200; tabla de contenidos confirmada con WebFetch",
+      "status": "verified"
+    },
+    {
+      "url": "https://jakevdp.github.io/PythonDataScienceHandbook/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://numpy.org/learn/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://pandas.pydata.org/docs/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://docs.github.com/en/actions",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://huggingface.co/learn/context-course/unit0/introduction",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://karpathy.ai/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200; títulos de las charlas confirmados en la página (WebFetch)",
+      "status": "verified"
+    }
+  ]
+}

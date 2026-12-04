@@ -1,0 +1,28 @@
+{
+  "verificaciones": [
+    {
+      "url": "https://mit.edu/6.102",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://google.github.io/eng-practices/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://docs.github.com/en/actions",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    }
+  ]
+}

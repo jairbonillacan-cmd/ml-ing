@@ -1,0 +1,46 @@
+{
+  "verificaciones": [
+    {
+      "url": "https://cs197.seas.harvard.edu/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200 (redirige a www.cs197.seas.harvard.edu)",
+      "status": "verified"
+    },
+    {
+      "url": "https://www.cs.princeton.edu/courses/archive/fall22/cos597G/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://web.stanford.edu/class/cs25/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://rycolab.io/classes/llm-s25/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://cs336.stanford.edu/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://hai.stanford.edu/ai-index",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://llmagents-learning.org/sp25",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    }
+  ]
+}

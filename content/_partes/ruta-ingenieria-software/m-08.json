@@ -1,0 +1,328 @@
+{
+  "id": "ruta-ingenieria-software",
+  "nombre": "Ingeniería de Software",
+  "descripcion": "Para subir de nivel en el oficio, con o sin ML: herramientas, diseño y calidad de código, pruebas, desarrollo web, bases de datos, arquitectura de sistemas, sistemas operativos y redes, sistemas distribuidos, seguridad, cómputo paralelo y GPU, y diseño de software con IA.",
+  "publico": "Personas que ya programan y quieren las bases de ingeniería de software que enseñan las universidades de referencia.",
+  "requisitos": [
+    "Programar con soltura en algún lenguaje",
+    "Ganas de leer código y de construir sistemas completos"
+  ],
+  "modulos": [
+    {
+      "id": "modulo-isw-08-sistemas-distribuidos",
+      "nombre": "Sistemas distribuidos",
+      "descripcion": "Al terminar, la persona diseña con el fondo hostil de la distribución: sabe por qué se replica y se particiona, cómo Raft acuerda un registro común entre máquinas que fallan, y qué cuesta cada garantía de consistencia, transacción y reintento.",
+      "temas": [
+        {
+          "id": "tema-isw-08-01-fallos-parciales",
+          "titulo": "Por qué distribuir: fallos parciales y latencia",
+          "minutosEstimados": 75,
+          "resumen": "Un sistema distribuido es un programa hecho de varias máquinas que se comunican por red pasando mensajes, sin memoria ni reloj compartidos. Se distribuye por tres razones: escala (una máquina no da abasto con la carga ni el disco), tolerancia a fallos (si una máquina muere, el servicio sigue) y geografía (atender usuarios lejanos con menos latencia). El precio es alto y conviene entenderlo antes de pagarlo.\n\nLa diferencia fundamental con un programa normal es el fallo parcial (partial failure): una parte del sistema se cae mientras el resto sigue corriendo, y nadie puede saber de forma fiable si la parte que no responde está muerta o simplemente lenta. En un solo proceso, o funciona todo o falla todo; en distribuido, cada respuesta pendiente es una pregunta abierta para siempre. El timeout no la resuelve: solo la corta, y a veces corta mal.\n\nSuma las falacias que los veteranos nombran para no olvidarlas: la red es fiable, la latencia es cero, el ancho de banda es infinito, la red es segura, la topología no cambia, hay un solo administrador, el transporte es gratis y la red es homogénea. Las ocho son falsas; las dos primeras son las que matan proyectos. Cada mensaje puede perderse, cada reintento puede duplicar la operación y cada par de máquinas puede tener relojes que no coinciden.\n\nLa consecuencia práctica: en distribuido, el diseño gira alrededor de qué pasa cuando el mensaje no llega. Idempotencia (que repetir la operación no cambie el resultado), timeouts elegidos a conciencia y supuestos explícitos sobre el tiempo son el equipamiento básico. Lo que viene en los demás temas —replicación, consenso, particionado— son herramientas para domar este fondo hostil.",
+          "ideasClave": [
+            "Distribuir compra escala, tolerancia a fallos y cercanía; paga con fallos parciales y complejidad.",
+            "El fallo parcial es la diferencia clave: parte del sistema falla y el resto ni se entera.",
+            "Un timeout no distingue caído de lento: convierte una pregunta abierta en una decisión imperfecta.",
+            "Reintentar arregla pérdidas pero duplica operaciones: sin idempotencia, cada reintento es una trampa.",
+            "Las ocho falacias de la red son falsas; «la red es fiable» y «latencia cero» son las más caras."
+          ],
+          "practica": {
+            "enunciado": "Construye dos programas en tu máquina (o en Colab): un servidor que guarda un total y responde sumas, y un cliente que le envía veinte sumas de valores conocidos. Luego haz que el servidor ignore al azar el 30% de las peticiones (sin responder) y obliga al cliente a reintentar con timeout. Entrega el código más un reporte de lo observado.\n\n**Criterios de logro**\n- El cliente reintenta automáticamente las peticiones que no responden dentro del timeout.\n- Con reintento sin marca, el total final a veces es mayor que el esperado y el reporte muestra un caso concreto.\n- Al identificar cada operación con un identificador único y deduplicar en el servidor, el total vuelve a ser exacto.\n- El reporte explica por qué la misma operación repetida puede ser inocua o desastrosa según el negocio.",
+            "pasos": [
+              "Programa el servidor con el total en memoria y peticiones de suma.",
+              "Programa el cliente que envía veinte sumas de valores conocidos.",
+              "Agrega la caída aleatoria al servidor y el reintento con timeout al cliente.",
+              "Corre varias veces sin identificador de operación y registra totales inconsistentes.",
+              "Agrega identificador y deduplicación en el servidor; verifica el total exacto."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "MIT 6.5840: Distributed Systems",
+              "url": "https://pdos.csail.mit.edu/6.824/",
+              "provider": "MIT CSAIL (Robert Morris y otros)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "CC BY 3.0 US" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Schedule, LEC 1 «Introduction»: los tres ejes del curso son fault tolerance, replication y consistency.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El curso de sistemas distribuidos más imitado del mundo; su programa es el mapa de todo este módulo."
+            },
+            {
+              "titulo": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer",
+              "provider": "Donne Martin",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY 4.0" },
+              "roles": ["depth"],
+              "entryPoints": "Sección «System design topics: start here», con «Performance vs scalability» y «Availability vs consistency».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Guía abierta de diseño de sistemas: el vocabulario de escala y disponibilidad para complementar el curso."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-08-02-mapreduce",
+          "titulo": "MapReduce: cómputo tolerante a fallos",
+          "minutosEstimados": 90,
+          "resumen": "¿Cómo procesas cientos de terabytes con cientos de máquinas baratas que se caen todo el tiempo? La respuesta de Google en 2004 —MapReduce— sigue siendo la respuesta conceptual de hoy, y es una lección de diseño: restringe el modelo de programación hasta que el sistema pueda absorber los fallos por ti.\n\nEl modelo solo pide dos funciones. map: toma un registro y produce pares clave-valor. reduce: toma todos los valores de una misma clave y los combina (por ejemplo, suma). El framework hace el resto: parte la entrada en pedazos, reparte las tareas map entre máquinas, reordena los pares por clave (el shuffle), reparte los reduce y guarda la salida. Si una máquina muere a mitad de una tarea, el coordinador relanza esa tarea en otra máquina y nadie más se entera. El secreto es que las tareas son pequeñas, deterministas e idempotentes: reejecutarlas no daña nada.\n\nEl ejemplo canónico es contar palabras: map emite (palabra, 1) por cada ocurrencia; reduce suma los unos de cada palabra. Con mil máquinas y un corpus gigante es un trabajo de minutos; con el mismo patrón se construyen índices de búsqueda, joins y diccionarios inversos.\n\nLo que quedó del modelo: el cómputo debe ir a los datos (mover el programa cerca del almacenamiento vence a mover terabytes), la separación entre coordinador y workers, y map-reduce como vocabulario universal. Los motores modernos (Spark y sus sucesores) refinan el mismo fondo: tareas distribuidas y reejecutables sobre datos inmutables. El límite del modelo también importa: los algoritmos que exigen compartir estado mutable entre pasos no caben bien, y por eso aparecieron los sucesores.",
+          "ideasClave": [
+            "MapReduce restringe el cómputo a dos funciones para que el sistema absorba los fallos.",
+            "Tareas pequeñas, deterministas e idempotentes se pueden reejecutar: esa es toda la tolerancia a fallos.",
+            "El shuffle agrupa por clave los pares que emitieron los maps: ahí vive buena parte del costo.",
+            "El cómputo viaja a los datos: mover el programa cerca del almacenamiento vence a mover terabytes.",
+            "Spark y sus sucesores refinan el mismo fondo: tareas distribuidas sobre datos inmutables."
+          ],
+          "practica": {
+            "enunciado": "Implementa en tu máquina un MapReduce de contar palabras sobre un corpus de textos (por ejemplo, varios libros de Project Gutenberg), con varios procesos (la librería multiprocessing de Python sirve). Un proceso coordinador reparte bloques del texto, N procesos workers ejecutan map y reduce, y el coordinador junta la salida.\n\n**Criterios de logro**\n- El conteo coincide exactamente con el de `sort | uniq -c` sobre el mismo corpus.\n- Coordinador y workers corren en procesos separados y los maps se reparten en bloques.\n- Si matas un worker a mitad (puedes provocarlo), el sistema relanza esa tarea y el resultado final sigue exacto.\n- El reporte describe qué haría falta para correr el mismo diseño en varias máquinas.",
+            "pasos": [
+              "Descarga dos o tres libros de Project Gutenberg como corpus.",
+              "Diseña el protocolo entre coordinador y workers: bloques de entrada y archivos intermedios.",
+              "Implementa map (pares palabra-uno) y reduce (suma por palabra) como funciones puras.",
+              "Agrega la reejecución de tareas perdidas y provócala matando un worker.",
+              "Valida contra sort | uniq -c y redacta el reporte."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "MIT 6.5840: Distributed Systems",
+              "url": "https://pdos.csail.mit.edu/6.824/",
+              "provider": "MIT CSAIL (Robert Morris y otros)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "CC BY 3.0 US" },
+              "roles": ["summary", "practice", "depth"],
+              "entryPoints": "Lab 1: MapReduce y el paper MapReduce (2004) listado en el Schedule.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Su primer lab es construir MapReduce distribuido en Go: la práctica de referencia de este tema."
+            },
+            {
+              "titulo": "Berkeley CS162: Operating Systems and System Programming",
+              "url": "https://cs162.org/",
+              "provider": "UC Berkeley (John Kubiatowicz)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["practice"],
+              "entryPoints": "HW5: Map Reduce: versión corta del mismo laboratorio dentro del curso.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "notes": "Videos restringidos a cuentas de Berkeley; syllabus, homeworks y proyectos públicos.",
+              "descripcion": "Su homework de MapReduce es una alternativa más breve al lab completo del MIT."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-08-03-rpc-colas-tiempo",
+          "titulo": "Comunicación y tiempo: RPC, colas y relojes",
+          "minutosEstimados": 90,
+          "resumen": "Los procesos de un sistema distribuido solo pueden hablarse por mensajes. La abstracción más directa es la llamada a procedimiento remoto (remote procedure call, RPC): parece una función local, pero cruza la red — serializa argumentos y resultados, y trae un catálogo de fallos que una llamada local no tiene: timeout, respuesta perdida, petición duplicada, servidor caído a mitad.\n\nLa regla para sobrevivir es explicitar qué garantías ofrece el servidor. At-most-once: la operación se ejecuta cero o una vez. At-least-once: el cliente reintenta, así que puede ejecutarse varias. Exactly-once: reintentos con deduplicación por identificador — posible, pero cara. Los sistemas reales viven casi siempre entre las dos primeras, y por eso el identificador de petición es un patrón universal.\n\nLas colas de mensajes (message queues) desacoplan en el tiempo: el productor publica y sigue, el consumidor procesa cuando puede. La cola amortigua picos, aísla caídas y normalmente entrega con at-least-once, lo que obliga a consumidores idempotentes.\n\nY luego está el tiempo, el problema más traicionero. Los relojes de las máquinas no coinciden: cada uno avanza a su ritmo y se sincroniza a medias; por eso dos fechas de dos máquinas no pueden ordenar dos eventos. La solución conceptual es el reloj lógico de Lamport: solo importa la causalidad — si un mensaje va de A a B, el envío precede a la recepción; los eventos sin relación causal son concurrentes y nadie puede decir cuál fue primero. Toda conversación sobre «quién fue primero» en distribuido necesita un reloj lógico o una coordinación explícita; los timestamps del mundo real pueden ordenar mal y los sistemas de bases de datos serios lo compensan con espera o con servicios de tiempo dedicados.",
+          "ideasClave": [
+            "RPC parece una llamada local y no lo es: puede fallar a mitad de formas que nada local falla.",
+            "At-most-once, at-least-once, exactly-once: elegir garantías es elegir costos de reintento y deduplicación.",
+            "Identificador de petición más deduplicación en el servidor = reintento seguro (idempotencia).",
+            "Las colas desacoplan productor y consumidor: amortiguan picos y sobreviven caídas, con at-least-once.",
+            "Los relojes físicos no ordenan eventos entre máquinas; la causalidad (reloj de Lamport) sí."
+          ],
+          "practica": {
+            "enunciado": "Construye un RPC mínimo con la librería estándar de Python (sockets y JSON): el cliente llama un método remoto que agrega líneas a un registro, con identificadores de petición y reintento ante timeout. Después agrega un reloj de Lamport que ambos lados incrementan y propagan por cada mensaje, y verifica que el orden del registro coincide con la causalidad observada.\n\n**Criterios de logro**\n- El cliente reintenta y el servidor deduplica por identificador: perder una respuesta a mitad deja el registro exacto.\n- El registro guarda el reloj de Lamport de cada evento y los números crecen con la causalidad.\n- Un experimento con dos clientes concurrentes muestra eventos concurrentes (mismo reloj) y el reporte lo señala.\n- El reporte dice qué garantía ofrece tu servidor (at-most, at-least o exactly-once) y cómo se logró.",
+            "pasos": [
+              "Diseña el formato de mensaje: método, argumentos, identificador de petición, reloj.",
+              "Implementa el servidor que aplica y responde sobre TCP con JSON.",
+              "Implementa el cliente con timeout y reintentos; provoca respuestas perdidas.",
+              "Agrega la deduplicación por identificador en el servidor.",
+              "Agrega el reloj de Lamport, corre el experimento de concurrencia y redacta el reporte."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "MIT 6.5840: Distributed Systems",
+              "url": "https://pdos.csail.mit.edu/6.824/",
+              "provider": "MIT CSAIL (Robert Morris y otros)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "CC BY 3.0 US" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Schedule, LEC 2 «RPC and Threads», con los ejemplos de crawler y KV en Go.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Su clase de RPC y threads es la introducción canónica a los peligros de la llamada remota."
+            },
+            {
+              "titulo": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer",
+              "provider": "Donne Martin",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY 4.0" },
+              "roles": ["depth"],
+              "entryPoints": "Sección «Asynchronism»: colas de mensajes, backpressure y sus trade-offs.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La sección de asincronismo complementa el RPC con el patrón de colas visto desde el diseño."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-08-04-replicacion-consistencia",
+          "titulo": "Replicación y modelos de consistencia",
+          "minutosEstimados": 105,
+          "resumen": "Guardar los datos en una sola máquina es una promesa frágil: si el disco muere, muere todo; si la máquina está lejos, todos pagan su latencia. La replicación (replication) guarda copias en varias máquinas para sobrevivir fallos y acercar los datos al usuario. El problema es, otra vez, el fondo hostil: las copias deben permanecer iguales mientras la red entre ellas pierde mensajes.\n\nLa idea organizadora es la replicación de máquina de estados (state machine replication): si todas las réplicas parten iguales y aplican las mismas operaciones en el mismo orden, quedan iguales para siempre. Toda la dificultad se reduce a acordar ese orden — que es exactamente el problema del consenso del siguiente tema. En la práctica, un líder ordena las escrituras, las propaga por un registro (log) y las réplicas aplican.\n\nEl diseño obliga a elegir entre dos familias. Replicación síncrona: el líder confirma la escritura solo después de que las réplicas la guardaron; más latencia y menos disponibilidad, pero lees siempre lo último. Replicación asíncrona: el líder confirma al instante y replica después; rápido y siempre disponible, pero una caída puede perder las últimas escrituras y las lecturas pueden ver datos viejos (lecturas desactualizadas o stale reads).\n\nDe ahí nacen los modelos de consistencia (consistency models). La consistencia fuerte (linealizabilidad: el sistema se comporta como si tuviera una sola copia) es la más fácil de razonar y la más cara. La consistencia eventual promete solo que las copias convergen si dejas de escribir: barata y disponible, con sorpresas para el usuario (escribes un comentario y al recargar no aparece). Entre ambas hay graduaciones con nombre: leer tu propia escritura, lecturas monótonas, consistencia causal.\n\nEl truco aritmético que atraviesa todo son los quorums: con N réplicas, escribir en W y leer de R con R + W > N garantiza que toda lectura se topa con la última escritura, sin consultar a todas las réplicas.",
+          "ideasClave": [
+            "Replicar compra disponibilidad y latencia; el costo es mantener copias iguales por una red hostil.",
+            "Máquina de estados: mismas operaciones en el mismo orden produce réplicas idénticas; el orden es todo.",
+            "Síncrona compra lecturas frescas pagando latencia; asíncrona compra velocidad y arriesga lecturas viejas.",
+            "Linealizabilidad parece una sola copia; consistencia eventual promete convergencia, no frescura.",
+            "Quorum: con R + W > N sobre N réplicas, toda lectura alcanza a la última escritura."
+          ],
+          "practica": {
+            "enunciado": "Simula en un solo proceso (hilos o procesos de Python sirven) un almacén clave-valor replicado en dos réplicas con un líder, y compáralo en tres modos: síncrono (el líder confirma después de replicar), asíncrono (confirma antes de replicar) y eventual (la réplica rezagada se sincroniza por lotes cada segundo). Genera escrituras y lecturas desde dos clientes, provoca la caída del líder en cada modo y entrega un reporte.\n\n**Criterios de logro**\n- En modo síncrono, ninguna lectura posterior a una confirmación ve un valor viejo; el reporte lo demuestra con corridas.\n- En modo asíncrono, matar al líder en el momento justo pierde al menos una escritura ya confirmada.\n- En modo eventual, el reporte muestra una lectura stale y luego la convergencia de las réplicas.\n- El reporte asocia cada observación con su modelo de consistencia (fuerte, eventual, leer tu propia escritura).",
+            "pasos": [
+              "Diseña el almacén: líder con registro en memoria y réplicas que aplican el registro.",
+              "Implementa los tres modos de replicación como un parámetro del sistema.",
+              "Corre clientes que escriben y leen mientras provocas la caída del líder.",
+              "Registra cada lectura con su momento respecto a las confirmaciones.",
+              "Redacta el reporte vinculando cada observación con su modelo de consistencia."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "MIT 6.5840: Distributed Systems",
+              "url": "https://pdos.csail.mit.edu/6.824/",
+              "provider": "MIT CSAIL (Robert Morris y otros)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "CC BY 3.0 US" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Schedule: LEC 8 «Consistency and Linearizability» y LEC 13 «Chain Replication».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Las notas de consistencia y linearizabilidad son la referencia precisa de este tema."
+            },
+            {
+              "titulo": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer",
+              "provider": "Donne Martin",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY 4.0" },
+              "roles": ["depth"],
+              "entryPoints": "Secciones «Consistency patterns» y «CAP theorem».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Los patrones de consistencia (fuerte, eventual, débil) resumidos con diagramas para fijar el vocabulario."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-08-05-consenso-raft",
+          "titulo": "Consenso: cómo acordar un valor (Raft)",
+          "minutosEstimados": 120,
+          "resumen": "Replicar es fácil hasta que el líder muere a mitad de ordenar una escritura. El problema del consenso (consensus) pregunta: ¿cómo acuerdan varias máquinas un mismo valor si algunas se caen y los mensajes se pierden? Es la piedra angular del área: de él salen los logs replicados, las elecciones de líder, los locks distribuidos y las bases de datos que no pierden escrituras confirmadas.\n\nLa teoría fija el límite: en un sistema puramente asíncrono, sin supuestos de tiempo, no puede garantizarse que el acuerdo se cierre (resultado FLP, 1985). Los algoritmos reales se salvan de la única manera posible: introducir tiempos (timeouts). La otra pieza es aritmética: cualquier dos mayorías (quorums) de nodos se intersecan, y esa intersección obligatoria es lo que impide dos historias incompatibles.\n\nRaft (2014) es el algoritmo de consenso diseñado para ser entendible, y hoy es el que verás en producción (etcd y Consul lo usan; CockroachDB sobre él). Se entiende en tres piezas. Elección de líder: cada nodo vive en un término (un número que solo crece); si un seguidor no oye del líder antes de su timeout aleatorio, se candidata, pide votos y con mayoría se hace líder. Replicación del log: el líder acepta operaciones del cliente, las agrega a su registro y las propaga; una entrada queda comprometida (committed) cuando una mayoría la guardó, y solo entonces se aplica y se confirma al cliente. Seguridad: un nodo solo vota por candidatos con registro al día, así el líder electo tiene todo lo comprometido.\n\nPaxos resuelve lo mismo y es el precedente histórico; su fama de impenetrable motivó precisamente a Raft. Los límites no se esconden: el consenso garantiza acuerdo, no magia — la mayoría de nodos tiene que estar viva, los caídos tienen que volver y el desempeño depende del round-trip entre réplicas.",
+          "ideasClave": [
+            "Consenso: varias máquinas acuerdan un valor pese a caídas y pérdida de mensajes; sostiene todo lo demás.",
+            "Sin supuestos de tiempo el acuerdo no está garantizado (FLP); con timeouts y mayorías, sí.",
+            "Dos mayorías siempre se intersecan: esa aritmética impide dos historias incompatibles.",
+            "Raft en tres piezas: elección por término y timeout aleatorio, log replicado, solo vota al candidato más al día.",
+            "Una entrada está comprometida cuando la mayoría la guardó: recién ahí se confirma al cliente.",
+            "etcd, Consul y varias bases modernas deben sus garantías a Raft o a su familia."
+          ],
+          "practica": {
+            "enunciado": "Simula la elección de líder de Raft con cinco nodos (hilos o procesos en una sola máquina): cada nodo corre un timeout aleatorio (por ejemplo entre 150 y 300 ms), se candidata cuando expira, pide votos a los demás y gana con mayoría. Agrega latencia de red simulada y caídas (puedes matar y revivir nodos). Corre la simulación muchas veces y produce un reporte.\n\n**Criterios de logro**\n- En cada término elegido, exactamente un nodo gana con mayoría de votos; el reporte lo verifica para todas las corridas.\n- Matar al líder provoca un nuevo término y una nueva elección; el reporte muestra la secuencia de términos.\n- Con timeouts iguales forzados en todos los nodos, la elección se traba; el reporte documenta ese caso.\n- El reporte explica por qué dos candidatos no pueden ganar el mismo término (mayorías que se intersecan).",
+            "pasos": [
+              "Diseña los estados (seguidor, candidato, líder) y los mensajes (pedir voto, votar, latidos).",
+              "Implementa los hilos con timeouts aleatorios y el conteo de votos.",
+              "Corre la simulación provocando caídas del líder actual.",
+              "Prueba el caso patológico de timeouts iguales y documenta el bloqueo.",
+              "Redacta el reporte con las corridas y las explicaciones."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "MIT 6.5840: Distributed Systems",
+              "url": "https://pdos.csail.mit.edu/6.824/",
+              "provider": "MIT CSAIL (Robert Morris y otros)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "CC BY 3.0 US" },
+              "roles": ["summary", "practice", "depth"],
+              "entryPoints": "LEC 6 y 7 «Fault Tolerance: Raft», el paper Raft (2014) y Lab 3: Raft.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Los labs de Raft son el estándar de oro para aprender replicación por consenso en Go."
+            },
+            {
+              "titulo": "Berkeley CS162: Operating Systems and System Programming",
+              "url": "https://cs162.org/",
+              "provider": "UC Berkeley (John Kubiatowicz)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["practice"],
+              "entryPoints": "HW6: Raft (con versión en C o Rust).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "notes": "Videos restringidos a cuentas de Berkeley; syllabus, homeworks y proyectos públicos.",
+              "descripcion": "Un homework de Raft en C o Rust, más corto que el lab del MIT y sin depender de Go."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-08-06-particionado-cap",
+          "titulo": "Particionado, hashing consistente y CAP",
+          "minutosEstimados": 105,
+          "resumen": "La replicación copia los mismos datos en varias máquinas; el particionado (sharding) los reparte: cada máquina dueña de una porción. Es la respuesta cuando ni la RAM ni el disco ni el CPU de una máquina alcanzan, y en producción casi siempre se combinan: cada shard se replica a su vez.\n\nLa pregunta central es por qué clave va cada dato. Por rango (los clientes A-M en un shard, N-Z en otro): consultas por rango rápidas, pero la carga se desbalancea. Por hash de la clave: la carga se reparte uniforme, pero las consultas por rango tocan todos los shards. Y encima viene el hotspot: el perfil que recibe un millón de veces más lecturas que el promedio no se resuelve con más shards, sino con copias y cachés locales.\n\nCambiar el número de shards es la parte delicada. Con hash módulo N, agregar un nodo mueve casi todos los datos. El hashing consistente (consistent hashing) coloca nodos y claves en un anillo: cada clave va al nodo siguiente en el sentido del reloj, así agregar o quitar un nodo mueve solo una fracción pequeña (en el orden de 1/N). Los sistemas reales agregan nodos virtuales para balancear mejor.\n\nParticionar y replicar cruzan el teorema CAP (2000): en presencia de una partición de red (los nodos no se ven entre sí), un sistema debe elegir entre consistencia (rechazar escrituras) y disponibilidad (aceptarlas y arreglarse después). La lectura moderna es menos binaria: sin partición se negocia entre las dos; con partición hay que escoger, y los sistemas escogen distinto (etcd por consistencia; Dynamo por disponibilidad).\n\nLas transacciones que tocan varios shards necesitan coordinación: el two-phase commit pregunta a todos «¿puedes comprometer?» y solo con todos los sí confirma; su punto débil es que un coordinador caído a mitad bloquea a los demás. Por eso muchos sistemas lo evitan o lo envuelven en replicación y conciliación.",
+          "ideasClave": [
+            "Particionar reparte datos entre máquinas por clave (rango o hash); cada shard suele replicarse.",
+            "Hash reparte la carga uniforme; rango agiliza consultas por rango; los hotspots no se arreglan con más shards.",
+            "Hashing consistente: agregar o quitar un nodo mueve solo cerca de 1/N de las claves, no casi todas.",
+            "CAP: con una partición de red hay que elegir consistencia o disponibilidad; sin partición se negocia.",
+            "Two-phase commit coordina transacciones entre shards; un coordinador caído a mitad bloquea a todos."
+          ],
+          "practica": {
+            "enunciado": "Implementa en Python (o tu lenguaje preferido) dos esquemas de particionado de claves entre N nodos: hash módulo N y hashing consistente con anillo (agrega nodos virtuales si quieres). Carga un millón de claves ficticias, agrega y quita nodos, y mide cuántas claves cambian de dueño en cada esquema. Entrega el código más un reporte con tablas.\n\n**Criterios de logro**\n- El reporte tabula la fracción de claves que se mueve al agregar un nodo: casi 100% con hash módulo N, cerca de 1/N con hashing consistente.\n- Al quitar un nodo, todas las claves quedan asignadas en ambos esquemas (ninguna se pierde).\n- La carga por nodo queda razonablemente uniforme con hashing consistente y el reporte muestra el conteo por nodo.\n- El reporte explica qué pasaría con una consulta por rango sobre datos particionados por hash.",
+            "pasos": [
+              "Genera las claves ficticias y el mapa clave-nodo del esquema hash módulo N.",
+              "Implementa el anillo de hashing consistente con su función de asignación.",
+              "Corre el experimento: agrega y quita nodos y cuenta claves que cambian de dueño.",
+              "Tabula la distribución de carga por nodo en ambos esquemas.",
+              "Redacta el reporte con las tablas y la discusión de consultas por rango."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer",
+              "provider": "Donne Martin",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY 4.0" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Secciones «Sharding» (con consistent hashing) y «Availability vs consistency» (CAP).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Sharding y consistent hashing con diagramas: el apoyo visual más claro para este tema."
+            },
+            {
+              "titulo": "MIT 6.5840: Distributed Systems",
+              "url": "https://pdos.csail.mit.edu/6.824/",
+              "provider": "MIT CSAIL (Robert Morris y otros)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "CC BY 3.0 US" },
+              "roles": ["practice", "depth"],
+              "entryPoints": "Lab 5: Sharded KV y LEC 11 «Distributed Transactions».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El lab final junta todo: un servicio clave-valor particionado y replicado con Raft debajo."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

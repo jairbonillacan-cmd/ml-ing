@@ -1,0 +1,40 @@
+{
+  "verificaciones": [
+    {
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/Homework/homework.html",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://pdos.csail.mit.edu/6.828/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200 (redirige a la edición 2026); labs confirmados en la página",
+      "status": "verified"
+    },
+    {
+      "url": "https://cs144.github.io/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200; checkpoints confirmados en la página",
+      "status": "verified"
+    },
+    {
+      "url": "https://cs162.org/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200; proyectos confirmados en la página",
+      "status": "verified"
+    },
+    {
+      "url": "https://hpbn.co/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    }
+  ]
+}

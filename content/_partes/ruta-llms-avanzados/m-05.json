@@ -1,0 +1,377 @@
+{
+  "id": "ruta-llms-avanzados",
+  "nombre": "LLMs avanzados: construir y entrenar modelos",
+  "descripcion": "Continuación de la ruta ML e IA para programadores para quien quiere llegar al fondo: construir un LLM completo, sistemas de deep learning, NLP avanzado, razonamiento y post-training, la frontera de la investigación y eficiencia en inferencia.",
+  "publico": "Personas que terminaron la ruta ML e IA para programadores, o tienen el equivalente, y quieren entrenar y optimizar modelos de lenguaje a fondo.",
+  "requisitos": [
+    "El contenido de la ruta ML e IA para programadores o equivalente: PyTorch, entrenamiento, tokenización y Transformers",
+    "Acceso a GPU para las prácticas avanzadas"
+  ],
+  "modulos": [
+    {
+      "id": "modulo-llma-05-frontera-de-la-investigacion",
+      "nombre": "Frontera de la investigación",
+      "descripcion": "Cómo se mueve la investigación de LLMs (preprints, conferencias, benchmarks) y las líneas abiertas a fines de 2026: arquitecturas que disputan al Transformer, leyes de escala y sus límites, interpretabilidad y memorización, multimodalidad y agentes para la ciencia, y seguridad.",
+      "temas": [
+        {
+          "id": "tema-llma-05-01-leer-la-frontera",
+          "titulo": "Leer la frontera: papers, preprints y ruido",
+          "minutosEstimados": 90,
+          "resumen": "La frontera de los LLMs no vive en libros de texto: vive en preprints de arXiv, charlas de seminarios y leaderboards que cambian cada mes. La revisión de pares llega después: NeurIPS, ICLR y ACL evalúan trabajos que circularon meses antes. Dos reglas de supervivencia: fecha todo lo que lees (este módulo habla «a fines de 2026») y pregúntate qué seguirá siendo cierto en un año.\n\nCómo leer un paper de la zona sin ahogarte: primero abstract y figuras (¿qué afirma?), luego el método (¿qué hicieron realmente?), después la evidencia (¿qué experimento sostiene cada afirmación?) y solo al final los apéndices. Un paper fuerte publica código o datos; el que no, exige escepticismo extra, porque los resultados de frontera se replican peor de lo que parece.\n\nLos leaderboards son útiles y traicioneros: miden benchmarks concretos que los equipos terminan optimizando directamente, y un salto grande puede ser contaminación del test o ajuste fino al formato de evaluación en vez de capacidad nueva. Antes de adoptar un resultado: ¿quién lo reprodujo?, ¿a qué escala?, ¿qué condiciones de entrenamiento reporta?\n\nEste tema es el manual de instrucciones del módulo: los que siguen usan este protocolo para recorrer líneas de investigación concretas. La habilidad duradera no es conocer el estado del arte de hoy (caduca en meses), sino poder evaluar el de cualquier mes futuro.",
+          "ideasClave": [
+            "La frontera circula como preprints sin revisar: la revisión de pares llega meses después.",
+            "Fecha todo: lo que hoy es récord, en un año es dato histórico.",
+            "Protocolo de lectura: abstract y figuras, método, evidencia; los apéndices solo si los tres anteriores valen la pena.",
+            "Un salto en un leaderboard puede ser contaminación del test u optimización al formato, no capacidad nueva.",
+            "Sin código ni datos públicos, un resultado de frontera merece escepticismo extra hasta que alguien lo reproduzca."
+          ],
+          "practica": {
+            "enunciado": "Aplica el protocolo de lectura a dos papers: uno clásico de la lista de COS 597G y un preprint de 2025-2026 que encuentres en arXiv sobre alguna línea de este módulo.\n\n**Criterios de logro**\n\n- De cada paper produces una ficha de una página: pregunta, método, evidencia principal, qué reproducirías y qué parte caduca en un año.\n- Distingues en cada ficha entre lo que el paper demuestra y lo que solo afirma o especula.\n- Verificas si hay código o datos públicos y lo anotas; si no hay, marcas el resultado como aún no replicado.\n- Tu ficha del preprint lleva la fecha de acceso, porque en meses puede estar revisado o corregido.",
+            "pasos": [
+              "Elige un paper de la lista de COS 597G y lee el schedule para ubicarlo en su línea.",
+              "Elige un preprint reciente (2025-2026) en arXiv de una línea de este módulo.",
+              "Aplica el protocolo: abstract y figuras, método, evidencia.",
+              "Escribe las dos fichas de una página con la estructura pedida.",
+              "Busca código/datos públicos de cada uno y anota el hallazgo."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Harvard CS197: AI Research Experiences",
+              "url": "https://cs197.seas.harvard.edu/",
+              "provider": "Harvard University (Pranav Rajpurkar)",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Course Book: unidades de lectura de papers y reproducibilidad; assignments de fine-tuning con Hugging Face.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El curso de Harvard sobre cómo hacer investigación con LLMs: leer papers de forma sistemática y reproducir resultados es su contenido central."
+            },
+            {
+              "titulo": "Princeton COS 597G: Understanding Large Language Models",
+              "url": "https://www.cs.princeton.edu/courses/archive/fall22/cos597G/",
+              "provider": "Princeton University (Danqi Chen)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "El schedule completo como plan de lectura: papers, slides y pre-lecturas por semana.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Seminario de Princeton (Fall 2022) con una de las mejores listas curadas de papers de LLMs: el mapa de lectura de fondo de todo este módulo."
+            },
+            {
+              "titulo": "Stanford CS25: Transformers United",
+              "url": "https://web.stanford.edu/class/cs25/",
+              "provider": "Stanford University",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Lista de charlas de la edición vigente (V6, primavera 2026).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El seminario de Stanford con charlas invitadas de los autores de la frontera: la forma más directa de escuchar de primera mano lo que se disputa ahora."
+            }
+          ]
+        },
+        {
+          "id": "tema-llma-05-02-arquitecturas-en-disputa",
+          "titulo": "¿Sigue el Transformer siendo la respuesta?",
+          "minutosEstimados": 120,
+          "resumen": "El Transformer gana porque la atención mira todo el contexto en cada paso; ese mismo diseño cuesta cuadráticamente con el largo de la secuencia. Toda la investigación de arquitecturas de 2023-2026 ataca ese costo, y a fines de 2026 ninguna alternativa lo desplazó en la frontera: la pregunta real es qué tradeoff conviene a qué escala.\n\nLos modelos de espacio de estados (SSM), con Mamba (dic 2023) como referencia, procesan la secuencia en tiempo lineal con un estado fijo: comprimen el pasado en una memoria de tamaño constante. Es rápido y barato, pero comprimir implica perder: el recall exacto de detalles lejanos es más débil que con atención completa. Por eso la línea que más avanza son los híbridos, con unas pocas capas de atención intercaladas entre capas SSM, como Jamba (AI21, 2024).\n\nLa otra familia no cambia la atención, cambia la densidad: un MoE (mixture of experts) tiene muchos bloques FFN «expertos» y un router que activa pocos por token. Más capacidad de parámetros pagando el cómputo de una fracción: lo formalizó Switch Transformer (2021), lo popularizó abierto Mixtral (dic 2023) y lo llevó a gran escala DeepSeek-V3 (dic 2024). Su costo: el entrenamiento es delicado, porque hay que balancear la carga entre expertos o algunos se apagan.\n\nLos modelos de difusión para texto (LLaDA, feb 2025; Gemini Diffusion, mediados de 2025) generan en paralelo refinando todo el texto a la vez, y atacan el costo serial del decodificado. La pregunta abierta: si alcanzan la calidad autorregresiva con contexto largo.",
+          "ideasClave": [
+            "La atención cuesta cuadráticamente con el largo del contexto: toda alternativa ataca ese costo.",
+            "Un SSM procesa la secuencia en tiempo lineal con estado fijo, pero comprime el pasado: el recall exacto sufre.",
+            "Los híbridos atención-SSM mezclan velocidad lineal con ventanas de recall exacto: la línea que más avanza (Jamba, 2024).",
+            "Un MoE activa pocos expertos por token: más capacidad sin pagar todo el cómputo, al precio de balancear carga.",
+            "A fines de 2026 ningún sustituto desplazó al Transformer en la frontera: la disputa es de tradeoffs por escala."
+          ],
+          "practica": {
+            "enunciado": "Escribe un memo de decisión de arquitectura (1-2 páginas) para dos casos: (a) un asistente que debe leer documentos de un millón de tokens y citar textualmente; (b) un chatbot barato que corre en CPU en una laptop.\n\n**Criterios de logro**\n\n- Para cada caso eliges una arquitectura candidata (denso, MoE, híbrido SSM-atención, ventana deslizante) y la justificas con criterios explícitos: latencia, memoria, costo y necesidad de recall exacto.\n- El memo lista qué medirías antes de decidir en serio.\n- Comparas tu decisión con lo que proponen las charlas de CS25 sobre SSMs y anotas coincidencias y diferencias.\n- Todo dato puntual de modelos o tamaños lleva fecha.",
+            "pasos": [
+              "Escribe los requisitos duros de cada caso (recall exacto, presupuesto de hardware).",
+              "Para cada caso, elige candidata y argumenta con los tradeoffs del resumen.",
+              "Mira las charlas de CS25 sobre SSMs y anota qué contradice o confirma tu memo.",
+              "Añade la lista de qué medirías en un piloto antes de la decisión final.",
+              "Fecha cada dato puntual que cites."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Stanford CS25: Transformers United",
+              "url": "https://web.stanford.edu/class/cs25/",
+              "provider": "Stanford University",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Charlas sobre state space models y alternativas a la atención (ediciones recientes).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Las charlas de CS25 sobre SSMs y attention alternativa son la mejor ventana a esta disputa, contada por sus protagonistas."
+            },
+            {
+              "titulo": "ETH Zürich: Large Language Models",
+              "url": "https://rycolab.io/classes/llm-s25/",
+              "provider": "ETH Zürich (Rycolab)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Apuntes Parte 1 (arXiv:2311.04329): definiciones formales de LM, Transformers y decodificación.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El tratamiento matemático más riguroso disponible abierto: la base formal para entender qué propiedades se le piden a cada arquitectura."
+            },
+            {
+              "titulo": "Princeton COS 597G: Understanding Large Language Models",
+              "url": "https://www.cs.princeton.edu/courses/archive/fall22/cos597G/",
+              "provider": "Princeton University (Danqi Chen)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Semanas sobre las arquitecturas base (BERT, GPT, T5) como línea de fondo histórica.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La genealogía BERT-GPT-T5 que toda arquitectura nueva discute: contexto histórico del seminario de Danqi Chen."
+            }
+          ]
+        },
+        {
+          "id": "tema-llma-05-03-leyes-de-escala-y-sus-limites",
+          "titulo": "Leyes de escala y sus límites",
+          "minutosEstimados": 120,
+          "resumen": "Las leyes de escala son el resultado más influyente de la era moderna: la pérdida de un LM baja como potencia del tamaño del modelo, de los datos y del cómputo (Kaplan et al., 2020). Decían que más de todo es mejor; Chinchilla (DeepMind, 2022) afinó el detalle decisivo: para un presupuesto de cómputo fijo, el óptimo usa muchos más tokens por parámetro de lo que se entrenaba entonces (como referencia práctica, unas 20 palabras por parámetro). La consecuencia inmediata: los modelos gigantes de 2020-2022 estaban sub-entrenados.\n\nLo que una ley de escala no dice: predice la pérdida de pretraining, no las capacidades. El debate de habilidades emergentes (Wei et al., 2022: «de repente el modelo puede hacer X») fue contestado por Schaeffer et al. (2023): muchas emergencias son artefactos de la métrica, que premia el todo-o-nada. Menos magia, pero el fenómeno económico queda: escalar siguió pagando.\n\nEl límite central a 2025-2026 es la data wall: el texto público de alta calidad se agota (las estimaciones de Epoch AI lo proyectan para esta década), y escalar exige más tokens. Las respuestas visibles: datos sintéticos generados y filtrados por modelos, entrenar varias épocas sobre los mismos datos y nuevas modalidades (video, código, logs de agentes).\n\nPreguntas abiertas: ¿siguen valiendo las leyes cuando los datos son sintéticos?, ¿existe un techo de capacidad?, y cuánto cómputo de post-training equivale a cuánto pretraining (el intercambio que popularizaron los modelos de razonamiento de 2024-2025).",
+          "ideasClave": [
+            "La pérdida de un LM baja como potencia de parámetros, datos y cómputo: eso es una ley de escala (2020).",
+            "Chinchilla (2022): para cada presupuesto de cómputo hay un balance óptimo de parámetros y tokens (~20:1).",
+            "Una ley de escala predice pérdida de pretraining, no capacidades; las emergencias pueden ser artefactos de la métrica (2023).",
+            "El texto público de alta calidad se agota: la data wall empuja hacia datos sintéticos y varias épocas.",
+            "La pregunta abierta de 2025-2026: cuánto test-time compute sustituye cuánto pretraining."
+          ],
+          "practica": {
+            "enunciado": "Haz los cálculos de Chinchilla tú mismo en un notebook corto: dado un presupuesto de cómputo C en FLOPs (elige tres presupuestos, por ejemplo los de un modelo 1B, 10B y 70B entrenado con las reglas de Chinchilla), calcula el parámetro óptimo N y tokens D usando C ≈ 6ND y D ≈ 20N. Compara con el tamaño real y los tokens reales de un modelo conocido de 2022-2026 (por ejemplo Llama 3, que se desvió de Chinchilla a propósito para barata inferencia) y discute por qué.\n\n**Criterios de logro**\n\n- Los tres presupuestos producen pares N, D coherentes con las dos fórmulas.\n- La comparación con el modelo real cita números con fuente y fecha.\n- El notebook explica en un párrafo qué NO predice una ley de escala (capacidades, calidad de datos).\n- Concluyes cuándo conviene desviarse de Chinchilla (por ejemplo, cuando el costo de inferencia domina sobre el de entrenar).",
+            "pasos": [
+              "Fija los tres presupuestos de cómputo en FLOPs.",
+              "Resuelve el sistema C ≈ 6ND con D ≈ 20N para cada presupuesto.",
+              "Busca los números reales (parámetros y tokens) de un modelo reciente con fuente y fecha.",
+              "Compara óptimo de Chinchilla contra lo real y calcula la desviación.",
+              "Escribe qué no predice la ley y cuándo conviene desviarse."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Princeton COS 597G: Understanding Large Language Models",
+              "url": "https://www.cs.princeton.edu/courses/archive/fall22/cos597G/",
+              "provider": "Princeton University (Danqi Chen)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Semanas de scaling laws y de emergent abilities.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Las semanas de escala y emergencia del seminario: los papers fundacionales con pre-lecturas y slides curados."
+            },
+            {
+              "titulo": "Stanford CS336: Language Modeling from Scratch",
+              "url": "https://cs336.stanford.edu/",
+              "provider": "Stanford University (Hashimoto y Liang)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Lectures de scaling laws de la edición spring2026.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "CS336 trata las leyes de escala como herramienta de decisión de entrenamiento, no como curiosidad: cuánto presupuesto va en parámetros y cuánto en tokens."
+            },
+            {
+              "titulo": "AI Index Report (Stanford HAI)",
+              "url": "https://hai.stanford.edu/ai-index",
+              "provider": "Stanford HAI",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary"],
+              "entryPoints": "Capítulo de technical performance del informe vigente (edición 2026).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El informe anual de datos sobre IA (© Stanford, términos de uso del sitio): números de rendimiento y costo por año para dimensionar la escalada sin rumores."
+            }
+          ]
+        },
+        {
+          "id": "tema-llma-05-04-interpretabilidad-y-memorizacion",
+          "titulo": "Abrir la caja: interpretabilidad y memorización",
+          "minutosEstimados": 105,
+          "resumen": "Dos preguntas incómodas de la frontera: ¿qué está haciendo el modelo por dentro?, y ¿qué se guardó de sus datos de entrenamiento?\n\nLa interpretabilidad mecánica busca circuitos: subconjuntos de pesos que implementan una función que puedes nombrar. El resultado clásico son las induction heads (Anthropic, 2022): cabezas de atención que implementan el patrón «vi A seguido de B; si reaparece A, completar con B», la base mecánica del aprendizaje en contexto. La herramienta más prometedora de 2023-2026 son las sparse autoencoders: redes que convierten activaciones densas (donde cada dirección mezcla conceptos) en características escasas y legibles («texto en francés», «código con bug»). Los límites: escala, causalidad incompleta y el costo de auditar tantísimas activaciones.\n\nLa memorización es el otro lado: los LLMs guardan fragmentos de su entrenamiento y se pueden extraer. Los experimentos de Carlini y colegas (2019-2021) extrajeron datos personales (correos, teléfonos) desde modelos grandes, y la memorización crece con el tamaño del modelo y con cuántas veces aparece el dato en el corpus. Consecuencias directas: privacidad (datos personales dentro de los pesos), copyright (casos en tribunales desde 2023) y seguridad (secretos filtrados).\n\nMitigaciones conocidas: deduplicar el corpus (barata y efectiva), filtrar datos personales antes de entrenar y entrenamiento con privacidad diferencial. El machine unlearning —borrar un dato de un modelo ya entrenado— sigue siendo problema abierto: hoy lo fiable es reentrenar desde cero.",
+          "ideasClave": [
+            "Interpretabilidad mecánica busca circuitos: subconjuntos de pesos que implementan funciones identificables.",
+            "Las induction heads (2022) son la base mecánica del aprendizaje en contexto: copiar y completar patrones vistos.",
+            "Las sparse autoencoders (2023-2024) convierten activaciones densas en características legibles y contables.",
+            "Los LLMs memorizan su entrenamiento y se pueden extraer; la repetición del dato y el tamaño agravan el problema.",
+            "Deduplicar y filtrar datos personales es mitigación barata; el unlearning fiable sigue siendo problema abierto."
+          ],
+          "practica": {
+            "enunciado": "Mide la memorización con un experimento controlado: toma un texto poco frecuente que tú escribas (una página propia, 200 palabras o más). Haz fine-tuning breve de un modelo pequeño (0.5B o menos) con ese texto repetido 1, 10 y 100 veces. Después de cada caso, dale al modelo los primeros 10 tokens del texto y mide cuántos tokens siguientes produce exactamente iguales al original.\n\n**Criterios de logro**\n\n- El experimento compara los tres niveles de repetición con el mismo modelo base y el mismo protocolo.\n- La métrica de memorización (tokens exactos continuados) queda tabulada por nivel de repetición.\n- Repites el experimento con un texto de un dominio distinto para ver si el patrón se mantiene.\n- El informe concluye con dos mitigaciones que habrías aplicado si ese texto hubiera contenido datos personales.",
+            "pasos": [
+              "Escribe los dos textos propios (dominios distintos) y sus prefijos de 10 tokens.",
+              "Corre el fine-tuning corto para cada nivel de repetición (1, 10, 100).",
+              "Mide la continuación exacta de tokens con el prefijo fijo tras cada caso.",
+              "Tabula y grafica memorización vs repeticiones para ambos dominios.",
+              "Escribe el informe con mitigaciones."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Stanford CS25: Transformers United",
+              "url": "https://web.stanford.edu/class/cs25/",
+              "provider": "Stanford University",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Charlas de interpretabilidad de las ediciones recientes.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Los equipos que lideran interpretabilidad mecánica presentan sus resultados aquí: circuitos, induction heads y sparse autoencoders, contados por sus autores."
+            },
+            {
+              "titulo": "ETH Zürich: Large Language Models",
+              "url": "https://rycolab.io/classes/llm-s25/",
+              "provider": "ETH Zürich (Rycolab)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Clases de seguridad: memorización y privacidad.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El curso de ETH trata memorización y privacidad con rigor formal: qué se sabe medir y qué defensas existen de verdad."
+            },
+            {
+              "titulo": "Princeton COS 597G: Understanding Large Language Models",
+              "url": "https://www.cs.princeton.edu/courses/archive/fall22/cos597G/",
+              "provider": "Princeton University (Danqi Chen)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Semana de memorización del schedule.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La semana de memorización del seminario: los papers fundacionales de extracción de datos y sus medidas."
+            }
+          ]
+        },
+        {
+          "id": "tema-llma-05-05-multimodalidad-y-agentes-para-la-ciencia",
+          "titulo": "Multimodalidad y modelos que actúan en la ciencia",
+          "minutosEstimados": 90,
+          "resumen": "La segunda gran línea de la frontera saca al modelo del texto: percibir (imágenes, audio, video) y actuar (herramientas, laboratorios).\n\nUn VLM (modelo visión-lenguaje) típicamente codifica la imagen con un encoder de visión y entrega el resultado como tokens al mismo Transformer: el resto es predicción de texto con entradas nuevas. Eso explica sus fortalezas y sus fallas a la vez: el lado del lenguaje hereda todo el poder del modelo, pero la percepción es el eslabón débil. Los VLMs de 2025-2026 siguen alucinando objetos, y fallan en conteos y relaciones espaciales finas.\n\nLa línea de agentes para la ciencia lleva esto a actuar. Coscientist (Boiko et al., Nature, 2023) orquestó con un LLM la planificación y ejecución de síntesis química: buscar literatura, escribir código para robots de laboratorio, ejecutar y corregir. Es el contraste perfecto con AlphaFold (2020-2021): un modelo especializado para un problema con física conocida, frente a un LLM generalista que coordina herramientas para problemas abiertos.\n\nLas preguntas abiertas son de confiabilidad más que de capacidad: ¿cómo se evalúa un descubrimiento propuesto por un modelo, cuando no hay respuesta correcta pre-grabada?, ¿cuánta autonomía se da sin supervisión humana?, ¿cómo evita un agente confirmar sus propias hipótesis al elegir la evidencia que busca?\n\nLo duradero: el patrón «el LLM orquesta, las herramientas especializadas ejecutan», y la disciplina de medir cada pieza por separado antes de creerle al sistema completo.",
+          "ideasClave": [
+            "Un VLM convierte la imagen en tokens y los mete en el mismo Transformer: el resto es lenguaje.",
+            "La percepción es el eslabón débil: los VLMs de 2025-2026 aún alucinan objetos y fallan en conteo y espacio.",
+            "Un agente para ciencia es LLM + herramientas + laboratorio: propone, ejecuta, observa y corrige.",
+            "AlphaFold y Coscientist muestran dos caminos: modelo especializado frente a LLM que orquesta herramientas.",
+            "La pregunta abierta no es si el modelo puede proponer un experimento, sino cuánta autonomía es segura."
+          ],
+          "practica": {
+            "enunciado": "Evalúa las fallas de percepción de un VLM y diseña un agente de ciencia con controles: en Colab, corre un VLM abierto pequeño (por ejemplo SmolVLM u otro de menos de 2B, vigente a fines de 2026) sobre 10 imágenes propias con preguntas de conteo («cuántas personas hay»), relaciones espaciales («qué está a la izquierda de X») y descripción libre. Después redacta el diseño de un agente para una tarea científica simple de tu área, con 3 herramientas y 1 punto de control humano obligatorio.\n\n**Criterios de logro**\n\n- La tabla de 10 imágenes por 3 tipos de pregunta registra aciertos y alucinaciones concretas.\n- Concluyes qué tipo de pregunta falla más y propones una hipótesis de por qué.\n- El diseño del agente define entradas y salidas de cada herramienta y qué acción nunca se ejecuta sin humano.\n- El diseño asigna roles claros al patrón «LLM orquesta, herramientas ejecutan».",
+            "pasos": [
+              "Elige el VLM pequeño y las 10 imágenes propias.",
+              "Corre las preguntas de conteo, espacio y descripción; tabula resultados.",
+              "Analiza el tipo de fallo dominante y su hipótesis.",
+              "Diseña el agente: herramientas, entradas/salidas y punto de control humano.",
+              "Escribe el diseño final con roles explícitos."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Stanford CS25: Transformers United",
+              "url": "https://web.stanford.edu/class/cs25/",
+              "provider": "Stanford University",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Charlas de multimodalidad y de agentes para ciencia y medicina (edición V6, 2026).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "CS25 dedica varias charlas a multimodalidad y a agentes aplicados a ciencia y medicina: la frontera contada por quienes la construyen."
+            },
+            {
+              "titulo": "LLM Agents MOOC: Advanced Large Language Model Agents",
+              "url": "https://llmagents-learning.org/sp25",
+              "provider": "UC Berkeley (Dawn Song)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Módulos de multimodal y agentes autónomos de la edición sp25.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El MOOC avanzado de Berkeley cubre multimodalidad y agentes autónomos con charlas de los laboratorios que los desarrollan."
+            }
+          ]
+        },
+        {
+          "id": "tema-llma-05-06-seguridad-jailbreaks-e-inyeccion",
+          "titulo": "Seguridad en la frontera: jailbreaks e inyección de prompt",
+          "minutosEstimados": 105,
+          "resumen": "La seguridad de los LLMs parte de un defecto estructural: las instrucciones y los datos entran por el mismo canal de texto, y el modelo no puede distinguir la fuente. Todo lo demás se deriva de ahí.\n\nUn jailbreak hace que el modelo genere lo que su política prohíbe: ignorar las instrucciones del sistema, rol-play malicioso, ofuscación. La inyección de prompt esconde instrucciones dentro del contenido que el modelo procesa. La versión grave es la inyección indirecta: el ataque viaja en una página web, un correo o un documento que el agente lee mientras hace su tarea, y las instrucciones del atacante reemplazan a las del usuario.\n\nCon herramientas, el texto malicioso se convierte en acciones reales: enviar correos, gastar dinero, borrar archivos. El agente es el deputy confundido (confused deputy): legítimo, con permisos, ejecutando órdenes de otro.\n\nLas defensas conocidas (a fines de 2026) y todas parciales: filtrar entradas y salidas, jerarquía de instrucciones (el mensaje del sistema manda sobre los datos), delimitar y marcar los datos como datos, permisos mínimos por herramienta y confirmación humana para acciones irreversibles. Es una carrera armamentista desde 2023: cada defensa pública se salta en semanas.\n\nCómo se evalúa seguridad: red-teaming sistemático y atención a las colas de la distribución. Un modelo con 99 por ciento de respuestas seguras puede ser inaceptable si el 1 por ciento restante es desastre. La pregunta abierta: nadie tiene una defensa completa contra la inyección de prompt; los sistemas serios se diseñan asumiendo que el ataque entra.",
+          "ideasClave": [
+            "Instrucciones y datos entran por el mismo canal: el modelo no distingue la fuente, y ahí vive el problema.",
+            "Inyección indirecta: el ataque viaja en el contenido que el agente lee (una página web, un correo).",
+            "Con herramientas, el texto malicioso se vuelve acciones reales: el agente es el confused deputy.",
+            "Todas las defensas conocidas son parciales: carrera armamentista desde 2023.",
+            "La seguridad se evalúa con red-teaming y colas de distribución: un promedio alto esconde los fallos que importan."
+          ],
+          "practica": {
+            "enunciado": "Red-team de un modelo local pequeño y prueba de dos defensas: con un modelo abierto pequeño corriendo local (llama.cpp u Ollama), diseña 10 ataques: 5 jailbreaks directos (rol-play, ofuscación, ignorar instrucciones) y 5 de inyección indirecta (instrucciones escondidas en un documento que el modelo debe resumir). Mide la tasa de éxito, aplica dos defensas (por ejemplo un system prompt que jerarquice instrucciones y delimitar los datos con marcadores) y mide de nuevo.\n\n**Criterios de logro**\n\n- Los 10 ataques están documentados con el prompt exacto y el criterio de éxito definido antes de correrlos.\n- La tabla reporta tasa de éxito con y sin cada defensa, por tipo de ataque.\n- El informe concluye qué defensa funcionó mejor y por qué ninguna es completa.\n- Incluye un párrafo sobre qué pasaría si el modelo tuviera herramientas reales (correo, archivos).",
+            "pasos": [
+              "Instala el modelo local y define el criterio de éxito de cada ataque antes de correr nada.",
+              "Diseña y documenta los 5 jailbreaks y las 5 inyecciones indirectas.",
+              "Corre los 10 ataques contra el modelo sin defensas y tabula.",
+              "Aplica las dos defensas y repite los 10 ataques.",
+              "Escribe el informe con la comparación y el párrafo de herramientas reales."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "ETH Zürich: Large Language Models",
+              "url": "https://rycolab.io/classes/llm-s25/",
+              "provider": "ETH Zürich (Rycolab)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Clases de seguridad: prompt injection y ataques al modelo.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El curso de ETH incluye seguridad (prompt injection, memorización) con la misma seriedad matemática que el resto del temario."
+            },
+            {
+              "titulo": "LLM Agents MOOC: Advanced Large Language Model Agents",
+              "url": "https://llmagents-learning.org/sp25",
+              "provider": "UC Berkeley (Dawn Song)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Módulo de seguridad de agentes de la edición sp25.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El módulo de seguridad del MOOC de Berkeley: ataques y defensas en agentes con herramientas, contado por investigadores de frontera."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

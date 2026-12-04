@@ -1,0 +1,748 @@
+{
+  "verificaciones": [
+    {
+      "url": "https://developers.google.com/machine-learning/crash-course",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200; módulos revisados con WebFetch",
+      "status": "verified"
+    },
+    {
+      "url": "https://cs229.stanford.edu/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://jakevdp.github.io/PythonDataScienceHandbook/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://course.fast.ai/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://cs231n.github.io/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://inst.eecs.berkeley.edu/~cs188/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://cs221.stanford.edu/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200 (redirige a https://stanford-cs221.github.io/autumn2026/)",
+      "status": "verified"
+    },
+    {
+      "url": "https://cs50.harvard.edu/ai/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/6-034-artificial-intelligence-fall-2010/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://web.stanford.edu/class/cs234/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://www.davidsilver.uk/teaching/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200 (redirige a davidstarsilver.wordpress.com/teaching)",
+      "status": "verified"
+    },
+    {
+      "url": "http://incompleteideas.net/book/the-book-2nd.html",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200 por http (el sitio usa TLS autofirmado; https no responde)",
+      "status": "verified"
+    },
+    {
+      "url": "https://seeing-theory.brown.edu/es.html",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://huyenchip.com/2025/01/07/agents.html",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L (HEAD) HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://llmagents-learning.org/sp25",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L (HEAD) HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://www.promptingguide.ai/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L (HEAD) HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://spinningup.openai.com/en/latest/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://huggingface.co/learn/deep-rl-course/unit0/introduction",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://rail.eecs.berkeley.edu/deeprlcourse/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://karpathy.ai/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://web.stanford.edu/class/cs224n/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://web.stanford.edu/~jurafsky/slp3/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://huggingface.co/learn/smol-course/en/unit0/1",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L (HEAD) HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://github.com/rasbt/reasoning-from-scratch",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://huggingface.co/learn/llm-course",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200 (redirige a /chapter1/1)",
+      "status": "verified"
+    },
+    {
+      "url": "http://cs336.stanford.edu/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://missing.csail.mit.edu/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://git-scm.com/book/es/v2",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://third-bit.com/py-rse/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200; índice de capítulos confirmado además con WebFetch",
+      "status": "verified"
+    },
+    {
+      "url": "https://third-bit.com/sdxpy/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200; índice de capítulos confirmado además con WebFetch",
+      "status": "verified"
+    },
+    {
+      "url": "https://web.stanford.edu/~ouster/cgi-bin/book.php",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://mit.edu/6.102",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200 (redirige a web.mit.edu/6.102/www/sp26/)",
+      "status": "verified"
+    },
+    {
+      "url": "https://refactoring.guru/es",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://abseil.io/resources/swe-book",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://google.github.io/eng-practices/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://docs.github.com/en/actions",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://fullstackopen.com/es/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://cs50.harvard.edu/web/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://hpbn.co/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://docs.docker.com/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://15445.courses.cs.cmu.edu/fall2025/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://cs186berkeley.net/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://use-the-index-luke.com/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://dataintensive.net/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://github.com/donnemartin/system-design-primer",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://github.com/ByteByteGoHq/system-design-101",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://github.com/microsoft/api-guidelines",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://docs.cloud.google.com/apis/design",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/Homework/homework.html",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://pdos.csail.mit.edu/6.828/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200 (redirige a la edición 2026); labs confirmados en la página",
+      "status": "verified"
+    },
+    {
+      "url": "https://cs144.github.io/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200; checkpoints confirmados en la página",
+      "status": "verified"
+    },
+    {
+      "url": "https://cs162.org/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://pdos.csail.mit.edu/6.824/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://owasp.org/Top10/2025/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200 (redirige a top10.owasp.org/2025/)",
+      "status": "verified"
+    },
+    {
+      "url": "https://cheatsheetseries.owasp.org/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://cs155.stanford.edu/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://gfxcourses.stanford.edu/cs149/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200 (redirige a /cs149/fall25)",
+      "status": "verified"
+    },
+    {
+      "url": "https://www.cs.cmu.edu/~213/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://lectures.scientific-python.org/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200; tabla de contenidos confirmada con WebFetch",
+      "status": "verified"
+    },
+    {
+      "url": "https://dlsyscourse.org/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200; homeworks confirmados con WebFetch en esta sesión",
+      "status": "verified"
+    },
+    {
+      "url": "https://mlsysbook.ai/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://61040.github.io/fa26/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200; WebFetch: estructura del sitio, concept design y uso de LLMs/agentes confirmados en la página",
+      "status": "verified"
+    },
+    {
+      "url": "https://cs336.stanford.edu/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://karpathy.ai/zero-to-hero.html",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://nlp.seas.harvard.edu/annotated-transformer/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://github.com/rasbt/LLMs-from-scratch",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://jalammar.github.io/illustrated-transformer/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://github.com/karpathy/nanochat",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://github.com/google-research/tuning_playbook",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://d2l.ai/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200; tabla de contenidos confirmada con WebFetch",
+      "status": "verified"
+    },
+    {
+      "url": "https://fleuret.org/lbdl/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200 (redirige a fleuret.org/francois/lbdl.html)",
+      "status": "verified"
+    },
+    {
+      "url": "https://cmu-l3.github.io/anlp-fall2025/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://rycolab.io/classes/llm-s25/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://web.stanford.edu/class/cs224u/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://www.cs.princeton.edu/courses/archive/fall22/cos597G/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://web.stanford.edu/class/cs25/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://sebastianraschka.com/reasoning-from-scratch/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://cs197.seas.harvard.edu/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200 (redirige a www.cs197.seas.harvard.edu)",
+      "status": "verified"
+    },
+    {
+      "url": "https://hai.stanford.edu/ai-index",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://hanlab.mit.edu/course",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200; licencia MIT confirmada en la página",
+      "status": "verified"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200; licencia Apache-2.0 confirmada en la página",
+      "status": "verified"
+    },
+    {
+      "url": "https://github.com/Dao-AILab/flash-attention",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200; licencia BSD-3-Clause confirmada en la página",
+      "status": "verified"
+    },
+    {
+      "url": "https://swcarpentry.github.io/shell-novice/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200; licencia CC BY 4.0 confirmada en la página (WebFetch)",
+      "status": "verified"
+    },
+    {
+      "url": "https://numpy.org/learn/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://pandas.pydata.org/docs/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://huggingface.co/learn/context-course/unit0/introduction",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L (HEAD) HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://mlu-explain.github.io/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200; ensayos revisados con WebFetch",
+      "status": "verified"
+    },
+    {
+      "url": "https://www.3blue1brown.com/?topic=neural-networks",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://playground.tensorflow.org/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDMsr9K-rj53DwVRMYO3t5Yr",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://mml-book.github.io/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200; TOC revisado con WebFetch",
+      "status": "verified"
+    },
+    {
+      "url": "https://textbooks.math.gatech.edu/ila/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://seeing-theory.brown.edu/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/18-600-probability-and-random-variables-fall-2019/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/18-650-statistics-for-applications-fall-2016/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://www.statlearning.com/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200; TOC revisado con WebFetch",
+      "status": "verified"
+    },
+    {
+      "url": "https://www.deeplearning.ai/specializations/machine-learning",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200 (URL final tras redirección del sitio)",
+      "status": "verified"
+    },
+    {
+      "url": "https://github.com/DataTalksClub/machine-learning-zoomcamp",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200; módulos revisados con WebFetch",
+      "status": "verified"
+    },
+    {
+      "url": "https://scikit-learn.org/stable/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://www.3blue1brown.com/topics/neural-networks",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200 (redirige a /?topic=neural-networks)",
+      "status": "verified"
+    },
+    {
+      "url": "https://docs.pytorch.org/tutorials/beginner/deep_learning_60min_blitz.html",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://www.learnpytorch.io/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://introtodeeplearning.com/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://developers.openai.com/api/docs/guides/prompt-engineering",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L (HEAD) HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L (HEAD) HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://github.com/openai/openai-cookbook",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://github.com/microsoft/generative-ai-for-beginners",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://www.deeplearning.ai/short-courses/chatgpt-prompt-engineering-for-developers/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L (HEAD) HTTP 200; redirige a https://www.deeplearning.ai/courses/chatgpt-prompt-eng",
+      "status": "verified"
+    },
+    {
+      "url": "https://github.com/anthropics/courses",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L (HEAD) HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://academy.claude.com/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://huggingface.co/learn/agents-course/en/unit0/introduction",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://github.com/microsoft/ai-agents-for-beginners",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L (HEAD) HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://huggingface.co/learn/mcp-course/unit0/introduction",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L (HEAD) HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://madewithml.com",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://github.com/DataTalksClub/mlops-zoomcamp",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://stanford-cs329s.github.io",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://ckaestne.github.io/seai/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://huggingface.co/learn/smol-course",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200 (redirige a la unidad 0)",
+      "status": "verified"
+    },
+    {
+      "url": "https://ethics-of-ai.mooc.fi/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://web.stanford.edu/class/cs182/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200",
+      "status": "verified"
+    }
+  ]
+}

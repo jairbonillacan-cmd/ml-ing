@@ -1,0 +1,289 @@
+{
+  "id": "ruta-ingenieria-software",
+  "nombre": "Ingeniería de Software",
+  "descripcion": "Para subir de nivel en el oficio, con o sin ML: herramientas, diseño y calidad de código, pruebas, desarrollo web, bases de datos, arquitectura de sistemas, sistemas operativos y redes, sistemas distribuidos, seguridad, cómputo paralelo y GPU, y diseño de software con IA.",
+  "publico": "Personas que ya programan y quieren las bases de ingeniería de software que enseñan las universidades de referencia.",
+  "requisitos": [
+    "Programar con soltura en algún lenguaje",
+    "Ganas de leer código y de construir sistemas completos"
+  ],
+  "modulos": [
+    {
+      "id": "modulo-isw-03-pruebas-y-revision-de-codigo",
+      "nombre": "Pruebas y revisión de código",
+      "descripcion": "Al terminar, diseñas suites de pruebas útiles y estables, escribes código fácil de probar con dobles y propiedades, das y recibes revisiones de código que mejoran el sistema y automatizas puertas de calidad en integración continua.",
+      "temas": [
+        {
+          "id": "tema-isw-03-01-estrategia-de-pruebas-unitarias-e-integracion",
+          "titulo": "Estrategia de pruebas: unitarias e integración",
+          "minutosEstimados": 90,
+          "resumen": "Escribir pruebas automatizadas no sirve para demostrar que un programa no tiene errores: sirve para detectar regresiones rápido y darte confianza para cambiar el código sin miedo. Sin una suite que verifique tus contratos, cada refactorización se convierte en una apuesta y los fallos aparecen en producción, donde cuestan mucho más tiempo y reputación.\n\nNo puedes probar todas las entradas posibles, así que el truco que enseña MIT 6.102 es particionar el espacio de entradas (input space partitioning). Agrupas las entradas en clases donde el programa debería comportarse de forma similar y eliges representantes de cada una, poniendo atención especial en los valores límite (boundary values): cero, cadenas vacías, listas de un elemento, máximos o fechas bisiestas. Casi todos los bugs de lógica se esconden justo en esas fronteras.\n\n```python\nimport pytest\n\ndef apply_discount(amount: int, pct: int) -> int:\n    # Devuelve el monto entero tras aplicar un descuento entre 0 y 100\n    if amount < 0 or not (0 <= pct <= 100):\n        raise ValueError(\"rango invalido\")\n    return amount - (amount * pct) // 100\n\n@pytest.mark.parametrize(\"amount,pct,expected\", [\n    (100, 0, 100),    # limite inferior de descuento\n    (100, 100, 0),    # limite superior de descuento\n    (0, 50, 0),       # monto en cero\n    (199, 10, 180),   # caso comun con redondeo entero\n])\ndef test_apply_discount_boundaries(amount, pct, expected):\n    assert apply_discount(amount, pct) == expected\n```\n\nEl segundo eje es el alcance. Las pruebas unitarias (unit tests) ejercitan una función o módulo en milisegundos, en un solo proceso, y señalan con precisión qué se rompió. Las pruebas de integración verifican que dos o más componentes reales —por ejemplo tu código y una base de datos SQLite o un servidor HTTP local— respetan su contrato al colaborar. Las pruebas de extremo a extremo (end-to-end) recorren el sistema completo, pero son lentas y más propensas a fallar por causas ajenas al cambio. Por eso las suites sanas concentran la mayoría de casos en pruebas rápidas y reservan unas pocas pruebas grandes para los flujos críticos.\n\nLa regla que mantiene viva una suite es probar el comportamiento observable a través de la API pública, nunca los detalles internos de implementación. Si renombrar una variable privada rompe diez pruebas, esas pruebas frenan la refactorización en lugar de protegerla.\n\nErrores típicos: perseguir un porcentaje de cobertura alto con aserciones triviales, dejar pruebas lentas o intermitentes (flaky tests) que nadie vuelve a leer, y acoplar las pruebas a métodos privados.",
+          "ideasClave": [
+            "Las pruebas automatizadas son tu red de seguridad para cambiar código rápido y detectar regresiones temprano.",
+            "Particionar el espacio de entradas y probar los valores límite atrapa la mayoría de los errores de lógica.",
+            "Combina muchas pruebas unitarias rápidas con pruebas de integración sobre contratos reales y pocas pruebas end-to-end.",
+            "Prueba el comportamiento observable a través de la interfaz pública; acoplarte a la implementación vuelve frágil la suite.",
+            "Una prueba intermitente o lentísima destruye la confianza del equipo: corrígela o retírala pronto."
+          ],
+          "practica": {
+            "enunciado": "Diseña y escribe una suite de pruebas con `pytest` (o el corredor estándar de tu lenguaje) para un módulo pequeño con lógica de negocio y persistencia en SQLite (por ejemplo, un gestor de reservas o de tareas con fechas límite). Entrega el código, la suite y un breve documento explicando tus particiones de entrada.\n\n**Criterios de logro**\n- Documentas las particiones de entrada y los valores límite antes de escribir los casos de prueba.\n- La suite incluye al menos ocho pruebas unitarias rápidas sobre el comportamiento público, incluidos casos de error.\n- Incluye al menos tres pruebas de integración contra una base SQLite temporal real, sin archivos residuales.\n- Todo corre de principio a fin con un solo comando y pasa de forma determinista en menos de cinco segundos.",
+            "pasos": [
+              "Elige o crea un módulo pequeño con reglas de negocio claras y una capa mínima de guardado en SQLite.",
+              "Escribe en un archivo de notas las particiones de entrada y los valores límite de cada operación pública.",
+              "Implementa las pruebas unitarias parametrizadas para casos válidos, fronteras y errores esperados.",
+              "Agrega pruebas de integración que ejecuten el flujo real sobre una base SQLite temporal creada en cada prueba.",
+              "Ejecuta toda la suite dos veces seguidas, verifica que sea determinista y revisa que ninguna prueba dependa de detalles privados."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "MIT 6.102: Software Construction",
+              "url": "https://mit.edu/6.102",
+              "provider": "MIT",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Lectura 02 «Testing» (partición del espacio de entradas, valores límite, pruebas de caja negra y caja blanca) y ejercicios de PS1.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Base rigurosa sobre cómo diseñar casos de prueba sistemáticos en lugar de adivinar entradas al azar."
+            },
+            {
+              "titulo": "Software Engineering at Google",
+              "url": "https://abseil.io/resources/swe-book",
+              "provider": "Google (Titus Winters, Tom Manshreck, Hyrum Wright)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-ND 4.0", "sourceUrl": "https://abseil.io/resources/swe-book" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Capítulos 11 «Testing Overview», 12 «Unit Testing» y 14 «Larger Testing».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Criterios prácticos sobre tamaño y alcance de pruebas, pruebas que resisten refactorizaciones y manejo de pruebas grandes."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-03-02-diseno-para-testabilidad-dobles-y-propiedades",
+          "titulo": "Diseño para testabilidad, dobles de prueba y propiedades",
+          "minutosEstimados": 90,
+          "resumen": "Cuando cuesta demasiado escribir una prueba para una función, casi siempre estás frente a un problema de diseño y no de herramientas de testing. Un código que lee directamente la hora del sistema, abre conexiones de red en medio de un cálculo o guarda estado global oculto obliga a hacer malabares para probarlo. La solución es sencilla: separar la lógica pura de la entrada y salida, y recibir las dependencias externas por parámetro (inyección de dependencias).\n\nCuando una dependencia real es lenta, no determinista o cuesta dinero —una pasarela de pagos, un servicio externo de correo o el reloj del sistema—, entran los dobles de prueba (test doubles). Conviene distinguir tres tipos con precisión. Un dummy solo rellena un parámetro requerido sin usarse. Un stub devuelve respuestas fijas preparadas para un escenario. Un fake es una implementación real simplificada, como un repositorio en memoria que respeta el mismo contrato que la base de datos. Un mock registra qué llamadas recibió y permite verificar interacciones concretas.\n\n```python\nclass FakeClock:\n    # Implementacion ligera del reloj para pruebas deterministas\n    def __init__(self, current_epoch: int):\n        self.current_epoch = current_epoch\n\n    def now(self) -> int:\n        return self.current_epoch\n\ndef is_expired(expires_at: int, clock) -> bool:\n    return clock.now() >= expires_at\n\ndef test_token_expiration():\n    clock = FakeClock(1000)\n    assert not is_expired(1050, clock)\n    clock.current_epoch = 1050\n    assert is_expired(1050, clock)\n```\n\nLa lección central de Software Engineering at Google es preferir siempre la implementación real cuando es rápida y determinista; si no se puede, preferir un fake fiel al contrato compartido antes que llenar la suite de mocks. Abusar de mocks acopla las pruebas al orden exacto de llamadas internas y permite que las pruebas pasen aunque el contrato real haya cambiado.\n\nPara casos donde pensar ejemplos a mano se queda corto, existen las pruebas basadas en propiedades (property-based testing). En lugar de afirmar que una entrada concreta produce una salida concreta, describes un invariante general —por ejemplo, que serializar y deserializar devuelve el objeto original, o que ordenar dos veces da el mismo resultado— y una herramienta como Hypothesis genera cientos de casos aleatorios y reduce automáticamente cualquier fallo al contraejemplo más pequeño.\n\nErrores típicos: mockear el código que deberías estar probando, construir fakes que no respetan las validaciones de la implementación real, y escribir propiedades tan débiles que no detectan errores evidentes.",
+          "ideasClave": [
+            "Si un módulo es difícil de probar, suele necesitar mejor diseño: lógica pura separada e inyección de dependencias.",
+            "Usa implementaciones reales siempre que sean rápidas y deterministas; reserva los dobles para fronteras lentas o externas.",
+            "Fakes fieles al contrato resisten mejor los cambios que mocks acoplados al detalle de llamadas internas.",
+            "En property-based testing declaras invariantes generales y el generador busca contraejemplos que tú no imaginaste.",
+            "Probar tus propios fakes con el mismo conjunto de pruebas de contrato evita que diverjan de la implementación real."
+          ],
+          "practica": {
+            "enunciado": "Refactoriza un componente que dependa del reloj del sistema y de un servicio externo (por ejemplo, un limitador de peticiones o un notificador de recordatorios) para hacerlo testeable con inyección de dependencias, un fake en memoria y dos pruebas basadas en propiedades (con Hypothesis o un generador simple propio). Entrega el código y un reporte corto de qué bugs o bordes encontraste.\n\n**Criterios de logro**\n- El componente acepta sus dependencias por parámetro y ninguna prueba espera en tiempo real ni usa red.\n- El fake en memoria pasa las mismas pruebas de contrato que la implementación real (o documenta el contrato verificado).\n- Al menos dos pruebas verifican propiedades generales sobre cien o más entradas generadas automáticamente.\n- El reporte compara un cambio interno que no rompe las pruebas con fake frente a uno que sí rompería un mock rígido.",
+            "pasos": [
+              "Escribe una versión inicial acoplada al reloj del sistema o a un archivo fijo y observa qué dificulta probarla.",
+              "Extrae interfaces pequeñas e inyecta las dependencias en el constructor o en los argumentos.",
+              "Implementa un fake en memoria y escribe pruebas de contrato para asegurar que se comporta como el real.",
+              "Agrega dos pruebas basadas en propiedades sobre invariantes clave de la lógica del componente.",
+              "Redacta el reporte breve resumiendo qué mejoró en el diseño y qué casos extremos reveló el generador."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Software Engineering at Google",
+              "url": "https://abseil.io/resources/swe-book",
+              "provider": "Google (Titus Winters, Tom Manshreck, Hyrum Wright)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-ND 4.0", "sourceUrl": "https://abseil.io/resources/swe-book" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Capítulo 13 «Test Doubles» (fakes, stubs, mocks, pruebas de estado frente a pruebas de interacción).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Guía de referencia para elegir dobles de prueba sin terminar con suites frágiles ni sobre-mockeadas."
+            },
+            {
+              "titulo": "MIT 6.102: Software Construction",
+              "url": "https://mit.edu/6.102",
+              "provider": "MIT",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Lectura 02 «Testing» y Lectura 08 «Interfaces & Subtyping» (sustituibilidad de implementaciones bajo un mismo contrato).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Explica las interfaces y subtipos que hacen posible sustituir dependencias reales por fakes fieles al contrato."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-03-03-revision-de-codigo-efectiva",
+          "titulo": "Revisión de código efectiva: dar y recibir comentarios",
+          "minutosEstimados": 75,
+          "resumen": "La revisión de código (code review) consiste en que otra persona lea y evalúe un cambio antes de integrarlo a la rama principal. Su objetivo no es solo atrapar errores: es cuidar la salud del código a largo plazo, difundir conocimiento dentro del equipo y asegurar que nadie sea la única persona que entiende un módulo crítico.\n\nEl criterio que popularizó Google en sus guías de ingeniería es liberador y exigente a la vez: aprueba un cambio cuando mejora claramente la salud general del código, aunque no sea perfecto. Exigir perfección bloquea entregas y genera fricción; tolerar degradaciones constantes acumula deuda técnica. En medio está el equilibrio profesional.\n\nAl revisar, conviene seguir una lista ordenada por impacto. Primero mira el diseño y si el cambio encaja bien en el sistema. Luego verifica la funcionalidad, los casos borde, la concurrencia y las pruebas. Después evalúa complejidad, nombres claros y documentación de los porqués. Lo último —o idealmente fuera de la revisión humana— es el formato, porque de eso se encargan los formateadores y linters automáticos.\n\nLa forma de escribir comentarios importa tanto como el fondo. Habla siempre del código y nunca de la persona («esta función mezcla validación y guardado» en lugar de «escribiste mal esta función»). Explica el porqué técnico de cada observación y señala cuándo algo es una sugerencia menor u opcional (por ejemplo con la etiqueta «nit») frente a un problema que realmente impide aprobar. También vale reconocer buenas soluciones: reforzar lo bien hecho mejora la cultura del equipo.\n\nLa mitad del éxito ocurre antes de pedir revisión, del lado de quien escribe el cambio. Los pull requests pequeños y enfocados en una sola idea se revisan rápido y a fondo; los de mil líneas reciben aprobaciones superficiales por agotamiento. Una buena descripción dice qué cambia, por qué era necesario y cómo se probó. Y al recibir comentarios, asume buena intención: si un revisor no entendió una parte del código, casi siempre la solución es aclarar el código o agregar un comentario, no ganar una discusión en el hilo.\n\nErrores típicos: abrir cambios gigantes con varias tareas mezcladas, convertir la revisión en una batalla de preferencias personales sin respaldo en la guía de estilo, y dejar revisiones esperando días mientras el autor pierde contexto.",
+          "ideasClave": [
+            "Aprueba un cambio cuando mejora claramente la salud general del sistema, sin exigir perfección absoluta.",
+            "Revisa por orden de impacto: diseño, funcionalidad, pruebas y claridad; delega el formato a herramientas automáticas.",
+            "Comenta siempre sobre el código y explica el porqué; distingue claramente los bloqueos de las sugerencias menores.",
+            "Los cambios pequeños con descripciones claras reciben revisiones más rápidas y más profundas que los gigantes.",
+            "Si un revisor no entiende un fragmento, suele ser señal para simplificar el código, no para debatir en los comentarios."
+          ],
+          "practica": {
+            "enunciado": "Practica ambos lados de una revisión real usando un pull request público pequeño de un proyecto de código abierto (o dos ramas en un repositorio tuyo con un cambio de 80 a 150 líneas). Produce un archivo `revision.md` con tu evaluación estructurada como revisor y un ejemplo de descripción de PR como autor.\n\n**Criterios de logro**\n- Tu lista de revisión cubre explícitamente diseño, casos borde, pruebas y legibilidad, sin comentarios de formato mecánico.\n- Escribes al menos cuatro comentarios accionables dirigidos al código, cada uno explicando el porqué y etiquetando si es bloqueante u opcional.\n- Incluyes al menos un comentario positivo sobre una decisión bien resuelta del cambio revisado.\n- Redactas una descripción de PR de autor que explica el problema, el enfoque elegido y cómo verificar el cambio.",
+            "pasos": [
+              "Selecciona un pull request pequeño de un repositorio abierto o crea uno en un proyecto propio con una mejora real.",
+              "Lee primero la descripción y los archivos de prueba para entender la intención antes de inspeccionar línea por línea.",
+              "Anota observaciones ordenadas por prioridad: diseño y correctitud primero, claridad y nombres después.",
+              "Redacta cada comentario en tono constructivo, con justificación técnica y etiqueta de severidad.",
+              "Completa `revision.md` añadiendo una plantilla de descripción de PR y un breve plan de respuesta a comentarios difíciles."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Google Engineering Practices",
+              "url": "https://google.github.io/eng-practices/",
+              "provider": "Google",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY 3.0" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "«The Standard of Code Review», «What to Look For In a Code Review», «How to Write Code Review Comments», «Small CLs» y «How to Handle Reviewer Comments».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La guía pública de referencia mundial sobre cómo revisar cambios y cómo preparar cambios fáciles de revisar.",
+              "notes": "Repositorio archivado en noviembre de 2025; el sitio publicado sigue activo y el contenido es estable."
+            },
+            {
+              "titulo": "Software Engineering at Google",
+              "url": "https://abseil.io/resources/swe-book",
+              "provider": "Google (Titus Winters, Tom Manshreck, Hyrum Wright)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-ND 4.0", "sourceUrl": "https://abseil.io/resources/swe-book" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Capítulo 9 «Code Review» (flujo completo, beneficios y prácticas recomendadas en equipo).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Explica cómo la revisión de código sostiene la calidad, la consistencia y el aprendizaje colectivo a escala."
+            },
+            {
+              "titulo": "MIT 6.102: Software Construction",
+              "url": "https://mit.edu/6.102",
+              "provider": "MIT",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["practice"],
+              "entryPoints": "Lectura 03 «Code Review» (criterios de código seguro contra fallos, fácil de entender y listo para cambiar).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Enfoca la revisión en ejemplos concretos de errores sutiles, nombres engañosos y falta de claridad estructural."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-03-04-integracion-continua-y-puertas-de-calidad",
+          "titulo": "Integración continua y puertas de calidad automatizadas",
+          "minutosEstimados": 90,
+          "resumen": "Los hooks locales de Git ayudan, pero dependen de que cada persona los tenga instalados y no los salte. La integración continua (continuous integration, CI) resuelve ese vacío: cada vez que alguien abre o actualiza un pull request, un servidor limpio y reproducible ejecuta de forma automática todas las comprobaciones del proyecto antes de permitir la fusión a la rama principal.\n\nEsas comprobaciones forman las puertas de calidad automatizadas (quality gates). Una tubería saludable suele encadenar verificaciones de más baratas a más costosas: primero formato y linter, luego chequeo de tipos, después pruebas unitarias y finalmente pruebas de integración y compilación del artefacto. Fallar rápido en el primer paso ahorra minutos de espera y recursos de cómputo.\n\n```yaml\nname: CI\non: [push, pull_request]\njobs:\n  verify:\n    runs-on: ubuntu-latest\n    steps:\n      # Descarga el repositorio y prepara Python con cache de paquetes\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: \"3.12\"\n      - run: pip install -r requirements-dev.txt\n      - run: ruff check .\n      - run: pytest -q\n```\n\nEn plataformas como GitHub Actions, un flujo de trabajo (workflow) vive versionado dentro del repositorio en archivos YAML. Define eventos disparadores (triggers como `push` o `pull_request`), trabajos (jobs) que corren en paralelo en entornos limpios (runners) y pasos secuenciales (steps). Cuando activas reglas de protección de rama, la plataforma bloquea el merge mientras algún chequeo obligatorio esté en rojo: la rama principal se mantiene siempre compilable y desplegable.\n\nLa disciplina que hace útil la CI es cuidar su velocidad y su señal. Si una tubería tarda media hora, el equipo agrupa cambios grandes y pierde retroalimentación rápida; caché de dependencias, paralelismo y separación entre pruebas rápidas por PR y pruebas nocturnas más pesadas mantienen el ciclo ágil. También conviene distinguir integración continua (validar e integrar código frecuentemente) de entrega continua (continuous delivery, mantener cada versión lista para publicar) y despliegue continuo (publicar automáticamente si todo pasa).\n\nErrores típicos: no fijar versiones de dependencias y sufrir roturas sorpresa, mantener pruebas intermitentes que obligan a reintentar el job hasta que pase en verde, y ejecutar solo un subconjunto distinto al que usan las personas en local.",
+          "ideasClave": [
+            "La integración continua valida cada cambio en un entorno limpio y reproducible, sin depender de la máquina de cada persona.",
+            "Ordena las puertas de calidad de rápidas a lentas (formato, linter, tipos, pruebas, build) para fallar pronto.",
+            "Versionar el workflow junto al código y proteger la rama principal garantiza que `main` permanezca siempre en verde.",
+            "Una CI lenta o ruidosa pierde valor: usa caché, paralelismo y corrige de inmediato las pruebas intermitentes.",
+            "Integración continua valida e integra cambios; entrega y despliegue continuo automatizan el camino hasta producción."
+          ],
+          "practica": {
+            "enunciado": "Configura un flujo completo de integración continua con GitHub Actions (gratuito en repositorios públicos) sobre un proyecto propio con linter, pruebas y build o validación. Demuestra en un pull request real que la puerta de calidad bloquea un error intencional y pasa al corregirlo.\n\n**Criterios de logro**\n- Existe un archivo `.github/workflows/ci.yml` que se dispara en `push` y `pull_request` sobre la rama principal.\n- El flujo ejecuta al menos tres etapas distintas: chequeo de estilo o linter, pruebas automatizadas y verificación de compilación o empaquetado.\n- Usas los mismos comandos documentados en el README para ejecutar todo en local y en CI.\n- Un commit de prueba con un fallo intencional hace fallar el workflow y el commit siguiente lo devuelve a verde.",
+            "pasos": [
+              "Prepara un repositorio en GitHub con código, linter y suite de pruebas funcionando en local.",
+              "Crea `.github/workflows/ci.yml` con caché de dependencias y los pasos ordenados de más rápido a más lento.",
+              "Abre una rama nueva, introduce un error deliberado de linter o de prueba y abre un pull request.",
+              "Verifica en la pestaña Actions que el workflow falla con un mensaje claro señalando el error.",
+              "Corrige el fallo en un segundo commit, confirma la ejecución en verde e integra el pull request."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Documentación oficial de GitHub Actions",
+              "url": "https://docs.github.com/en/actions",
+              "provider": "GitHub",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY 4.0" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Guías «Quickstart», «Understand GitHub Actions», «Continuous integration», «Workflows» y «Dependency caching».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Referencia práctica y viva para definir workflows YAML, disparadores, runners y puertas de calidad."
+            },
+            {
+              "titulo": "Software Engineering at Google",
+              "url": "https://abseil.io/resources/swe-book",
+              "provider": "Google (Titus Winters, Tom Manshreck, Hyrum Wright)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-ND 4.0", "sourceUrl": "https://abseil.io/resources/swe-book" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Capítulos 20 «Static Analysis», 23 «Continuous Integration» y 24 «Continuous Delivery».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Analiza cómo diseñar chequeos automáticos rápidos, con baja tasa de falsos positivos y alta confianza del equipo."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-03-05-pruebas-y-mantenimiento-a-escala-en-equipo",
+          "titulo": "Pruebas y mantenimiento a escala en equipo",
+          "minutosEstimados": 75,
+          "resumen": "Software Engineering at Google abre con una definición que cambia cómo ves todo lo anterior: la ingeniería de software es programación integrada a lo largo del tiempo. Un script desechable para hoy apenas necesita pruebas; un sistema que vivirá cinco años y pasará por diez manos depende de poder evolucionar sus dependencias, sus APIs y su diseño interno sin romper a quienes lo consumen.\n\nA escala aparece una fuerza inevitable conocida como la ley de Hyrum: con suficientes usuarios de una interfaz, no importa qué prometiste en la documentación; cualquier comportamiento observable —el orden de un diccionario, un texto de error, una latencia particular— terminará siendo una dependencia implícita de alguien. Por eso los cambios grandes, las migraciones de librerías y la deprecación de interfaces antiguas exigen pruebas confiables, advertencias claras y herramientas que reduzcan el costo de actualizar consumidores.\n\nSostener una suite grande es tanto un problema cultural como técnico. En equipos sanos, quien escribe el código escribe sus pruebas en el mismo cambio: delegar el testing a otra persona o a una fase posterior desconecta el diseño de su verificabilidad. La cobertura de código sirve como linterna para encontrar zonas críticas sin probar, nunca como cuota rígida que empuja a escribir pruebas sin aserciones reales.\n\nEl mayor enemigo de una suite madura es la erosión de confianza. Un 1% de fallos intermitentes parece poco en una prueba aislada, pero con cien pruebas corriendo en cada PR implica que casi dos de cada tres ejecuciones fallarán sin culpa del autor. La respuesta disciplinada es poner en cuarentena y reparar pruebas inestables con prioridad, borrar pruebas duplicadas que ya no aportan señal y tratar el código de prueba con el mismo cuidado de legibilidad que el código de producción.\n\nLo mismo vale para la revisión en equipo: mantener tiempos de respuesta razonables y resolver desacuerdos con evidencia técnica —mediciones, guías acordadas o pruebas— evita cuellos de botella y construye una cultura donde mejorar el sistema es tarea compartida.\n\nErrores típicos: exigir 100% de cobertura como meta administrativa, acumular cientos de pruebas ignoradas con skip indefinido, y postergar actualizaciones de dependencias hasta que migrar se vuelve un proyecto traumático.",
+          "ideasClave": [
+            "Ingeniería de software es programación integrada en el tiempo: pruebas y revisiones protegen los cambios del próximo año.",
+            "Ley de Hyrum: con suficientes usuarios, todo comportamiento observable de una API acaba siendo una dependencia.",
+            "Quien escribe el código escribe sus pruebas; la cobertura detecta huecos, no sustituye el criterio de diseño.",
+            "Incluso una tasa pequeña de pruebas intermitentes arruina una suite grande: ponlas en cuarentena y corrígelas pronto.",
+            "Deprecar con plan, automatizar migraciones y mantener revisiones ágiles evita que la deuda técnica paralice al equipo."
+          ],
+          "practica": {
+            "enunciado": "Realiza una auditoría de mantenibilidad y salud de pruebas sobre un repositorio real de tamaño pequeño o mediano (propio o de código abierto con al menos diez archivos de código) y entrega un plan de acción escrito en `auditoria-pruebas.md`.\n\n**Criterios de logro**\n- Mides tiempo total de ejecución de la suite, cantidad de pruebas saltadas y cobertura básica, anotando las cifras observadas.\n- Identificas al menos tres riesgos concretos (pruebas acopladas a implementación, dependencias desactualizadas, flujos críticos sin cobertura o posibles fuentes de no determinismo).\n- Propones una estrategia de deprecación segura para cambiar una función o interfaz pública sin romper consumidores de golpe.\n- El plan prioriza tres mejoras concretas con esfuerzo estimado y criterio verificable de éxito.",
+            "pasos": [
+              "Clona un repositorio real con suite de pruebas ejecutable y corre todas las pruebas midiendo su duración.",
+              "Revisa el código de pruebas buscando pruebas saltadas, dependencias de red o reloj, y mocks excesivos.",
+              "Genera un reporte de cobertura e identifica una zona de negocio importante con poca protección.",
+              "Diseña el cambio compatible hacia atrás (advertencia, período de transición y retiro) para una interfaz pública del proyecto.",
+              "Redacta `auditoria-pruebas.md` con hallazgos, evidencia de archivos y las tres acciones prioritarias."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Software Engineering at Google",
+              "url": "https://abseil.io/resources/swe-book",
+              "provider": "Google (Titus Winters, Tom Manshreck, Hyrum Wright)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-ND 4.0", "sourceUrl": "https://abseil.io/resources/swe-book" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Capítulos 1 «What Is Software Engineering?», 11 «Testing Overview», 15 «Deprecation» y 22 «Large-Scale Changes».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Explica la ley de Hyrum, la cultura de pruebas a largo plazo y cómo evolucionar bases de código grandes."
+            },
+            {
+              "titulo": "Google Engineering Practices",
+              "url": "https://google.github.io/eng-practices/",
+              "provider": "Google",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY 3.0" },
+              "roles": ["depth"],
+              "entryPoints": "«Speed of Code Reviews» y «Handling Pushback in Code Reviews».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Criterios prácticos para mantener revisiones rápidas y resolver desacuerdos técnicos sin fricción en equipos.",
+              "notes": "Repositorio archivado en noviembre de 2025; el sitio publicado sigue activo y el contenido es estable."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

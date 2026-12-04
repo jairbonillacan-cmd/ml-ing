@@ -1,0 +1,467 @@
+{
+  "id": "ruta-ia-clasica-refuerzo",
+  "nombre": "IA clásica y aprendizaje por refuerzo",
+  "descripcion": "Las bases clásicas de la inteligencia artificial antes de los LLMs: búsqueda y juegos, conocimiento e incertidumbre, aprendizaje por refuerzo y RL profundo, incluido el post-training con refuerzo que usan los modelos actuales.",
+  "publico": "Personas que ya programan y quieren entender la IA clásica y el aprendizaje por refuerzo desde los cimientos.",
+  "requisitos": [
+    "Programar con soltura (Python para las prácticas)",
+    "Álgebra lineal y probabilidad básicas"
+  ],
+  "modulos": [
+    {
+      "id": "modulo-iacl-04-rl-profundo-y-post-training",
+      "nombre": "RL profundo y post-training con refuerzo",
+      "descripcion": "Escala el RL de las tablas a redes neuronales (DQN, policy gradient, PPO) y llega hasta cómo se entrena el post-training de los LLMs actuales: RLHF, DPO y recompensas verificables para el razonamiento.",
+      "temas": [
+        {
+          "id": "tema-iacl-04-01-rl-profundo-dqn",
+          "titulo": "RL profundo: aproximar el valor con redes (DQN)",
+          "minutosEstimados": 120,
+          "resumen": "Todo lo del módulo anterior usa tablas: una entrada por estado o pareja estado-acción. Funciona para cuadrículas y laberintos, y se ríe de los problemas reales: una partida de Go tiene más posiciones posibles que átomos hay en el universo y un juego de Atari recibe píxeles, estados imposibles de tabular. La solución de 2013 a 2015 —**deep RL**— es sustituir la tabla por una red neuronal que **aproxima** la función de valor: en vez de buscar la entrada q de s y a, calculas q a partir de las características del estado.\n\nEl hito es **DQN** (Deep Q Networks, DeepMind), el primer sistema que aprendió a jugar decenas de juegos de Atari directamente desde píxeles con un solo algoritmo, superando el desempeño humano en más de la mitad. La receta: una red convolucional que recibe los últimos cuadros del juego y produce la q de cada acción, entrenada para acercarse al objetivo de Q-learning que ya conoces: recompensa más gamma por el máximo de q del siguiente estado.\n\nLo valioso para ti no es el Atari sino lo que DQN descubrió al fusionar Q-learning con redes: esa unión es inestable por naturaleza (la **tríada mortal**: aproximación de funciones, bootstrapping y RL off-policy juntos), y DQN la doma con dos trucos que siguen en uso en casi todo RL profundo. El **replay buffer** guarda experiencias y entrena con lotes mezclados al azar, rompiendo la correlación temporal de los datos y reciclando cada experiencia muchas veces. La **red objetivo** (target network) es una copia congelada de la red que genera los objetivos y solo se actualiza cada cierto tiempo, para que la meta no se mueva debajo de tus pies mientras la persigues.\n\nCon esas piezas el deep RL por valor se completa rápido: double DQN corrige la sobreestimación del máximo (una red elige la acción y otra la valora), dueling DQN separa el valor del estado del de cada acción, y en acciones continuas la familia DDPG, TD3 y SAC hace el equivalente con actores y críticos.\n\nLa moraleja conceptual: el deep RL no sustituye la teoría clásica, la monta sobre redes. Bellman, TD y Q-learning siguen siendo exactamente los mismos; lo nuevo es el conflicto entre aproximación y bootstrapping, y las dos o tres técnicas de estabilización que todo practitioner necesita reconocer al verlas.",
+          "ideasClave": [
+            "Deep RL sustituye la tabla por una red que aproxima v o q: el mismo RL clásico montado sobre redes.",
+            "DQN jugó decenas de juegos de Atari desde píxeles con un solo algoritmo (publicaciones de 2013 y 2015).",
+            "La tríada mortal —aproximación, bootstrapping y off-policy juntos— explica la inestabilidad del deep RL por valor.",
+            "El replay buffer rompe la correlación de los datos y la target network estabiliza los objetivos: ambos siguen en uso hoy.",
+            "Las variantes (double, dueling, DDPG, TD3, SAC) son parches conocidos sobre el mismo esqueleto de Q-learning."
+          ],
+          "practica": {
+            "enunciado": "Entrena un agente DQN con Stable Baselines3 en CartPole (Colab basta, sin GPU) y estúdialo como científico, no solo como usuario. Primero entrena el modelo base, evalúalo y grafica la curva de recompensa por episodio. Después ejecuta tres variaciones y compara: sin replay buffer, con actualización de target network cada paso y con gamma bajo (0.5). Documenta en celdas de texto qué degradó cada cambio y por qué lo esperabas a partir de la tríada mortal.\n\n**Criterios de logro**\n\n- El notebook corre en Colab de principio a fin y el agente base alcanza recompensa media de 450 o más sobre 500 en la evaluación.\n- Las tres variaciones muestran degradación o inestabilidad clara respecto al base, con sus curvas comparadas.\n- El texto del notebook conecta cada degradación con replay buffer, target network o descuento, y no solo con «se entrenó peor».",
+            "pasos": [
+              "Instala en Colab gymnasium y stable-baselines3 y crea el entorno CartPole.",
+              "Entrena DQN base unas 100000 steps con evaluación periódica y guarda la curva.",
+              "Repite con la variante sin replay buffer.",
+              "Repite con target network actualizada cada paso y con gamma 0.5.",
+              "Evalúa los cuatro con la media de 20 episodios y escribe tu análisis."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Hugging Face Deep RL Course",
+              "url": "https://huggingface.co/learn/deep-rl-course/unit0/introduction",
+              "provider": "Hugging Face",
+              "kind": "interactive",
+              "access": "free-account",
+              "license": { "spdx": "Apache 2.0", "sourceUrl": "https://github.com/huggingface/deep-rl-class" },
+              "roles": ["practice", "summary"],
+              "entryPoints": "Unidades de DQN: Deep Q-Learning con Stable Baselines3, en notebooks de Colab.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El laboratorio guiado de DQN: entrena agentes de píxeles con código listo para correr gratis."
+            },
+            {
+              "titulo": "UC Berkeley CS285: Deep Reinforcement Learning",
+              "url": "https://rail.eecs.berkeley.edu/deeprlcourse/",
+              "provider": "UC Berkeley (Sergey Levine)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Clases de Q-learning con aproximación de funciones y métodos de valor.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El curso de deep RL de referencia mundial; explica por qué la combinación de redes con Q-learning es inestable y cómo se doma."
+            },
+            {
+              "titulo": "Spinning Up in Deep RL",
+              "url": "https://spinningup.openai.com/en/latest/",
+              "provider": "OpenAI",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "MIT", "sourceUrl": "https://github.com/openai/spinningup/blob/master/LICENSE" },
+              "roles": ["depth"],
+              "entryPoints": "Part 1: «Kinds of RL Algorithms» (familias value-based y policy-based) y la sección de Algorithms.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El mapa de la taxonomía de algoritmos de deep RL y las implementaciones de referencia de cada familia."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-04-02-policy-gradient",
+          "titulo": "Policy gradient: optimizar la política directamente",
+          "minutosEstimados": 120,
+          "resumen": "Q-learning aprende valores y la política sale de segunda mano (elige el máximo). Los **métodos de policy gradient** atacan al revés: parametrizan directamente la política —una red que recibe el estado y devuelve la acción o su distribución— y la ajustan con descenso de gradiente para que produzca más recompensa. Es el machine learning de siempre: una red, una pérdida, un optimizador. La única dificultad conceptual es que la recompensa no es diferenciable respecto a las acciones.\n\nLa salida es el truco más elegante del campo: el **teorema de policy gradient**. Su consecuencia práctica es asombrosamente simple: para subir las probabilidades de las acciones buenas, usa como «pérdida» el logaritmo de la probabilidad de la acción tomada, multiplicado por el retorno que vino después, y haz descenso de gradiente normal. Donde el retorno fue alto empujas las probabilidades hacia arriba; donde fue bajo, hacia abajo. Es la versión matemática de reforzar lo que funcionó —de ahí el nombre del algoritmo básico, REINFORCE.\n\nREINFORCE funciona y es la puerta conceptual a todo lo demás, pero es ruidoso y lento: el retorno completo acumula muchísima varianza que no dice nada sobre la calidad de la acción (una partida ganada puede tener malas jugadas y viceversa). El remedio estándar es la **baseline**: restar del retorno el valor medio esperado, de modo que se refuerza lo que salió mejor de lo normal y se castiga lo que salió peor. Con v de s como baseline, esa diferencia recibe nombre propio —la función de **ventaja** (advantage)— y es la cantidad central del RL profundo: cuánto mejor de lo habitual resultó esa acción.\n\nLos límites marcan el territorio: los métodos de gradiente de política son on-policy (necesitan datos frescos de la política actual, caros de generar), tienen alta varianza, y un paso demasiado grande puede destruir una política buena sin forma de recuperarse, porque no hay una métrica obvia del tamaño del paso en el espacio de políticas. Ese último problema lo resuelven la familia actor-critic y PPO —el tema siguiente— con críticos que reducen varianza y restricciones al tamaño del cambio.\n\nPor qué te importa aunque nunca entrenes un agente de juegos: la pérdida de policy gradient sobre preferencias humanas es, a grandes rasgos, la que se usa para afinar LLMs en RLHF y en GRPO. Entender REINFORCE es entender la mitad del post-training moderno.",
+          "ideasClave": [
+            "Policy gradient optimiza la política directamente: una red que produce acciones, entrenada con descenso de gradiente.",
+            "El teorema de policy gradient da una pérdida práctica: log de la probabilidad de la acción por el retorno que la siguió.",
+            "REINFORCE refuerza lo que funcionó; su varianza alta es su gran defecto y la baseline su remedio estándar.",
+            "La ventaja (retorno menos baseline) es la cantidad central: refuerza lo mejor de lo habitual y castiga lo peor.",
+            "La pérdida de policy gradient sobre preferencias o recompensas verificables está detrás de RLHF y GRPO en los LLMs."
+          ],
+          "practica": {
+            "enunciado": "Implementa REINFORCE desde cero con PyTorch sobre CartPole (Colab, sin GPU): una red pequeña con dos salidas (las probabilidades de empujar a la izquierda o a la derecha), episodios completos y una pérdida igual al negativo de la suma del log de la probabilidad de cada acción por el retorno descontado desde ese paso. Entrena hasta que la recompensa media supere 450 sobre 500. Después corre dos variaciones y compara curvas: sin baseline (retorno crudo) y con un promedio móvil de retornos como baseline.\n\n**Criterios de logro**\n\n- El notebook corre de principio a fin y alcanza recompensa media superior a 450 en evaluación de 20 episodios.\n- La variante con baseline converge más rápido o con menos picos que la sin baseline, y las curvas lo muestran.\n- Explicas en un párrafo por qué la pérdida usa el log de la probabilidad y qué papel juega el signo del retorno.",
+            "pasos": [
+              "Escribe la recolección: corre un episodio y guarda log probabilidades, acciones y recompensas.",
+              "Calcula los retornos descontados de cada paso recorriendo el episodio desde el final.",
+              "Define la pérdida del log probabilidad por retorno y optimiza un paso por episodio.",
+              "Entrena con y sin baseline (promedio móvil de retornos) bajo las mismas semillas.",
+              "Grafica la recompensa por episodio para ambas y escribe tu análisis."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Spinning Up in Deep RL",
+              "url": "https://spinningup.openai.com/en/latest/",
+              "provider": "OpenAI",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "MIT", "sourceUrl": "https://github.com/openai/spinningup/blob/master/LICENSE" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Part 3: Intro to Policy Optimization (derivación del gradiente y VPG con código).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La derivación de policy gradient más pedagógica disponible, con implementación de VPG línea a línea."
+            },
+            {
+              "titulo": "UC Berkeley CS285: Deep Reinforcement Learning",
+              "url": "https://rail.eecs.berkeley.edu/deeprlcourse/",
+              "provider": "UC Berkeley (Sergey Levine)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Clases de policy gradients.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La versión universitaria del tema: derivación formal, varianza, baselines y por qué on-policy es caro."
+            },
+            {
+              "titulo": "Reinforcement Learning: An Introduction (Sutton y Barto, 2.ª edición)",
+              "url": "http://incompleteideas.net/book/the-book-2nd.html",
+              "provider": "Richard S. Sutton y Andrew G. Barto (MIT Press)",
+              "kind": "open-book",
+              "access": "paid",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Capítulo 13 (Policy Gradient Methods).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El capítulo canónico de policy gradient y REINFORCE; PDF completo en la página del autor. Solo se enlaza."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-04-03-actor-critic-ppo",
+          "titulo": "Actor-critic y PPO",
+          "minutosEstimados": 120,
+          "resumen": "REINFORCE aprende, pero su varianza lo hace inusable en problemas grandes. La familia **actor-critic** es la ingeniería que lo vuelve práctico, y su descendiente **PPO** es el algoritmo más usado del RL profundo: el mismo que entrena parte del post-training de los LLMs actuales.\n\nLa idea del actor-critic son dos redes que colaboran. El **actor** es la política que decide acciones. El **crítico** es una red de valor que estima v de s y le sirve al actor de baseline: en vez de reforzar acciones con el retorno crudo, las refuerza con la **ventaja** estimada, que tiene muchísima menos varianza. El crítico se entrena con la maquinaria TD que ya conoces; el actor, con policy gradient sobre la ventaja. Reparten el trabajo: el actor explora acciones, el crítico convierte la experiencia en señal estable.\n\nLa segunda deuda de REINFORCE es más sutil: un paso de descenso de gradiente demasiado grande puede tirar a la basura una política buena, y en el espacio de políticas no hay «tasa de aprendizaje obvia», porque no sabes qué significa mover los parámetros 0.1 en términos de comportamiento. TRPO lo formalizó con una restricción matemática: no alejarse más que una cota de la política vieja. **PPO** (2017) logró el mismo efecto con ingeniería mucho más simple: **clipping** de la razón entre probabilidades nueva y vieja; la pérdida corta el beneficio de alejarse demasiado, así que actualizaciones pequeñas y repetidas empujan sin destruir. Esa robustez, junto con funcionar en entornos de píxeles, robótica y LLMs con el mismo código, es lo que volvió a PPO el default.\n\nLa caja de herramientas práctica es pequeña y estable: Stable Baselines3 y similares traen PPO listo para entrenar en minutos; el ajuste típico mueve gamma, la tasa de aprendizaje, el coeficiente de entropía (que paga por seguir explorando) y el tamaño del lote. Los errores típicos: apagar pronto la exploración (coeficiente de entropía en cero), evaluar con una sola semilla y ajustar hiperparámetros contra la recompensa de entrenamiento en lugar de la de evaluación.\n\nGuárdate el mapa completo: value-based (DQN), policy-based puro (REINFORCE) y actor-critic (A2C, TRPO, PPO, SAC). Casi todo el RL profundo que verás en la práctica vive en esas tres familias, y PPO es la que cruza la frontera al mundo de los LLMs, donde el actor es el propio modelo de lenguaje y el crítico se llama value model.",
+          "ideasClave": [
+            "Actor-critic reparte el trabajo: el actor decide acciones y el crítico estima valores para reducir la varianza.",
+            "La ventaja estimada (retorno menos valor del crítico) reemplaza al retorno crudo como señal de refuerzo.",
+            "PPO limita el tamaño del cambio de política con clipping de la razón de probabilidades: TRPO hecho ingeniería simple.",
+            "El coeficiente de entropía paga por explorar: apagarlo pronto mata el aprendizaje.",
+            "PPO es el default del RL profundo y el algoritmo de la RLHF clásica: en LLMs el actor es el propio modelo."
+          ],
+          "practica": {
+            "enunciado": "Entrena PPO con Stable Baselines3 en CartPole (Colab, sin GPU) y compáralo con el DQN del tema anterior sobre el mismo entorno. Entrena el PPO base, evalúalo y grafica su curva; después ejecuta dos variaciones: coeficiente de entropía en cero desde el inicio, y gamma 0.99 contra gamma 0.9. Evalúa todos con la media de 20 episodios y escribe un análisis de media página: qué familia aprendió más rápido, cuál terminó más estable y qué papel jugaron la entropía y el descuento.\n\n**Criterios de logro**\n\n- El notebook corre de principio a fin y el PPO base alcanza recompensa media de 450 o más en la evaluación.\n- Las curvas de PPO y DQN se comparan sobre los mismos ejes, con su tiempo de entrenamiento anotado.\n- La variante sin entropía muestra estancamiento o colapso respecto al base, y el texto lo conecta con la exploración.",
+            "pasos": [
+              "Entrena PPO base 100000 steps con evaluación periódica y guarda la curva.",
+              "Repite con coeficiente de entropía 0 y con gamma 0.9.",
+              "Evalúa los tres y el DQN anterior con 20 episodios cada uno.",
+              "Grafica las curvas juntas y anota el tiempo de entrenamiento de cada método.",
+              "Escribe el análisis de media página."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Hugging Face Deep RL Course",
+              "url": "https://huggingface.co/learn/deep-rl-course/unit0/introduction",
+              "provider": "Hugging Face",
+              "kind": "interactive",
+              "access": "free-account",
+              "license": { "spdx": "Apache 2.0", "sourceUrl": "https://github.com/huggingface/deep-rl-class" },
+              "roles": ["practice"],
+              "entryPoints": "Unidades de PPO: entrenar agentes con Stable Baselines3 y publicarlos en el Hub.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El laboratorio guiado de PPO: entrenar, evaluar y competir en entornos con código gratuito."
+            },
+            {
+              "titulo": "Spinning Up in Deep RL",
+              "url": "https://spinningup.openai.com/en/latest/",
+              "provider": "OpenAI",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "MIT", "sourceUrl": "https://github.com/openai/spinningup/blob/master/LICENSE" },
+              "roles": ["depth"],
+              "entryPoints": "Part 3 (actor-critic y advantage) y la sección de Algorithms: VPG, TRPO y PPO.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La derivación del actor-critic con ventaja y la comparación VPG, TRPO y PPO con implementaciones de referencia."
+            },
+            {
+              "titulo": "UC Berkeley CS285: Deep Reinforcement Learning",
+              "url": "https://rail.eecs.berkeley.edu/deeprlcourse/",
+              "provider": "UC Berkeley (Sergey Levine)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Clases de actor-critic y de advanced policy gradients.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El tratamiento a fondo de baselines, variance reduction y la genealogía TRPO hacia PPO."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-04-04-imitacion-y-rl-offline",
+          "titulo": "Aprender de datos sin probar: imitación y RL offline",
+          "minutosEstimados": 90,
+          "resumen": "Probar y equivocarse en el mundo real cuesta: un robot que rompe cosas, un coche que choca, una política de precios que pierde millones. Por eso mucho RL práctico no arranca con prueba y error sino con **datos ya recolectados**. Hay dos formalismos: aprender a imitar demostraciones de un experto (imitation learning) y aprender una política mejor que la del experto usando solo su dataset (RL offline).\n\n**Behavioral cloning** es el caso mínimo: supervisión pura. Recolectas estados y acciones de un experto y entrenas una red que predice la acción a partir del estado, con la pérdida clásica de clasificación o regresión. Es simple y sorprende lo bien que arranca, con dos fallas estructurales. La primera es la **distribución shift**: el agente imita bien dentro de los estados que el experto visitó; cuando comete su primer error y cae en un estado que nunca vio, improvisa, el error se acumula y la política se sale por la tangente. La respuesta clásica es DAgger, que intercala correcciones del experto sobre los estados del aprendiz; la versión moderna —la que se usa con LLMs— es el **SFT**: ajuste supervisado sobre demostraciones de alta calidad.\n\nEl **RL offline** se propone más: sin interactuar jamás con el entorno, aprender una política que supere a la que generó los datos. La dificultad central es el **error de extrapolación**: fuera de la cobertura del dataset, la q estimada es inventada, y los métodos de valor —que maximizan q— persiguen precisamente esos estados inventados. La familia CQL, IQL y compañía lo combate penalizando la sobreestimación fuera de distribución o restringiendo la política nueva a ser cercana a los datos.\n\nLa conexión que hace valioso este tema en tu ruta: **el post-training de los LLMs actuales replica estas dos ideas en fases**. Primero SFT —behavioral cloning sobre conversaciones de calidad—; después RL con preferencias o recompensas verificables sobre un dataset fijo. Si entiendes por qué el cloning solo alcanza el nivel del experto y por qué el RL puede superarlo (pero necesita una señal de recompensa confiable), entiendes el plan de entrenamiento de un chatbot moderno.",
+          "ideasClave": [
+            "Behavioral cloning es supervisión pura sobre demostraciones: barato, pero alcanza el nivel del experto y no más.",
+            "La distribución shift hace que el error del imitador se acumule fuera de los estados visitados por el experto.",
+            "RL offline aprende de un dataset fijo sin interactuar; su enemigo es la q inventada fuera de la cobertura de los datos.",
+            "El post-training moderno replica el esquema: primero SFT (imitación), después RL con preferencias o recompensas.",
+            "Imitación no necesita recompensa; RL offline necesita señal de valor confiable: qué usar depende de qué datos tienes."
+          ],
+          "practica": {
+            "enunciado": "Estudia la imitación en miniatura: entrena un agente PPO experto en CartPole (puedes usar tu práctica anterior), guarda 20000 pasos de sus trayectorias y entrena un clon por behavioral cloning: una red que predice la acción desde el estado con pérdida de clasificación. Evalúa experto y clon con 20 episodios cada uno. Después mide la distribución shift: compara con histogramas qué estados visita el clon que no visitaba el experto (por ejemplo, posición y velocidad del carro) y repite el entrenamiento del clon con la mitad de los datos para ver el efecto de la cobertura.\n\n**Criterios de logro**\n\n- El notebook corre de principio a fin; el clon supera recompensa media de 400 sobre 500 y el experto queda por encima.\n- Los histogramas muestran la cobertura de estados de experto y clon, con el porcentaje de estados nuevos del clon calculado.\n- El texto explica en un párrafo por qué el clon nunca supera al experto y qué pasaría si el entorno castigara más sus errores.",
+            "pasos": [
+              "Entrena o carga el PPO experto y evalúalo.",
+              "Recolecta trayectorias del experto y guarda pares estado-acción.",
+              "Entrena el clon con clasificación supervisada y evalúalo.",
+              "Compara la cobertura de estados con histogramas y calcula los estados fuera de distribución.",
+              "Repite con la mitad de los datos y escribe tu análisis."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "UC Berkeley CS285: Deep Reinforcement Learning",
+              "url": "https://rail.eecs.berkeley.edu/deeprlcourse/",
+              "provider": "UC Berkeley (Sergey Levine)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Clases de behavioral cloning / imitation learning y de offline RL.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El curso que abre con imitación y dedica clases enteras al RL offline; la referencia del tema."
+            },
+            {
+              "titulo": "Stanford CS234: Reinforcement Learning",
+              "url": "https://web.stanford.edu/class/cs234/",
+              "provider": "Stanford University (Emma Brunskill)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Clases de imitation learning y de offline RL: videos y slides en la sección de materials.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El contrapunto de Stanford: cuándo la imitación basta, cuándo hace falta RL y cómo evaluar políticas aprendidas offline."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-04-05-rlhf",
+          "titulo": "RLHF: alinear un modelo con preferencias humanas",
+          "minutosEstimados": 120,
+          "resumen": "¿Cómo se convierte un modelo de lenguaje que solo predice texto en un asistente útil y alineado? La respuesta industrial desde 2022 es el **aprendizaje por refuerzo con retroalimentación humana** (RLHF): el puente entre el RL que ya entiendes y los LLMs. La idea nació en 2017 para entrenar juegos con preferencias humanas cuando la recompensa era difícil de escribir; su aplicación masiva llegó con InstructGPT (2022) y es, con variaciones, la del post-training de los asistentes actuales.\n\nEl pipeline tiene tres fases. **Primera, SFT**: behavioral cloning sobre demostraciones de alta calidad —conversaciones escritas por anotadores o curadas— que enseñan el formato de asistente. **Segunda, modelo de recompensa**: a los humanos no les alcanza la vida para puntuar millones de respuestas, así que se les pide comparar pares (¿cuál respuesta es mejor?) y con esas preferencias se entrena un modelo que puntúa cualquier respuesta: la función de recompensa aprendida. **Tercera, RL**: el modelo de lenguaje es ahora el agente —su acción es generar la respuesta completa— y se optimiza con PPO para maximizar la recompensa del modelo de premio.\n\nLa pieza que sostiene todo es la **penalización KL** respecto al modelo SFT: sin ella, el RL explota la recompensa aprendida (**reward hacking**: encuentra textos que el modelo de recompensa puntúa alto pero que son malos o absurdos), porque ninguna función aprendida cubre bien todo el espacio de respuestas. La KL frena al agente para que no se aleje de lo que el SFT ya sabe. Es el mismo principio de tus temas anteriores —aproximar con bootstrapping es inestable— reapareciendo a escala industrial.\n\nLos límites se conocen bien: el modelo de recompensa aprende lo que los anotadores prefirieron, con sus sesgos y sus errores; optimizarlo demasiado produce un modelo que suena seguro y agradable sin merecerlo (adulación, sycophancy); y la calidad de todo el pipeline depende de etiquetas humanas caras y lentas de conseguir. Por eso la industria complementó la receta con DPO (tema siguiente), que elimina el modelo de recompensa explícito, y con recompensas verificables (tema de cierre), que eliminan al humano cuando la tarea admite verificación automática.\n\nPara verlo en acción sin entrenar nada: la charla de Karpathy recorre el pipeline con ejemplos, y los cursos de Stanford lo formalizan con las ecuaciones.",
+          "ideasClave": [
+            "RLHF convierte preferencias humanas en una función de recompensa aprendida y optimiza el LLM contra ella.",
+            "El pipeline clásico: SFT sobre demostraciones, modelo de recompensa sobre comparaciones y RL (PPO) al final.",
+            "La penalización KL respecto al modelo SFT es la que evita el reward hacking.",
+            "Optimizar de más una recompensa aprendida produce adulación y confianza excesiva, no mejores respuestas.",
+            "La calidad del resultado depende de la calidad de las etiquetas humanas: ese es su cuello de botella."
+          ],
+          "practica": {
+            "enunciado": "Arma el RLHF en miniatura: en un notebook de Colab, genera un dataset sintético de preferencias (pares de respuestas cortas a instrucciones simples; define que «buena» es la que cumple la instrucción y es breve, y haz una función que etiquete cada par), entrena un modelo de recompensa pequeño con la librería TRL de Hugging Face sobre esas preferencias y evalúalo: debe puntuar más alto las respuestas buenas que las malas en pares nuevos. Después escribe un informe de una página: qué aprendió tu modelo de recompensa, qué preferencias del «humano» sintético está reproduciendo y qué reward hacking podría aparecer si lo optimizaras con PPO sin penalización KL.\n\n**Criterios de logro**\n\n- El notebook corre en Colab y el modelo de recompensa ordena correctamente la mayoría de los pares nuevos de prueba.\n- El informe identifica al menos dos sesgos de la función de recompensa sintética y un ejemplo concreto de reward hacking posible.\n- El texto conecta cada fase con su equivalente del RL clásico (SFT con imitación, comparaciones con reward model, PPO con policy gradient).",
+            "pasos": [
+              "Escribe 20 instrucciones simples y para cada una una respuesta buena y una mala.",
+              "Arma el dataset de pares con su etiqueta de preferencia.",
+              "Entrena un reward model pequeño con TRL (RewardTrainer) en Colab.",
+              "Evalúa el ordenamiento en 10 pares nuevos que no usaste para entrenar.",
+              "Escribe el informe de una página."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Andrej Karpathy: charlas sobre LLMs",
+              "url": "https://karpathy.ai/",
+              "provider": "Andrej Karpathy",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary"],
+              "entryPoints": "Charla «Deep Dive into LLMs like ChatGPT» (2025): secciones de SFT y de RLHF.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El recorrido más accesible del pipeline completo de post-training, con ejemplos concretos de cada fase."
+            },
+            {
+              "titulo": "Stanford CS224N: NLP with Deep Learning",
+              "url": "https://web.stanford.edu/class/cs224n/",
+              "provider": "Stanford University",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Clases de post-training y RLHF: videos y slides en la página del curso.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La versión universitaria del post-training (SFT, RLHF, DPO) con las formalizaciones completas."
+            },
+            {
+              "titulo": "Speech and Language Processing (3.ª edición, borrador abierto)",
+              "url": "https://web.stanford.edu/~jurafsky/slp3/",
+              "provider": "Dan Jurafsky y James H. Martin",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Capítulos de RLHF y de Transformers del borrador (índice en la portada).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El libro de referencia de NLP/LLMs; su borrador abierto cubre RLHF con el rigor de siempre. Solo se enlaza."
+            },
+            {
+              "titulo": "UC Berkeley CS285: Deep Reinforcement Learning",
+              "url": "https://rail.eecs.berkeley.edu/deeprlcourse/",
+              "provider": "UC Berkeley (Sergey Levine)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Clase de RLHF / LLM RL.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El RLHF contado desde el lado del RL: reward modeling y PPO sobre LLMs con la terminología de este módulo."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-04-06-dpo",
+          "titulo": "DPO y el ajuste directo de preferencias",
+          "minutosEstimados": 105,
+          "resumen": "El pipeline RLHF funciona, pero es una máquina de tres motores —SFT, modelo de recompensa, PPO— difícil de entrenar, ajustar y estabilizar. **DPO** (Direct Preference Optimization, 2023) es la simplificación que se volvió la alternativa estándar: ajusta el modelo directamente con las preferencias, sin modelo de recompensa explícito ni rondas de RL. Es hoy el método de preferencias más común en el fine-tuning abierto, junto con sus variantes (IPO, KTO, ORPO).\n\nLa idea tiene una estructura matemática hermosa. DPO parte de una observación: el objetivo de RLHF con la penalización KL tiene **solución analítica** — la política óptima es proporcional al modelo SFT multiplicado por la exponencial de la recompensa. Despejando la recompensa en función de la política y sustituyendo en el objetivo de preferencias, el RL desaparece y queda una **pérdida de clasificación directa**: para cada par preferido-rechazado, subir la probabilidad relativa de la respuesta preferida frente a la rechazada, medida respecto a un modelo de referencia (el SFT congelado).\n\nEsa medida «relativa al modelo de referencia» es el corazón y también el lugar donde se rompe si no lo entiendes. La pérdida compara el ratio de probabilidades de la política actual entre la respuesta preferida y la rechazada, con una temperatura (beta) que regula cuánto se permite alejarse del modelo de referencia: beta alta significa conservador, cambios chicos; beta baja permite ajustes agresivos y corre más riesgo de degradar la fluidez. Y aparece el análogo del reward hacking: DPO también puede **bajar la probabilidad de ambas respuestas** si eso sube el ratio entre ellas, un modo de fallo documentado que las variantes atacan.\n\nLos trucos que lo hacen funcionar en la práctica son de datos: pares bien balanceados, preferencias consistentes y respuestas rechazadas plausibles. Si el rechazado es obviamente malo, el modelo aprende a detectar «maldad obvia» y no estilo ni calidad. El costo de cómputo baja muchísimo respecto a PPO-RLHF —no hay modelo de recompensa que mantener ni generación en línea durante el entrenamiento— y por eso DPO es lo que corre en GPUs de consumo para afinar modelos pequeños.\n\nPara retener: RLHF y DPO optimizan lo mismo —preferencias bajo una restricción KL— por caminos distintos, uno directo y otro por gradiente de política. Cuándo usar cada cosa: preferencias y sin infraestructura de RL, DPO; tareas con recompensa verificable programática, RLVR (tema siguiente).",
+          "ideasClave": [
+            "DPO entrena el modelo directamente con preferencias: sin modelo de recompensa ni RL explícito.",
+            "La clave matemática: el objetivo RLHF con KL tiene solución analítica; al sustituirla queda una pérdida de clasificación.",
+            "Beta regula cuánto se aleja el modelo del SFT congelado: conservadurismo contra agresividad del ajuste.",
+            "DPO puede bajar la probabilidad de ambas respuestas si sube el ratio; los datos bien hechos son el remedio principal.",
+            "Es el método de preferencias más común en fine-tuning abierto porque corre en hardware de consumo."
+          ],
+          "practica": {
+            "enunciado": "Entrena DPO en Colab con la librería TRL: toma un modelo pequeño abierto que quepa en la GPU gratuita de Colab y un dataset público de preferencias (los ejemplos de la documentación de TRL o del curso smol de Hugging Face sirven), y ejecuta el DPOTrainer con sus valores por defecto. Antes y después de entrenar, compara las respuestas del modelo a 5 instrucciones de prueba y calcula a mano el ratio que DPO optimiza: el log de las probabilidades de la respuesta preferida y de la rechazada, bajo el modelo y bajo el modelo de referencia. Escribe un informe corto: qué cambió el entrenamiento, qué no, y qué papel jugó beta.\n\n**Criterios de logro**\n\n- El notebook corre en Colab gratuito y el entrenamiento DPO termina sin error con los steps configurados.\n- El notebook imprime, para al menos 3 pares, el ratio preferido/rechazado antes y después del entrenamiento: debe subir el ratio tras entrenar.\n- El informe explica beta con tus palabras y menciona un riesgo de DPO visto en el tema.",
+            "pasos": [
+              "Elige el modelo pequeño y el dataset de preferencias de los ejemplos de TRL.",
+              "Carga el modelo y su referencia y ejecuta DPOTrainer con valores por defecto.",
+              "Guarda el modelo entrenado y registra 5 respuestas de antes y después.",
+              "Calcula a mano el ratio optimizado por DPO en 3 pares.",
+              "Escribe el informe corto."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Hugging Face a smol course",
+              "url": "https://huggingface.co/learn/smol-course/en/unit0/1",
+              "provider": "Hugging Face",
+              "kind": "interactive",
+              "access": "free-account",
+              "license": { "spdx": "Apache 2.0", "sourceUrl": "https://github.com/huggingface/smol-course/blob/main/LICENSE" },
+              "roles": ["practice"],
+              "entryPoints": "Unidad de preference alignment: entrenar DPO con TRL sobre un modelo pequeño.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El laboratorio práctico de DPO con TRL, pensado para modelos pequeños y GPUs accesibles."
+            },
+            {
+              "titulo": "Stanford CS224N: NLP with Deep Learning",
+              "url": "https://web.stanford.edu/class/cs224n/",
+              "provider": "Stanford University",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Clase de post-training: SFT, RLHF y DPO.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "DPO presentado con su derivación completa y comparado contra RLHF clásico en el curso de Stanford."
+            },
+            {
+              "titulo": "Speech and Language Processing (3.ª edición, borrador abierto)",
+              "url": "https://web.stanford.edu/~jurafsky/slp3/",
+              "provider": "Dan Jurafsky y James H. Martin",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Capítulos de RLHF del borrador abierto, con la sección de métodos directos de preferencias (índice en la portada).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El tratamiento escrito de referencia del post-training y sus métodos de preferencias. Solo se enlaza."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-04-07-rlvr-razonamiento",
+          "titulo": "Recompensas verificables y modelos de razonamiento",
+          "minutosEstimados": 120,
+          "resumen": "La frontera a fines de 2026: los modelos «de razonamiento» (la familia o de OpenAI, DeepSeek-R1 y los modos de pensamiento extendido de los asistentes actuales) no se entrenan con preferencias humanas sino con **recompensas verificables** (RLVR). La idea es sencilla y potente: para matemáticas, código y ciencia, no necesitas un humano comparando respuestas; la recompensa la calcula un programa. ¿La respuesta numérica correcta? +1. ¿El código pasa los tests? +1. Con una recompensa que no se puede engañar porque se verifica, el RL clásico del módulo 3 escala directo a los LLMs.\n\nEl algoritmo estrella es **GRPO** (Group Relative Policy Optimization, propuesto por DeepSeek en 2024): un actor-critic simplificado que elimina la red de valor. Por cada problema genera un grupo de respuestas del propio modelo, calcula la recompensa de cada una, y usa como ventaja de cada respuesta su recompensa normalizada dentro del grupo (cuánto mejor que el promedio del grupo). Con la ventaja en la mano aplica la misma pérdida de policy gradient con KL que conoces. Es PPO hecho más barato cuando la recompensa se puede calcular a miles de muestras.\n\nLa otra mitad del secreto es la **escala de inferencia** (inference-time scaling): el modelo aprende, por RL, a producir cadenas de pensamiento largas donde explora caminos, se autocorrige y retrocede. Más cómputo en la respuesta —más tokens de pensamiento— produce mejores resultados: una dimensión nueva de escala que se suma al tamaño del modelo y del dataset. Best-of-N —generar n respuestas y escoger la de mejor recompensa— es la versión mínima de la idea.\n\nLos límites definen el alcance: RLVR solo funciona donde la recompensa se verifica de forma confiable (matemáticas, código, tareas con respuesta comprobable); para escritura, consejos o empatía no hay verificador programático y ahí siguen mandando las preferencias. Y la autocorrección tiene techo: el modelo solo mejora dentro de lo que ya sabe generar. Además, verificadores mal hechos —por ejemplo, recompensar la longitud de la cadena de pensamiento— reintroducen el hacking que RLVR prometía eliminar: la calidad del verificador es la calidad del entrenamiento.\n\nPara quien quiera construir: el repo «Reasoning from Scratch» de Raschka implementa GRPO paso a paso, el curso de Hugging Face tiene capítulo de modelos de razonamiento, y CS336 cubre el post-training (SFT, RLHF/RLVR) en sus clases.",
+          "ideasClave": [
+            "RLVR entrena con recompensas que un programa verifica (respuesta correcta, tests que pasan): sin humanos en el loop.",
+            "GRPO simplifica PPO: la ventaja de cada respuesta es su recompensa normalizada dentro de un grupo generado por el modelo.",
+            "El RL enseña cadenas de pensamiento largas: más cómputo de inferencia mejora los resultados (inference-time scaling).",
+            "RLVR solo funciona donde la verificación programática es confiable; el resto sigue en el mundo de las preferencias.",
+            "Verificadores mal diseñados reintroducen reward hacking: la calidad del verificador es la calidad del entrenamiento."
+          ],
+          "practica": {
+            "enunciado": "Aísla la escala de inferencia en un experimento medible: en Colab carga un modelo pequeño abierto de instrucciones (el que quepa en la GPU gratuita; los ejemplos de la documentación de transformers sirven de guía), toma 10 problemas de matemáticas fáciles con respuesta numérica exacta y para cada uno genera 8 soluciones con muestreo. Escribe un verificador que extraiga la respuesta numérica y la compare con la correcta. Mide la precisión con N igual a 1, con best-of-8 y con voto mayoritario sobre las 8. Grafica las tres barras y escribe un informe: qué gana cada estrategia, qué costo tiene y qué pasaría si el verificador aceptara respuestas mal formateadas.\n\n**Criterios de logro**\n\n- El notebook corre en Colab y reporta la precisión de las tres estrategias sobre los 10 problemas.\n- Best-of-8 y voto mayoritario igualan o superan a N igual a 1, y la gráfica lo muestra.\n- El informe discute qué pasa con un verificador débil y conecta el experimento con la idea de recompensa verificable.",
+            "pasos": [
+              "Elige 10 problemas con respuesta numérica exacta y guarda sus soluciones.",
+              "Carga el modelo en Colab y arma la generación de 8 soluciones por problema con muestreo.",
+              "Escribe el verificador: extrae el número final y compara con la solución.",
+              "Calcula la precisión de N igual a 1, best-of-8 y voto mayoritario.",
+              "Grafica, reporta los costos y escribe el informe."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Reasoning from Scratch (repo de Sebastian Raschka)",
+              "url": "https://github.com/rasbt/reasoning-from-scratch",
+              "provider": "Sebastian Raschka",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "Apache 2.0", "sourceUrl": "https://github.com/rasbt/reasoning-from-scratch/blob/main/LICENSE" },
+              "roles": ["practice", "depth"],
+              "entryPoints": "Capítulos de inference-time scaling y de GRPO (código por capítulos; hay muestra gratuita del capítulo de scaling en la página del autor).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La implementación abierta paso a paso de GRPO y de la escala de inferencia; el libro de acompañamiento es de pago."
+            },
+            {
+              "titulo": "Hugging Face LLM Course",
+              "url": "https://huggingface.co/learn/llm-course",
+              "provider": "Hugging Face",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "Apache 2.0", "sourceUrl": "https://github.com/huggingface/llm-course/blob/main/LICENSE" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Capítulos 10 a 12: fine-tuning de LLMs, curación de datasets y modelos de razonamiento.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El curso del ecosistema HF; sus capítulos nuevos cubren fine-tuning y modelos de razonamiento con notebooks."
+            },
+            {
+              "titulo": "Stanford CS336: Language Modeling from Scratch",
+              "url": "http://cs336.stanford.edu/",
+              "provider": "Stanford University (Tatsunori Hashimoto y Percy Liang)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Clases de post-training (SFT, RLHF/RLVR) y de evaluación; asignaciones públicas en GitHub.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El curso universitario más riguroso sobre construir LLMs; cierra con post-training y RL a fondo."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "verificaciones": [
+    {
+      "url": "https://cmu-l3.github.io/anlp-fall2025/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200; schedule confirmado con WebFetch",
+      "status": "verified"
+    },
+    {
+      "url": "https://web.stanford.edu/~jurafsky/slp3/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200; capítulos confirmados con WebFetch en esta sesión",
+      "status": "verified"
+    },
+    {
+      "url": "https://rycolab.io/classes/llm-s25/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://web.stanford.edu/class/cs224n/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://web.stanford.edu/class/cs224u/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://www.cs.princeton.edu/courses/archive/fall22/cos597G/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://huggingface.co/learn/llm-course",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200 (redirige a /learn/llm-course/chapter1/1)",
+      "status": "verified"
+    },
+    {
+      "url": "https://fleuret.org/lbdl/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200 (redirige a fleuret.org/francois/lbdl.html)",
+      "status": "verified"
+    },
+    {
+      "url": "https://cs336.stanford.edu/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://web.stanford.edu/class/cs25/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    }
+  ]
+}

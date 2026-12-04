@@ -1,0 +1,16 @@
+{
+  "verificaciones": [
+    { "url": "https://madewithml.com", "verificadoEn": "2026-12-04", "metodo": "curl -sIL HTTP 200", "status": "verified" },
+    { "url": "https://github.com/DataTalksClub/mlops-zoomcamp", "verificadoEn": "2026-12-04", "metodo": "curl -sIL HTTP 200", "status": "verified" },
+    { "url": "https://stanford-cs329s.github.io", "verificadoEn": "2026-12-04", "metodo": "curl -sIL HTTP 200", "status": "verified" },
+    { "url": "https://mlsysbook.ai/", "verificadoEn": "2026-12-04", "metodo": "curl -sIL HTTP 200", "status": "verified" },
+    { "url": "https://ckaestne.github.io/seai/", "verificadoEn": "2026-12-04", "metodo": "curl -sIL HTTP 200", "status": "verified" },
+    { "url": "https://mit.edu/6.102", "verificadoEn": "2026-12-04", "metodo": "curl -sIL HTTP 200 (redirige a web.mit.edu/6.102/www/sp26/)", "status": "verified" },
+    { "url": "https://google.github.io/eng-practices/", "verificadoEn": "2026-12-04", "metodo": "curl -sIL HTTP 200", "status": "verified" },
+    { "url": "https://abseil.io/resources/swe-book", "verificadoEn": "2026-12-04", "metodo": "curl -sIL HTTP 200", "status": "verified" },
+    { "url": "https://owasp.org/Top10/2025/", "verificadoEn": "2026-12-04", "metodo": "curl -sIL HTTP 200 (redirige a top10.owasp.org/2025/)", "status": "verified" },
+    { "url": "https://cheatsheetseries.owasp.org/", "verificadoEn": "2026-12-04", "metodo": "curl -sIL HTTP 200", "status": "verified" },
+    { "url": "https://docs.github.com/en/actions", "verificadoEn": "2026-12-04", "metodo": "curl -sIL HTTP 200", "status": "verified" },
+    { "url": "https://docs.docker.com/", "verificadoEn": "2026-12-04", "metodo": "curl -sIL HTTP 200", "status": "verified" }
+  ]
+}

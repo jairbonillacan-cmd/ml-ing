@@ -1,0 +1,298 @@
+{
+  "id": "ruta-ingenieria-software",
+  "nombre": "Ingeniería de Software",
+  "descripcion": "Para subir de nivel en el oficio, con o sin ML: herramientas, diseño y calidad de código, pruebas, desarrollo web, bases de datos, arquitectura de sistemas, sistemas operativos y redes, sistemas distribuidos, seguridad, cómputo paralelo y GPU, y diseño de software con IA.",
+  "publico": "Personas que ya programan y quieren las bases de ingeniería de software que enseñan las universidades de referencia.",
+  "requisitos": [
+    "Programar con soltura en algún lenguaje",
+    "Ganas de leer código y de construir sistemas completos"
+  ],
+  "modulos": [
+    {
+      "id": "modulo-isw-06-arquitectura-y-diseno-de-sistemas",
+      "nombre": "Arquitectura y diseño de sistemas",
+      "descripcion": "La persona diseña sistemas que aguantan carga y cambios: entiende los atributos de calidad y sus trade-offs, sabe escalar la web con balanceo y caché, distribuye datos con réplicas y sharding, mueve el trabajo lento a colas y diseña APIs con contratos que sobreviven al tiempo.",
+      "temas": [
+        {
+          "id": "tema-isw-06-01-atributos-y-trade-offs",
+          "titulo": "Diseñar un sistema: atributos de calidad y trade-offs",
+          "minutosEstimados": 75,
+          "resumen": "La arquitectura de un sistema no es el diagrama bonito: es el conjunto de decisiones estructurales (componentes, cómo se comunican, dónde vive el estado) que determinan qué cualidades puede tener el sistema y cuáles le costarán caro. Las cualidades que importan se llaman **atributos de calidad**, y los tres que más aparecen son: **rendimiento** (latencia: cuánto tarda una petición; throughput: cuántas soportas por segundo; no son lo mismo, y optimizar uno puede empeorar el otro), **escalabilidad** (poder agregar capacidad sin rediseñar; vertical es una máquina más grande, horizontal es más máquinas, y la horizontal exige repartir el trabajo y el estado) y **disponibilidad** (la proporción del tiempo en que responde bien; se compra con redundancia: si un componente puede fallar sin tumbar el sistema, cada pieza crítica tiene respaldo).\n\nNinguna decisión es gratis: la redundancia cuesta consistencia, la distribución cuesta complejidad operativa, la caché cuesta frescura. Por eso el trabajo del diseño es ser explícito sobre los trade-offs, y ese trabajo empieza con números: cuántos usuarios, cuántas peticiones por segundo en hora pico, cuántos datos por petición, cuánto almacenamiento en un año. Una **estimación de espalda de sobre** (back-of-the-envelope), con supuestos declarados, decide en veinte minutos si tu problema es de CPU, de disco o de red, y evita tanto la arquitectura de startup con diseño de Google como lo contrario.\n\nEl error clásico del que se aprende tarde: distribuir y dividir en microservicios antes de necesitarlo. La arquitectura correcta es la más simple que cumple los atributos exigidos con margen razonable; la complejidad se introduce cuando una medición o un requisito real la pide.",
+          "ideasClave": [
+            "La arquitectura es el conjunto de decisiones estructurales que pagan o cobran cada atributo de calidad.",
+            "Latencia y throughput son distintos: optimizar uno puede empeorar el otro.",
+            "Escalar horizontalmente exige repartir trabajo y estado; no es solo comprar más máquinas.",
+            "Todo trade-off se paga: redundancia vs consistencia, caché vs frescura, distribución vs complejidad operativa.",
+            "La estimación con supuestos declarados decide en minutos dónde está el problema real.",
+            "La arquitectura correcta es la más simple que cumple los requisitos con margen; la complejidad se pide con datos."
+          ],
+          "practica": {
+            "enunciado": "Escribe tu primer documento de diseño. Elige un sistema conocido y acotado (un acortador de URLs, un lector de RSS, una API de calificaciones) y redacta una página: requisitos funcionales en tres líneas, estimaciones con supuestos declarados (usuarios, peticiones por segundo en hora pico, almacenamiento a un año), un diagrama simple de componentes y tres decisiones con su trade-off explícito. Cierra con las dos preguntas que harías antes de escribir código.\n\n**Criterios de logro**\n\n- Las estimaciones muestran el cálculo, no solo el resultado, y cada supuesto queda escrito.\n- El diagrama distingue cliente, servicio y almacenamiento, con flechas etiquetadas por protocolo.\n- Cada decisión nombra qué se gana y qué se pierde.\n- El documento cabe en una página y otra persona puede leerlo sin preguntar.",
+            "pasos": [
+              "Elige el sistema y escribe sus requisitos en tres líneas.",
+              "Haz la estimación de espalda de sobre con supuestos declarados.",
+              "Dibuja el diagrama de componentes con los protocolos en las flechas.",
+              "Redacta tres decisiones con su trade-off y cierra con las preguntas abiertas.",
+              "Pásalo a otra persona y corrige lo que no se entienda a la primera."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer",
+              "provider": "Donne Martin",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY 4.0" },
+              "roles": ["summary"],
+              "entryPoints": "La sección «System design topics: start here»: performance vs scalability, latency vs throughput, availability patterns y la estimación back-of-the-envelope.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Incluye traducción comunitaria al español enlazada desde el repositorio.",
+              "idioma": "en",
+              "descripcion": "La guía abierta más usada para aprender diseño de sistemas; su sección inicial es exactamente este tema."
+            },
+            {
+              "titulo": "Designing Data-Intensive Applications",
+              "url": "https://dataintensive.net/",
+              "provider": "Martin Kleppmann (O'Reilly, 2017)",
+              "kind": "open-book",
+              "access": "paid",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Capítulo 1: Reliable, Scalable and Maintainable Applications.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Libro de pago: solo se enlaza como ampliación. Existe una 2.ª edición en early release según O'Reilly, no confirmada formalmente a 2026-12-04.",
+              "idioma": "en",
+              "descripcion": "Su capítulo inicial es el marco clásico de confiabilidad, escalabilidad y mantenibilidad que este tema resume."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-06-02-escalar-la-web",
+          "titulo": "Escalar la web: balanceo, CDN y caché",
+          "minutosEstimados": 90,
+          "resumen": "La arquitectura web a escala resuelve tres problemas con tres piezas. Primero: los servidores de aplicación deben ser **sin estado** (stateless). Si la sesión vive en la memoria del servidor, ese servidor es irremplazable; si el estado vive fuera (base de datos o almacén de sesiones), cualquier servidor puede atender cualquier petición, y agregar capacidad se vuelve mecánico. El **balanceador de carga** reparte las peticiones entre instancias sanas (con chequeos de salud que sacan de rotación a las que fallan), y existe en varios niveles, del hardware al DNS pasando por la capa de aplicación.\n\nSegundo: la mayoría del tráfico de una web popular no es contenido dinámico sino estático (imágenes, JavaScript, CSS, video). Una **CDN** (red de distribución de contenido) guarda esos archivos en cientos de puntos cercanos al usuario: baja la latencia para él y descarga a tu servidor de origen. Tercero: repetir cálculos caros es un desperdicio; la **caché de aplicación** (típicamente Redis o Memcached, en memoria) guarda el resultado de consultas o cómputos frecuentes con un tiempo de vida (TTL).\n\nLa parte difícil de toda caché no es guardar: es **invalidar**. Cuando el dato de atrás cambia, la copia vieja debe morir o expirar; las estrategias básicas son TTL (caduca sola y sirve para casi todo), escritura a través (write-through: al escribir se actualiza también la caché) y desalojo por espacio (LRU cuando la memoria llena). Y cuando la caché crece a muchas máquinas, el **hashing consistente** hace que agregar un nodo no remapee todas las llaves.\n\nEl orden mental al diagnosticar lentitud: mirar la caché antes de escalar servidores, porque el resultado más barato de todo el diseño es no hacer el trabajo otra vez.",
+          "ideasClave": [
+            "Servidores sin estado primero: es lo que hace trivial agregar o quitar instancias.",
+            "El balanceador reparte entre instancias sanas y saca de rotación las que fallan.",
+            "La CDN sirve lo estático desde el borde: baja latencia para el usuario y carga para tu origen.",
+            "Guardar en caché es lo fácil; invalidar a tiempo es lo difícil, y el TTL es la estrategia por defecto.",
+            "Antes de escalar servidores, mira si el trabajo repetido puede dejar de hacerse."
+          ],
+          "practica": {
+            "enunciado": "Agrega una capa de caché medible a tu API de tareas. Marca el endpoint de listado como caro (agrégale un cálculo artificial si hace falta), mídelo sin caché, agrégale caché en memoria con TTL de 30 segundos y vuelve a medir. Implementa la invalidación al crear o actualizar una tarea y compruébala. Termina con un informe que muestre los números y explique qué problema causaría que cada instancia guardara su propia caché en memoria.\n\n**Criterios de logro**\n\n- Las mediciones comparan latencia con y sin caché, en frío y en caliente.\n- Crear una tarea invalida la caché y la siguiente lista la incluye.\n- El TTL vence solo: pasados los 30 segundos, la respuesta vuelve a ser cálculo fresco.\n- El informe responde qué problema causa una caché en memoria por instancia.",
+            "pasos": [
+              "Mide el endpoint objetivo y deja la cifra base anotada.",
+              "Agrega la caché con TTL y mide de nuevo en frío y en caliente.",
+              "Implementa la invalidación en las escrituras y prueba el flujo completo.",
+              "Rompe a propósito la invalidación y observa el dato viejo para entender el riesgo.",
+              "Redacta el informe con las cifras y la respuesta a la pregunta de las dos instancias."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer",
+              "provider": "Donne Martin",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY 4.0" },
+              "roles": ["summary"],
+              "entryPoints": "Secciones «Load balancer», «CDN» y «Cache», con sus estrategias de invalidación y actualización.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Incluye traducción comunitaria al español enlazada desde el repositorio.",
+              "idioma": "en",
+              "descripcion": "Las tres piezas del tema (balanceo, CDN, caché) explicadas con diagramas y sus variantes."
+            },
+            {
+              "titulo": "System Design 101",
+              "url": "https://github.com/ByteByteGoHq/system-design-101",
+              "provider": "ByteByteGo (Alex Xu y equipo)",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-ND 4.0" },
+              "roles": ["depth"],
+              "entryPoints": "Sección «Real world case studies»: mira dónde aparece el CDN y el balanceo en arquitecturas reales como Netflix o Uber.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Por su licencia NC-ND se usa solo como referencia visual enlazada, nunca como base de texto propio.",
+              "idioma": "en",
+              "descripcion": "Colección de diagramas de diseño de sistemas; aquí sirve para ver las piezas del tema dentro de arquitecturas reales."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-06-03-datos-a-escala",
+          "titulo": "Datos a escala: réplicas, sharding y consistencia",
+          "minutosEstimados": 90,
+          "resumen": "Cuando una máquina ya no alcanza para los datos, hay dos palancas y conviene distinguirlas. **Replicación**: copias del mismo conjunto en varios nodos. El patrón estándar es líder-seguidor: el líder recibe escrituras y los seguidores se actualizan por detrás. Da lecturas rápidas y redundancia, pero introduce el **rezago de replicación** (replication lag): el seguidor puede responder con datos de hace segundos, y el usuario que escribe, recarga y no ve su dato acaba de experimentarlo. La solución típica es la regla de leer tus propias escrituras: lo que el usuario acaba de escribir se lee del líder.\n\n**Particionado** (sharding): trocear el conjunto por una llave y repartir los trozos entre nodos, para que las escrituras escalen. El costo se paga en las preguntas cruzadas: un join o una transacción que toca varios shards deja de ser una operación local, y si la llave de partición se elige mal, unos nodos se cocinan mientras otros se aburren (desbalance). Reequilibrar shards en vivo es de las operaciones más delicadas que existen.\n\nDe ahí el debate SQL vs NoSQL bien entendido: no es una religión sino dónde queda el punto de equilibrio. Un relacional particionado da transacciones fuertes dentro de un shard y complicaciones entre shards; un almacén NoSQL da escrituras distribuidas baratas y consistencia eventual como contrato.\n\nDebajo de todo está CAP: cuando la red se parte, un nodo no puede a la vez responder siempre (disponibilidad) y responder siempre con la verdad (consistencia). Los sistemas eligen por operación, y tú debes saber qué eligió el tuyo.",
+          "ideasClave": [
+            "Replicación es copiar el mismo dato para leer rápido y sobrevivir fallos; sharding es trocear el conjunto para escribir en paralelo.",
+            "El rezago de replicación es la causa del clásico «no veo lo que acabo de escribir».",
+            "La llave de sharding decide todo: mal elegida, desbalancea la carga y encarece las consultas cruzadas.",
+            "SQL vs NoSQL es elegir punto de equilibrio: transacciones fuertes por shard vs escrituras distribuidas con consistencia eventual.",
+            "CAP no permite ambas: si la red se parte, o respondes o respondes con la verdad; saber qué eligió tu sistema es parte del diseño."
+          ],
+          "practica": {
+            "enunciado": "Simula las dos palancas en tu máquina. Con Docker Compose levanta un PostgreSQL primario y una réplica en streaming (o dos procesos con copias sincronizadas por script); demuestra el rezago escribiendo en el primario y leyendo de la réplica de inmediato. Después, con un script, parte una tabla de un millón de pedidos en dos archivos SQLite por hash de la llave, y muestra una consulta que obliga a consultar ambos shards y su costo frente a la versión sin partir.\n\n**Criterios de logro**\n\n- El escenario con réplica corre con un solo comando y su README lo explica.\n- La demostración de rezago muestra una lectura vieja seguida de una lectura actualizada.\n- El sharding reparte las filas en dos partes casi iguales y muestra los conteos.\n- La consulta cruzada mide su costo y el informe explica por qué es más caro que en una sola base.",
+            "pasos": [
+              "Levanta el primario y la réplica con Docker Compose y verifica la sincronización.",
+              "Escribe en el primario y lee de la réplica para capturar el rezago.",
+              "Escribe el script de sharding por hash y verifica los conteos por shard.",
+              "Corre la consulta cruzada sobre ambos shards y mide su costo.",
+              "Redacta el informe: rezago observado, desbalance potencial y costo cruzado."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer",
+              "provider": "Donne Martin",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY 4.0" },
+              "roles": ["summary"],
+              "entryPoints": "Secciones «Databases» (replication, federation, sharding), «SQL vs NoSQL», «Consistency patterns» y «CAP theorem».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Incluye traducción comunitaria al español enlazada desde el repositorio.",
+              "idioma": "en",
+              "descripcion": "El resumen más citado de las palancas de escalado de datos, con diagramas de cada patrón."
+            },
+            {
+              "titulo": "Designing Data-Intensive Applications",
+              "url": "https://dataintensive.net/",
+              "provider": "Martin Kleppmann (O'Reilly, 2017)",
+              "kind": "open-book",
+              "access": "paid",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Capítulos 5 (Replication) y 6 (Partitioning); la consistencia profunda vive en el capítulo 9.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Libro de pago: solo se enlaza como ampliación. Existe una 2.ª edición en early release según O'Reilly, no confirmada formalmente a 2026-12-04.",
+              "idioma": "en",
+              "descripcion": "Los capítulos 5 y 6 son la explicación de referencia de replicación y particionado para quien quiera el fondo."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-06-04-colas-y-asincronia",
+          "titulo": "Trabajo asíncrono: colas y mensajería",
+          "minutosEstimados": 60,
+          "resumen": "Una petición HTTP debe responder rápido; si el trabajo que dispara tarda segundos (enviar correo, generar un PDF, procesar un video), ese trabajo no puede vivir dentro de la petición. La solución es la **asincronía con colas**: el servicio recibe la orden, la pone en una cola y responde enseguida (típicamente 202 Accepted con un identificador para consultar el resultado); un **consumidor** aparte toma el trabajo y lo hace con calma. El productor y el consumidor quedan desacoplados en el tiempo: el que ordena no necesita saber quién ejecuta ni cuándo, solo que la orden quedó registrada.\n\nLa cola también absorbe picos: si a las 12:00 llegan diez mil órdenes, la cola las guarda y los consumidores las procesan al ritmo que pueden; ese amortiguador es **contrapresión** (backpressure) de regalo. El precio son dos problemas nuevos. La entrega es **al menos una vez**: si el consumidor muere a mitad de trabajo, la orden se reintenta y puede ejecutarse dos veces, así que el consumidor debe ser **idempotente** (procesar dos veces la misma orden deja el mismo resultado que una). Y los fallos persistentes necesitan política: reintentos con espera creciente y una **cola de muertos** (dead-letter queue) donde las órdenes irrecuperables esperan revisión humana en vez de girar para siempre.\n\n```text\nPOST /reports   -> encola job-42          (respuesta inmediata: 202)\nworker: toma job-42 -> genera el PDF -> publica done(job-42)\nGET /reports/42 -> consulta el estado     (listo, con la URL del PDF)\n```\n\nHerramientas: desde colas ligeras sobre Redis hasta RabbitMQ o Kafka. La diferencia conceptual que importa: la cola borra el mensaje al consumirlo, mientras que el registro de eventos (el modelo de Kafka) lo conserva y cada consumidor lleva su propio puntero de lectura.",
+          "ideasClave": [
+            "El trabajo lento no vive en la petición: se encola, se responde 202 y un consumidor lo procesa aparte.",
+            "La cola desacopla en el tiempo y absorbe picos: contrapresión sin escribir código de más.",
+            "Con reintentos, la entrega es al menos una vez: el consumidor debe ser idempotente.",
+            "Los fallos persistentes van a la cola de muertos a esperar una persona, no a girar eternamente.",
+            "Cola borra al consumir; registro de eventos conserva y cada consumidor lee a su ritmo."
+          ],
+          "practica": {
+            "enunciado": "Agrega trabajo asíncrono a tu API: un endpoint que pida la generación de un informe (que tarde unos segundos; dormir cuenta como trabajo), que encole la orden y responda 202 con un identificador; un consumidor que procese las órdenes; y un endpoint de consulta de estado. Provoca fallos: una orden que siempre falla debe reintentarse con espera creciente y terminar en la cola de muertos. Usa una cola sobre Redis (BullMQ en Node o RQ en Python) o RabbitMQ en un contenedor.\n\n**Criterios de logro**\n\n- El endpoint responde 202 en menos de un segundo mientras el trabajo tarda varios.\n- La consulta de estado pasa de pendiente a listo y entrega el resultado.\n- La orden fatal reintentó al menos dos veces con espera creciente y terminó en la cola de muertos.\n- Procesar dos veces la misma orden deja el mismo efecto: la idempotencia queda demostrada.",
+            "pasos": [
+              "Instala y arranca el broker elegido (Redis o RabbitMQ) en tu máquina.",
+              "Cambia el endpoint para encolar y responder 202 con un identificador.",
+              "Escribe el consumidor y el endpoint de estado.",
+              "Agrega reintentos con espera creciente y la cola de muertos.",
+              "Demuestra la idempotencia: corre el consumidor dos veces sobre la misma orden."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer",
+              "provider": "Donne Martin",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY 4.0" },
+              "roles": ["summary"],
+              "entryPoints": "Sección «Asynchronism» (colas de tareas y su papel absorbiendo picos).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Incluye traducción comunitaria al español enlazada desde el repositorio.",
+              "idioma": "en",
+              "descripcion": "La sección de asincronismo de la guía: por qué encolar y qué problemas trae, en dos páginas."
+            },
+            {
+              "titulo": "Designing Data-Intensive Applications",
+              "url": "https://dataintensive.net/",
+              "provider": "Martin Kleppmann (O'Reilly, 2017)",
+              "kind": "open-book",
+              "access": "paid",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Capítulo 11: Stream Processing, incluida la comparación entre colas clásicas y el modelo de registro (Kafka).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Libro de pago: solo se enlaza como ampliación. Existe una 2.ª edición en early release según O'Reilly, no confirmada formalmente a 2026-12-04.",
+              "idioma": "en",
+              "descripcion": "El capítulo de flujo de eventos es la lectura de fondo sobre mensajería y su diferencia con una cola clásica."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-06-05-diseno-de-apis",
+          "titulo": "Diseñar APIs que sobreviven al cambio",
+          "minutosEstimados": 90,
+          "resumen": "Una API es un contrato entre tu sistema y clientes que no controlas: tu propio frontend futuro, terceros, scripts. Los contratos sobreviven por dos virtudes: **consistencia** (una vez que aprendo tu convención, puedo adivinar el resto) y **compatibilidad** (puedo mejorar sin romper a quien ya integra). Las guías de diseño de API de las grandes compañías no son burocracia: son años de errores convertidos en reglas.\n\nLas reglas que más se repiten. Diseña en recursos y sustantivos, con los métodos HTTP como vocabulario; no inventes verbos en las URLs (la acción estándar está en el método). Errores consistentes: código HTTP correcto y cuerpo con estructura fija (código de error, mensaje legible, detalles); el cliente no debería analizar texto libre para saber qué pasó. Listados con **paginación** siempre: offset simple para empezar, cursor para conjuntos grandes o cambiantes. Y para las operaciones largas, un patrón explícito: responder 202 con un recurso de estado, no una petición que se queda colgada.\n\nLa compatibilidad se reduce a una disciplina: se puede agregar (campos opcionales, endpoints nuevos), no se puede cambiar el sentido de lo existente (renombrar campos, reutilizar respuestas, endurecer validaciones). Cuando romper es inevitable, **versionado**: la versión en la URL (la forma `/v2/`) es la más simple y visible, y cada cambio que parte clientes merece anuncio y período de gracia.\n\n```json\n{\n  \"error\": {\n    \"code\": \"VALIDATION_ERROR\",\n    \"message\": \"El campo title es obligatorio.\",\n    \"field\": \"title\"\n  }\n}\n```\n\nLa prueba final del diseño: alguien que nunca vio tu API completa una tarea básica solo con la documentación, sin preguntarte nada.",
+          "ideasClave": [
+            "Una API es un contrato: su valor está en la consistencia de convenciones y la compatibilidad hacia atrás.",
+            "Recursos y sustantivos en las URLs; la acción vive en el método HTTP.",
+            "Errores con estructura fija: código de estado correcto más cuerpo predecible; nunca texto libre.",
+            "Agregar es compatible; renombrar, reutilizar o endurecer es romper: cuando rompas, versiona y avisa.",
+            "Paginación desde el primer endpoint de lista: sin ella, el endpoint que funciona se vuelve el que tumba el sistema.",
+            "La prueba de una API: alguien la usa completa solo con la documentación."
+          ],
+          "practica": {
+            "enunciado": "Audita tu propia API con una guía profesional. Toma la API de tareas que construiste en el módulo de desarrollo web y compárala contra las secciones de recursos, métodos, errores y paginación de las guías de Microsoft y de Google (ambas públicas). Lista cada desviación con la regla que la corrige, rediseña lo que haga falta y escribe el changelog hipotético de la versión 2 separando cambios compatibles de rompedores.\n\n**Criterios de logro**\n\n- La auditoría cita al menos cinco reglas concretas de las guías y cómo quedó tu API frente a cada una.\n- El rediseño incluye un formato de error unificado y paginación en el listado.\n- El changelog distingue claramente cambios compatibles de rompedores.\n- Un script con curl demuestra el formato de error y la paginación del rediseño.",
+            "pasos": [
+              "Lee las secciones de recursos, métodos y errores de las dos guías.",
+              "Audita tu API regla por regla y anota las desviaciones.",
+              "Rediseña el formato de error y agrega paginación al listado.",
+              "Escribe el changelog de la versión 2 marcando lo que rompe clientes.",
+              "Demuestra el resultado con un script de curl y guárdalo junto a la auditoría."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Microsoft REST API Guidelines",
+              "url": "https://github.com/microsoft/api-guidelines",
+              "provider": "Microsoft",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY 4.0" },
+              "roles": ["summary"],
+              "entryPoints": "Guidelines.md: las secciones de versioning, «Errors» y «Long Running Operations».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La guía con la que Microsoft unifica sus APIs a escala: errores, versionado y operaciones largas."
+            },
+            {
+              "titulo": "Google API Design Guide",
+              "url": "https://docs.cloud.google.com/apis/design",
+              "provider": "Google Cloud",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary"],
+              "entryPoints": "«Resource-Oriented Design», «Standard Methods» y «Design Patterns».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La contraparte de Google: diseño orientado a recursos y métodos estándar, el marco detrás de sus APIs de producto."
+            },
+            {
+              "titulo": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer",
+              "provider": "Donne Martin",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY 4.0" },
+              "roles": ["depth"],
+              "entryPoints": "Sección «Communication»: HTTP, REST vs RPC y cuándo conviene cada uno.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Incluye traducción comunitaria al español enlazada desde el repositorio.",
+              "idioma": "en",
+              "descripcion": "El repaso de estilos de comunicación (REST, RPC) que da contexto a las decisiones de diseño de la API."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

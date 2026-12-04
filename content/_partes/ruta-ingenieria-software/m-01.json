@@ -1,0 +1,353 @@
+{
+  "id": "ruta-ingenieria-software",
+  "nombre": "Ingeniería de Software",
+  "descripcion": "Para subir de nivel en el oficio, con o sin ML: herramientas, diseño y calidad de código, pruebas, desarrollo web, bases de datos, arquitectura de sistemas, sistemas operativos y redes, sistemas distribuidos, seguridad, cómputo paralelo y GPU, y diseño de software con IA.",
+  "publico": "Personas que ya programan y quieren las bases de ingeniería de software que enseñan las universidades de referencia.",
+  "requisitos": [
+    "Programar con soltura en algún lenguaje",
+    "Ganas de leer código y de construir sistemas completos"
+  ],
+  "modulos": [
+    {
+      "id": "modulo-isw-01-herramientas-y-oficio",
+      "nombre": "Herramientas y oficio",
+      "descripcion": "Trabajas como trabaja un ingeniero: la terminal y Git dejan de ser obstáculos, automatizas lo repetitivo, depuras con método en lugar de con suerte y dejas que las herramientas vigilen la calidad mecánica de tu código.",
+      "temas": [
+        {
+          "id": "tema-isw-01-01-shell-y-linea-de-comandos",
+          "titulo": "El shell: la herramienta principal",
+          "minutosEstimados": 90,
+          "resumen": "El shell es un programa que ejecuta otros programas escribiendo su nombre y argumentos. Su superpoder no es teclear rápido: es la composición. Casi todo lo instalado es un programa pequeño con una interfaz común (texto entra, texto sale), y puedes combinarlos como piezas. Un `grep` que filtra líneas se conecta con `sort` que ordena y con `uniq` que cuenta: juntos responden en una línea lo que a mano tomaría una tarde.\n\n```bash\n# Las 5 palabras más frecuentes de un texto, en una sola línea\ncat libro.txt | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z' '\\n' \\\n  | sort | uniq -c | sort -rn | head -5\n```\n\nEl modelo que hay que entender es chico. El shell expande variables como `$HOME`, busca cada comando en el `PATH`, guarda una historia que reutilizas con las flechas o con `Ctrl+R`, y permite pausar y reanudar tareas (`Ctrl+Z`, `bg`, `fg`).\n\nLas variables de entorno son la configuración que cada programa lee al arrancar; fijarlas en tus archivos de inicio (dotfiles) es la forma de que tu terminal se comporte como quieres en cualquier máquina.\n\nEl otro pilar es SSH, la puerta natural a servidores remotos: con claves y un archivo de configuración, conectarse a un servidor es un comando corto. La terminal sigue siendo además el terreno donde trabajan los asistentes de IA de código: si no la dominas, no puedes supervisar lo que hacen en ella.\n\nErrores típicos: aprender comandos de memoria sin entender el modelo (ante cualquier variación, quedas atascado); pegar comandos de internet sin saber qué hacen, en especial los que borran; y configurar cada máquina a mano en lugar de versionar tus dotfiles.",
+          "ideasClave": [
+            "El shell es una interfaz programable: programas pequeños con texto como interfaz común, combinables con tuberías.",
+            "El PATH decide qué programas puedes invocar; las variables de entorno son la configuración que cada programa lee.",
+            "La historia, el tabulador y Ctrl+R te hacen rápido; Ctrl+Z, bg y fg dejan tareas en segundo plano.",
+            "Los dotfiles versionados convierten la configuración de tu entorno en algo reproducible en cualquier máquina.",
+            "Copiar comandos sin entenderlos —en especial los que borran o sobrescriben— es la receta del desastre."
+          ],
+          "practica": {
+            "enunciado": "Responde tres preguntas sobre un repositorio de código real usando solo el shell, con una tubería por pregunta y sin abrir el explorador de archivos. Trabaja en tu terminal (macOS, Linux o WSL en Windows) o en un entorno gratuito con nivel libre como GitHub Codespaces.\n\nCriterios de logro:\n- Cada respuesta sale de una sola línea de comando con tuberías, no de inspección manual.\n- Guardas las tres líneas en un archivo `respuestas.sh` con un comentario por pregunta.\n- Explicas en un comentario qué hace cada etapa de cada tubería.\n- Ninguna línea usa sudo ni borra o sobrescribe nada.",
+            "pasos": [
+              "Elige un repositorio público pequeño que te interese y clónalo.",
+              "Escribe tres preguntas contables: cuántos archivos hay por extensión, cuántas líneas totales, cuál es el archivo más largo.",
+              "Responde cada una con una tubería y verifica el resultado contando a mano en un caso pequeño.",
+              "Guarda las líneas con comentarios en `respuestas.sh` y ejecútalo completo con `bash respuestas.sh`.",
+              "Anota un comando nuevo que hayas descubierto y para qué lo usarías mañana."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "The Missing Semester of Your CS Education (MIT)",
+              "url": "https://missing.csail.mit.edu/",
+              "provider": "MIT",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Lecciones «Course Overview + Introduction to the Shell» y «Command-line Environment» de la edición 2026, con ejercicios al final de cada lección.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El curso de MIT sobre las herramientas que la carrera no enseña; aquí, la base de shell y entorno de trabajo.",
+              "notes": "Clases en video y notas por lección; edición 2026."
+            },
+            {
+              "titulo": "Research Software Engineering with Python",
+              "url": "https://third-bit.com/py-rse/",
+              "provider": "Irving, Hertweck, Johnston, Ostblom, Wickham y Wilson (CRC Press)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY 4.0" },
+              "roles": ["practice"],
+              "entryPoints": "Capítulos 2 a 4: «The Basics of the Unix Shell», «Building Tools with the Unix Shell» y «Going Further with the Unix Shell».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Libro abierto con capítulos de shell graduados, para practicar de cero hasta herramientas propias."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-01-02-scripts-y-tuberias",
+          "titulo": "Automatizar: scripts y tuberías",
+          "minutosEstimados": 75,
+          "resumen": "Un script es un archivo con comandos de shell que se ejecutan en orden. La regla del oficio: si lo hiciste a mano dos veces, escribe el script en la tercera. La lógica es la de cualquier lenguaje —variables, condicionales, ciclos, funciones— y la materia prima es texto: cada herramienta filtra, transforma o combina líneas dentro de una tubería (pipe). Cada comando termina con un código de salida: cero si salió bien, otro número si falló. Verificarlo (`$?`) es la diferencia entre un script que falla en silencio y uno que avisa.\n\n```bash\n#!/bin/bash\nset -euo pipefail   # detener ante errores y variables sin definir\n# Renombra a minúsculas los .JPG de la carpeta actual\nfor archivo in *.JPG; do\n  [ -e \"$archivo\" ] || continue    # si no hay coincidencias, salir limpio\n  destino=\"$(echo \"$archivo\" | tr '[:upper:]' '[:lower:]')\"\n  mv -v \"$archivo\" \"$destino\"\ndone\n```\n\nSobre los errores: `set -e` detiene el script al primer fallo, `set -u` protege de variables mal escritas y `pipefail` hace que un fallo a mitad de una tubería no pase inadvertido. Las comillas alrededor de las variables evitan la trampa clásica: nombres con espacios.\n\nCuando el script crece, pasa argumentos (`$1`, `$2`), define funciones y sobre todo reconoce el límite. Para transformaciones rápidas de texto están `awk` y `sed`; pero si la lógica ya ocupa decenas de líneas con estructuras de datos serias, reescríbelo en Python u otro lenguaje real. Un buen script es corto, legible y seguro de ejecutar; si te da miedo correrlo, es una señal de diseño.\n\nErrores típicos: variables sin comillas que explotan con espacios, ignorar los códigos de salida y acumular scripts frágiles que solo funcionan en tu máquina.",
+          "ideasClave": [
+            "Si lo hiciste dos veces a mano, automatiza la tercera: un script es la memoria de un proceso.",
+            "Todo comando devuelve un código de salida: cero es éxito; ignorarlo es aceptar fallas en silencio.",
+            "set -e, set -u y pipefail convierten un script frágil en uno que falla rápido y lo dice.",
+            "Las comillas alrededor de las variables no son opcional: los espacios en los nombres son la trampa clásica.",
+            "El shell escala hasta cierto punto: si la lógica se complica, el siguiente paso es un lenguaje real como Python."
+          ],
+          "practica": {
+            "enunciado": "Escribe un script `resumen.sh` que reciba una carpeta como argumento y produzca un resumen del proyecto en texto plano: cuántos archivos y cuántas líneas hay por tipo, y la fecha de generación.\n\nCriterios de logro:\n- El script falla con un mensaje claro si no recibe argumento o la carpeta no existe.\n- Usa al menos una tubería de tres etapas y un ciclo.\n- Con `set -euo pipefail`, sobrevive a nombres de archivo con espacios.\n- El resumen es reproducible: correrlo dos veces da el mismo contenido, salvo la fecha.",
+            "pasos": [
+              "Crea una carpeta de prueba con archivos variados, incluido uno con espacios en el nombre.",
+              "Escribe la versión mínima: cuenta archivos y líneas y guarda el resultado en `resumen.txt`.",
+              "Agrega validación de argumentos y `set -euo pipefail`.",
+              "Prueba el script con un archivo con espacios y otro con acentos, y corrige lo que se rompa.",
+              "Versiona el script en Git con un commit por mejora."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "The Missing Semester of Your CS Education (MIT)",
+              "url": "https://missing.csail.mit.edu/",
+              "provider": "MIT",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Lección «Course Overview + Introduction to the Shell» (edición 2026) y, en «Special topics from previous years», «Data Wrangling».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Las notas de MIT sobre scripting y manipulación de datos desde la terminal, con ejercicios."
+            },
+            {
+              "titulo": "Research Software Engineering with Python",
+              "url": "https://third-bit.com/py-rse/",
+              "provider": "Irving, Hertweck, Johnston, Ostblom, Wickham y Wilson (CRC Press)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY 4.0" },
+              "roles": ["practice"],
+              "entryPoints": "Capítulos 3 y 4: «Building Tools with the Unix Shell» y «Going Further with the Unix Shell».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Capítulos abiertos que van de combinar herramientas a escribir scripts y filtros robustos."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-01-03-git-la-historia-del-codigo",
+          "titulo": "Git: la historia de tu código",
+          "minutosEstimados": 90,
+          "resumen": "Git es el sistema de control de versiones (VCS) estándar del oficio: registra la historia de tu proyecto como una secuencia de commits. La imagen correcta es la de fotografías, no la de diferencias: cada commit guarda el estado completo de todos los archivos, más quién, cuándo, por qué y un apuntador a su commit padre. Recuperar la versión de ayer es seguir esa cadena hacia atrás.\n\nTres zonas, un solo modelo. Editas en el directorio de trabajo; eliges qué entra en la próxima fotografía con `git add` (el staging o índice); y la tomas con `git commit`. Ese paso intermedio no es burocracia: te permite confirmar los cambios por partes coherentes, y es lo que hace posible «un commit = una idea».\n\n```bash\ngit status                 # qué cambió y qué está en escena\ngit add notas.md           # este archivo entra en el próximo commit\ngit commit -m 'Explica el criterio de inclusión de datos'\ngit log --oneline --graph  # la historia, una línea por commit\ngit diff HEAD~1            # qué cambió respecto al commit anterior\n```\n\nUna rama en Git no es una copia del proyecto: es solo un puntero móvil a un commit, así que crearla es gratis e instantáneo. `HEAD` marca dónde estás parado. Si algo sale mal, casi todo es recuperable: `git reflog` registra por dónde anduviste, y el manual oficial dedica una sección entera a deshacer cosas. El miedo a perder código viene de tratar los comandos como hechizos; entender el modelo (commits con padres, ramas como punteros) los vuelve predecibles.\n\nErrores típicos: commits gigantes que mezclan cinco ideas y ningún mensaje que las explique; mensajes del tipo «cambios varios»; y trabajar semanas sin commit, donde Git no puede ayudarte porque no hay historia que recuperar.",
+          "ideasClave": [
+            "Un commit es una fotografía completa del proyecto más un apuntador al padre; la historia es la cadena.",
+            "Directorio de trabajo, staging y commit: el índice permite partir el trabajo en commits coherentes.",
+            "Una rama es un puntero móvil a un commit, no una copia del código: crearla cuesta nada.",
+            "Lee la historia con log, diff y show antes de tocar: entender qué pasó es la mitad del trabajo.",
+            "Casi todo se recupera con reflog; lo que no se recupera es lo que nunca hiciste commit."
+          ],
+          "practica": {
+            "enunciado": "Reconstruye la historia de un proyecto pequeño con commits limpios. Toma cualquier código tuyo o de un tutorial y genera una historia nueva que explique cómo el proyecto podría haberse construido paso a paso.\n\nCriterios de logro:\n- Entre 5 y 8 commits, cada uno con un mensaje de una línea que diga qué cambia y por qué.\n- Ningún commit mezcla cambios de dos ideas distintas.\n- `git log --oneline --graph` muestra una historia legible.\n- El `git show` de cada commit muestra cambios que coinciden con su mensaje.",
+            "pasos": [
+              "Elige un proyecto pequeño (un script tuyo o de un tutorial) y ponlo en un repositorio nuevo.",
+              "Planifica en papel los 5 a 8 pasos con los que se podría haber construido.",
+              "Crea un commit por paso; si te equivocas, enmienda o deshaz con reset y sigue.",
+              "Revisa la historia con log --graph y verifica cada commit con git show.",
+              "Escribe en el README qué aprendiste del modelo de objetos de Git."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Pro Git, 2.ª edición (en español)",
+              "url": "https://git-scm.com/book/es/v2",
+              "provider": "Scott Chacon y Ben Straub (Apress; git-scm.com)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 3.0", "sourceUrl": "https://git-scm.com/book/es/v2" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Capítulo 1 «Sobre el Control de Versiones» y capítulo 2 «Fundamentos de Git».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "es",
+              "descripcion": "El libro oficial de Git, con traducción completa al español; la referencia para todo el tema."
+            },
+            {
+              "titulo": "The Missing Semester of Your CS Education (MIT)",
+              "url": "https://missing.csail.mit.edu/",
+              "provider": "MIT",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Lección «Version Control and Git» (edición 2026), con sus ejercicios.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La visión pragmática de MIT: Git como herramienta diaria, no como teoría."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-01-04-git-en-equipo",
+          "titulo": "Git en equipo: ramas, remotos y conflictos",
+          "minutosEstimados": 90,
+          "resumen": "Git es distribuido: cada clon de un repositorio es un repositorio completo, con toda la historia. Los remotos son los puntos de sincronización: `git fetch` trae la historia del remoto sin tocar tu trabajo, `git pull` trae e integra, `git push` envía tus commits. Las ramas con `origin/` delante son el estado de la última vez que hablaste con el remoto: escribir sobre ellas sin actualizar primero es la receta de las sorpresas.\n\nDos historias que modifican la misma línea no se pueden combinar solas: eso es un conflicto, y no es un error de Git sino dos decisiones que una persona debe reconciliar. El proceso es mecánico: Git marca el archivo con las dos versiones, tú eliges el texto final, haces `git add` y `git commit`. Lo difícil es decidir; lo temido es innecesario.\n\nSobre integrar ramas hay dos caminos. `git merge` crea un commit de fusión que preserva la historia tal como pasó. `git rebase` reescribe tus commits como si hubieran empezado sobre la punta más reciente: la historia queda lineal y legible, pero cambia los identificadores de tus commits. La regla de oro: rebase está bien para tus ramas locales o privadas; nunca reescribas la historia de una rama compartida que otros ya usan.\n\nEl flujo típico en equipo (GitHub, GitLab o similar) es la rama por tarea y la solicitud de cambios (pull request): creas una rama, la empujas, alguien la revisa y se integra. La disciplina que sostiene todo es chica: ramas de vida corta, commits chicos y `git pull` frecuente.\n\nErrores típicos: forzar el push (`--force`) sobre una rama compartida y borrar el trabajo de otros; ramas que viven semanas y acumulan conflictos; y «resolver» un conflicto aceptando una versión sin haber leído las dos.",
+          "ideasClave": [
+            "Git es distribuido: cada clon tiene la historia completa; los remotos solo sincronizan.",
+            "fetch trae, pull trae e integra, push envía: saber qué toca cada comando evita sorpresas.",
+            "Un conflicto no es un error: son dos decisiones que una persona debe reconciliar a mano.",
+            "Merge preserva la historia como pasó; rebase la reescribe para que quede lineal.",
+            "Rebase solo en ramas propias: nunca reescribas la historia de una rama que el equipo ya usa.",
+            "Ramas cortas, commits chicos y pull frecuente evitan los conflictos grandes."
+          ],
+          "practica": {
+            "enunciado": "Simula un trabajo en equipo en un repositorio propio, sin necesitar a nadie más: dos ramas que modifican el mismo archivo y un conflicto que resolverás a propósito.\n\nCriterios de logro:\n- Creas una rama `feature` desde `main`, haces cambios y los integras con merge.\n- Luego creas otra rama que modifica la misma línea del mismo archivo e intentas integrarla: el conflicto aparece.\n- Resuelves el conflicto a mano, conservando lo valioso de las dos versiones.\n- El historial final con `git log --graph` muestra claramente qué pasó.\n- Escribes tres líneas sobre cuándo usarías rebase y cuándo merge.",
+            "pasos": [
+              "Crea un repositorio con un archivo de texto de varias líneas y haz el commit inicial.",
+              "Abre la rama feature, edita la línea que tocarás también en main y haz merge a main.",
+              "Abre otra rama desde el commit anterior a ese merge y edita la misma línea de otra forma.",
+              "Intenta integrarla en main, observa el conflicto y resuélvelo a mano.",
+              "Repite el ejercicio con rebase en lugar de merge y compara los dos historiales."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Pro Git, 2.ª edición (en español)",
+              "url": "https://git-scm.com/book/es/v2",
+              "provider": "Scott Chacon y Ben Straub (Apress; git-scm.com)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 3.0", "sourceUrl": "https://git-scm.com/book/es/v2" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Capítulo 3 «Ramificaciones en Git»; capítulos 5 y 6: «Git en el Servidor» y «GitHub».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "es",
+              "descripcion": "Los capítulos sobre ramas, remotos y flujos de trabajo distribuidos en el libro oficial."
+            },
+            {
+              "titulo": "Research Software Engineering with Python",
+              "url": "https://third-bit.com/py-rse/",
+              "provider": "Irving, Hertweck, Johnston, Ostblom, Wickham y Wilson (CRC Press)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY 4.0" },
+              "roles": ["practice"],
+              "entryPoints": "Capítulos 6 a 8: «Using Git at the Command Line», «Going Further with Git» y «Working in Teams».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Git desde la terminal hasta el trabajo en equipo, con ejercicios de ramas y pull requests."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-01-05-depurar-y-perfilar",
+          "titulo": "Depurar y perfilar con método",
+          "minutosEstimados": 90,
+          "resumen": "Depurar no es adivinar: es el método científico en miniatura. El ciclo es siempre el mismo: reproducir el fallo de forma confiable, aislarlo en la menor cantidad de código posible, formular una hipótesis concreta («el índice llega vacío porque la consulta no encontró nada») y diseñar el experimento más barato que la confirme o la refute. Cada ciclo elimina la mitad del espacio de búsqueda; quien lee el código esperando «ver» el error salta el método y se pierde.\n\nLas herramientas existen para ejecutar ese ciclo rápido. El depurador (debugger) de tu editor pone breakpoints, ejecuta línea a línea y deja inspeccionar variables en el momento exacto del fallo. Los logs ordenados con niveles (debug, info, error) cuentan la historia previa, y son tu testigo cuando el bug solo aparece en producción. A veces un `print` bien puesto es el experimento más barato; el error es dejarlo ahí.\n\n```python\nimport logging\nlogging.basicConfig(level=logging.INFO)\nlog = logging.getLogger(__name__)\n\ndef procesar(filas):\n    log.info('procesar: %d filas recibidas', len(filas))\n    if not filas:\n        raise ValueError('sin filas que procesar')\n    ...\n```\n\nEl primo indispensable es el perfilador (profiler): mide dónde se va el tiempo o la memoria antes de optimizar. La regla tiene décadas de vigencia y sigue cierta: la intuición sobre qué es lento casi siempre está equivocada. Un profiler de muestreo pausa el programa cada cierto tiempo y mira dónde está; uno de instrumentación registra cada llamada. Perfila sobre una reproducción realista del problema, identifica las dos o tres funciones que dominan, y recién ahí decide si vale la pena tocarlas.\n\nErrores típicos: cambiar código al azar esperando que algo cambie; depurar síntomas en lugar de buscar la primera vez que el estado se corrompió; y optimizar sin medir, complicando el código por milisegundos que nadie nota.",
+          "ideasClave": [
+            "Depurar es experimentar: reproducir, aislar, hipótesis, experimento; adivinar no es depurar.",
+            "Un fallo reproducible y aislado está a mitad de camino de resuelto.",
+            "El depurador inspecciona el estado en el momento del fallo; los logs cuentan la historia completa.",
+            "Los mensajes de error que hoy ignoras son la pista que vas a necesitar mañana.",
+            "Perfilar antes de optimizar: la intuición sobre qué es lento casi siempre está equivocada."
+          ],
+          "practica": {
+            "enunciado": "Caza un bug real con el método completo. Toma un programa pequeño con un error a propósito (de un tutorial o escrito por ti: planta uno en código funcionando) y depúralo documentando el proceso como quien escribe un informe de laboratorio.\n\nCriterios de logro:\n- El bug se reproduce con un comando o secuencia exacta que quedó anotada.\n- Reduciste el caso a un ejemplo mínimo (un archivo, pocas líneas).\n- Documentas al menos tres hipótesis con el experimento que las confirmó o refutó.\n- La corrección final llega con una prueba que antes fallaba y ahora pasa.",
+            "pasos": [
+              "Consigue o planta un bug y anota el comando exacto que lo reproduce.",
+              "Recorta el caso hasta el ejemplo mínimo que aún falla.",
+              "Ejecuta tres ciclos de hipótesis-experimento, anotando qué probaste y qué resultado obtuviste.",
+              "Corrige y escribe primero la prueba que reproduce el fallo, luego la corrección.",
+              "Si el programa es lento, perfílalo y anota las dos funciones que dominan el tiempo."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "The Missing Semester of Your CS Education (MIT)",
+              "url": "https://missing.csail.mit.edu/",
+              "provider": "MIT",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Lección «Debugging and Profiling» (edición 2026), con sus ejercicios.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Depuración con método, logging, profilers y las herramientas reales de la terminal."
+            },
+            {
+              "titulo": "Software Design by Example (edición Python)",
+              "url": "https://third-bit.com/sdxpy/",
+              "provider": "Greg Wilson",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC 4.0", "sourceUrl": "https://third-bit.com/sdxpy/license/" },
+              "roles": ["practice"],
+              "entryPoints": "Capítulo 26, «A Debugger»: construir un depurador para entender cómo funciona por dentro.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Libro abierto que construye herramientas reales paso a paso; aquí, un depurador propio en Python."
+            },
+            {
+              "titulo": "Pro Git, 2.ª edición (en español)",
+              "url": "https://git-scm.com/book/es/v2",
+              "provider": "Scott Chacon y Ben Straub (Apress; git-scm.com)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 3.0", "sourceUrl": "https://git-scm.com/book/es/v2" },
+              "roles": ["depth"],
+              "entryPoints": "Sección 7.10 «Haciendo debug con Git»: bisect para encontrar el commit que introdujo un fallo.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "es",
+              "descripcion": "Cómo usa Git el historial para depurar: bisect y blame, el complemento histórico del depurador."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-01-06-calidad-automatica",
+          "titulo": "Calidad automática: linters, formateadores y hooks",
+          "minutosEstimados": 75,
+          "resumen": "Parte de la calidad del código se puede dejar en manos de programas, y hacerlo libera a las personas para discutir lo que sí importa. El formateador (formatter) reescribe el código con un estilo único y automático: termina las discusiones sobre espacios, comillas o saltos de línea, porque nadie revisa eso a mano. El linter analiza el código sin ejecutarlo (análisis estático) y marca sospechas reales: variables sin usar, comparaciones que siempre dan falso, recursos que se abren sin cerrarse.\n\n```bash\n# El formato y el chequeo viven en un solo comando del proyecto\nruff format .    # el formateador arregla el estilo\nruff check .     # el linter marca las sospechas reales\n```\n\nLa tercera pieza son los hooks de Git: pequeños scripts que se ejecutan en puntos conocidos del flujo, como el pre-commit antes de cada commit. Ahí viven el formateador, el linter y los tests rápidos, de modo que lo que entra a tu historia ya pasó el filtro.\n\nEl límite también hay que saberlo: un linter encuentra clases de errores mecánicos, no errores de diseño; código que pasa todos los chequeos puede estar mal pensado. Y las reglas se desactivan con criterio: una excepción puntual con un comentario que explica por qué, no un archivo de configuración lleno de excepciones permanentes. Si el equipo desactiva la mitad de las reglas, la configuración está discutiendo con la realidad.\n\nErrores típicos: debatir estilo a mano lo que un formateador decide solo; ignorar las advertencias del linter hasta que se vuelven ruido de fondo; e instalar los chequeos solo en tu máquina, cuando además deberían correr en la integración continua (se ven en el módulo de pruebas) para no depender de la memoria de cada persona.",
+          "ideasClave": [
+            "El formateador termina las discusiones de estilo: el formato es automático o no es.",
+            "El linter analiza sin ejecutar y encuentra sospechas mecánicas; no encuentra errores de diseño.",
+            "Los hooks de Git ejecutan el chequeo en cada commit: lo que entra a la historia ya pasó el filtro.",
+            "Una regla se desactiva con criterio y con un comentario, no con un archivo lleno de excepciones.",
+            "Los chequeos locales no bastan: la integración continua los aplica a todos, sin depender de la memoria."
+          ],
+          "practica": {
+            "enunciado": "Instala el trío de calidad en un proyecto propio o de un tutorial: formateador, linter y hook de pre-commit, y deja el proyecto pasando en limpio.\n\nCriterios de logro:\n- Un solo comando formatea y chequea todo el proyecto sin errores.\n- El hook corre en cada commit y bloquea si el chequeo falla (verifícalo provocando un error).\n- Corregiste al menos tres advertencias del linter y entiendes cada una.\n- Toda excepción que dejaste lleva un comentario que explica por qué.",
+            "pasos": [
+              "Elige un proyecto pequeño tuyo o clona uno de un tutorial.",
+              "Instala el formateador y el linter de tu lenguaje y corre el formateador completo.",
+              "Lee las advertencias del linter una por una y corrige las que tienen sentido.",
+              "Configura el hook de pre-commit y prueba que bloquea commits con errores.",
+              "Escribe en el README cómo ejecutar los chequeos y qué cubren."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "The Missing Semester of Your CS Education (MIT)",
+              "url": "https://missing.csail.mit.edu/",
+              "provider": "MIT",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Lección «Code Quality» (edición 2026): linters, formateadores y su lugar en el flujo de trabajo.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La lección de calidad automática del curso de MIT, con ejercicios sobre linters y formato."
+            },
+            {
+              "titulo": "Pro Git, 2.ª edición (en español)",
+              "url": "https://git-scm.com/book/es/v2",
+              "provider": "Scott Chacon y Ben Straub (Apress; git-scm.com)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 3.0", "sourceUrl": "https://git-scm.com/book/es/v2" },
+              "roles": ["practice", "depth"],
+              "entryPoints": "Capítulo 8, sección «Puntos de enganche en Git» (hooks).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "es",
+              "descripcion": "El mecanismo de hooks de Git, donde viven los chequeos automáticos de cada commit."
+            },
+            {
+              "titulo": "Software Design by Example (edición Python)",
+              "url": "https://third-bit.com/sdxpy/",
+              "provider": "Greg Wilson",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC 4.0", "sourceUrl": "https://third-bit.com/sdxpy/license/" },
+              "roles": ["practice"],
+              "entryPoints": "Capítulo 13, «A Code Linter»: construir un linter para entender qué verifica realmente.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Construir un linter propio, la mejor forma de entender qué puede y qué no puede verificar un chequeo automático."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

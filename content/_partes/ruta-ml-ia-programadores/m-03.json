@@ -1,0 +1,436 @@
+{
+  "id": "ruta-ml-ia-programadores",
+  "nombre": "ML e IA para programadores",
+  "descripcion": "De «sé programar» a «construyo y pongo en producción un sistema con machine learning»: intuiciones, matemáticas justas, ML clásico, deep learning desde el código, modelos de lenguaje, aplicaciones con LLMs, agentes y puesta en producción.",
+  "publico": "Personas que ya programan en algún lenguaje y quieren trabajar con machine learning e IA; los ejemplos usan Python.",
+  "requisitos": [
+    "Programar con soltura en algún lenguaje (idealmente Python básico)",
+    "Matemáticas de secundaria: álgebra y funciones; el resto se aprende en la ruta"
+  ],
+  "modulos": [
+    {
+      "id": "modulo-mlia-03-matematicas-justas-y-necesarias",
+      "nombre": "Matemáticas justas y necesarias",
+      "descripcion": "Las piezas de matemática que usan los cursos de ML: álgebra lineal, derivadas y gradiente, probabilidad, distribuciones y estimación. Al terminar puedes leer las fórmulas de un curso de ML sin quedarte atascado y sabes para qué se usa cada una en un modelo real.",
+      "temas": [
+        {
+          "id": "tema-mlia-03-01-vectores-matrices-y-transformaciones",
+          "titulo": "Vectores, matrices y transformaciones",
+          "minutosEstimados": 315,
+          "resumen": "El álgebra lineal es el idioma en que está escrito el machine learning: un dataset es una matriz, un modelo es casi siempre una cadena de multiplicaciones de matrices, y cada predicción es un vector que entra y otro que sale.\n\nUn vector es una lista ordenada de números, y conviene verlo dos veces: como flecha en un espacio (dirección y longitud) y como registro de datos (una fila de tu tabla: edad, salario, clicks). El producto punto entre dos vectores, `u·v = u1*v1 + u2*v2 + ...`, mide cuánto apuntan en la misma dirección; en ML es la medida base de similitud, y los embeddings de texto y de recomendadores viven de él.\n\nUna matriz es dos cosas a la vez: un bloque de datos (filas = ejemplos, columnas = variables) y una transformación: si la multiplicas por un vector, lo mueve en el espacio (lo rota, lo estira, lo proyecta). La multiplicación de matrices es componer transformaciones, y por eso el orden importa. Cuando leas que una capa de una red neuronal «aplica W más una no linealidad», W es exactamente eso: una matriz que dobla la dimensión que le toca.\n\nTres piezas que usarás todo el tiempo: la norma (la longitud de un vector, para medir errores y penalizar modelos), la matriz identidad y su inversa (deshacer una transformación; en la práctica casi nunca se calcula la inversa explícitamente, se resuelve un sistema) y los eigenvectors (direcciones que la matriz no rota, solo estira: la base del PCA que verás más adelante).\n\n```python\nimport numpy as np\n\nX = np.array([[18.0, 70.0], [35.0, 82.0], [52.0, 90.0]])  # 3 ejemplos, 2 variables\nw = np.array([0.3, 0.7])                                  # pesos de un modelo\npredicciones = X @ w        # producto matriz-vector: una salida por ejemplo\nu, v = X[0], X[1]\nsimilitud = u @ v / (np.linalg.norm(u) * np.linalg.norm(v))  # coseno entre -1 y 1\n```\n\nErrores típicos: las shapes que no cuadran (para multiplicar A por B, las columnas de A deben igualar las filas de B) y confundir la multiplicación elemento a elemento (`*` en NumPy) con la de matrices (`@`). Si un error de shapes aparece a mitad de entrenamiento, casi siempre hay una matriz transpuesta donde no debía estar.",
+          "ideasClave": [
+            "Un dataset es una matriz (filas = ejemplos, columnas = variables); un modelo aprende matrices que transforman entradas en salidas.",
+            "El producto punto mide alineación entre vectores: es la similitud que usan embeddings y recomendadores.",
+            "Multiplicar matrices es componer transformaciones; el orden importa y las shapes delatan el error.",
+            "La norma mide longitud (errores y regularización); los eigenvectors son direcciones que una matriz solo estira (base de PCA).",
+            "En NumPy, `@` es multiplicación de matrices y `*` es elemento a elemento: confundirlas es el bug clásico."
+          ],
+          "practica": {
+            "enunciado": "Implementa en un notebook de NumPy un mini «modelo» lineal sin librerías de ML: representa 5 ejemplos con 3 variables como matriz X, inventa un vector de pesos w y un sesgo b, calcula las predicciones con una multiplicación de matrices y la similitud coseno entre pares de ejemplos. Después construye una matriz de transformación que multiplique por 2 cada componente y comprueba su efecto sobre un vector conocido.\n\n**Criterios de logro**\n- `X @ w + b` produce 5 predicciones y las shapes cuadran sin errores.\n- La similitud coseno de cada ejemplo consigo mismo da 1 y la de dos filas distintas da otro valor distinto.\n- Explicas en un comentario qué le hace tu matriz de transformación a un vector dado.\n- El notebook corre de principio a fin con «Run all» sin intervención.",
+            "pasos": [
+              "Crea un notebook en Colab o en local con NumPy disponible.",
+              "Construye la matriz X (5 filas, 3 columnas), el vector w de 3 componentes y el sesgo b; calcula las predicciones.",
+              "Escribe una función de similitud coseno y evalúala sobre todos los pares de filas de X.",
+              "Construye la matriz que multiplica por 2 y verifícala sobre un vector conocido.",
+              "Anota en comentarios qué transformación aplica cada matriz que usaste."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "3Blue1Brown — Essence of Linear Algebra",
+              "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
+              "provider": "Grant Sanderson (3Blue1Brown)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary"],
+              "entryPoints": "Capítulos 1 a 4 (vectores, combinaciones lineales, transformaciones lineales y multiplicación de matrices) y el capítulo de eigenvectors y eigenvalues.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Serie visual que construye la intuición geométrica del álgebra lineal antes de la formalidad: mira primero, lee después."
+            },
+            {
+              "titulo": "Interactive Linear Algebra",
+              "url": "https://textbooks.math.gatech.edu/ila/",
+              "provider": "Georgia Institute of Technology (Margalit y Rabinoff)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "GFDL-1.3", "sourceUrl": "https://textbooks.math.gatech.edu/ila/appendix-gfdl.html" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Capítulo 3 (transformaciones lineales y álgebra matricial) y capítulo 5 (eigenvalues y eigenvectors), con los ejercicios de cada sección.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Libro interactivo oficial de Georgia Tech, con figuras manipulables y ejercicios resueltos: la lectura formal que acompaña las intuiciones."
+            },
+            {
+              "titulo": "Mathematics for Machine Learning",
+              "url": "https://mml-book.github.io/",
+              "provider": "Deisenroth, Faisal y Ong (Cambridge University Press)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Capítulos 2 a 4 (álgebra lineal, geometría analítica y descomposiciones de matrices).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El libro estándar de matemáticas para ML: aquí está la versión rigurosa de todo este tema, con notebooks de acompañamiento."
+            },
+            {
+              "titulo": "Dive into Deep Learning (d2l.ai)",
+              "url": "https://d2l.ai/",
+              "provider": "Zhang, Lipton, Li y Smola",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0", "sourceUrl": "https://d2l.ai/" },
+              "roles": ["practice"],
+              "entryPoints": "Apéndice «Mathematics for Deep Learning»: sección de álgebra lineal con notebooks ejecutables.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Texto CC BY-SA 4.0 y código bajo licencia MIT modificada, según declara el propio sitio.",
+              "idioma": "en",
+              "descripcion": "Libro abierto con notebooks ejecutables: practica álgebra lineal en código real, ya pensando en deep learning."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-03-02-derivadas-y-gradiente",
+          "titulo": "Derivadas y gradiente",
+          "minutosEstimados": 315,
+          "resumen": "Una derivada responde una pregunta local: si muevo la entrada un poquito, ¿cuánto y hacia dónde cambia la salida? Geométricamente es la pendiente de la recta que mejor pega a la curva en ese punto. No hace falta memorizar la lista de reglas de derivación; hacen falta dos ideas: la definición como cociente de incrementos cuando el incremento tiende a cero, y la regla de la cadena: si tu función es una cadena de pasos, la derivada total es el producto de las derivadas de cada eslabón.\n\nEn ML la salida ya no es un número: la función de pérdida depende de miles o millones de parámetros. La versión a varias variables de la derivada son las derivadas parciales (una por parámetro, con los demás fijos), y el gradiente es el vector que las junta. La propiedad clave: el gradiente apunta hacia donde la función crece más rápido; el opuesto al gradiente es la bajada más pronunciada. De ahí sale el descenso de gradiente, el motor que entrena casi todo en ML:\n\n```python\n# un paso de descenso de gradiente sobre la pérdida de una recta\nfor _ in range(pasos):\n    grad = 2 * (X.T @ (X @ w + b - y)) / len(y)  # derivada del MSE respecto a w\n    w = w - tasa * grad   # un pasito cuesta abajo\n```\n\nLa regla de la cadena aplicada a millones de eslabones, de manera organizada, es la backpropagation que entrenará redes neuronales más adelante: calcular el gradiente de la pérdida respecto de cada parámetro, capa por capa hacia atrás.\n\nErrores típicos: creer que el gradiente da el mínimo (solo da la dirección local del descenso), usar una tasa de aprendizaje grande que hace la pérdida rebotar, y confundir la derivada respecto de los datos (no sirve para entrenar) con la derivada respecto de los parámetros (la que necesitas). En la práctica nadie calcula estos gradientes a mano: las librerías los derivan automáticamente (autodiff), pero saber qué están calculando es la diferencia entre entrenar a ciegas y poder depurar.",
+          "ideasClave": [
+            "La derivada mide sensibilidad local: cuánto cambia la salida por un cambio pequeño de la entrada.",
+            "El gradiente junta todas las derivadas parciales y apunta hacia donde la función sube más rápido; entrenar es caminar en dirección opuesta.",
+            "La regla de la cadena compone las derivadas de una cadena de pasos; aplicada a una red entera es la backpropagation.",
+            "La tasa de aprendizaje escala el paso: muy grande rebota, muy pequeña se arrastra.",
+            "El autodiff de PyTorch o JAX calcula estos gradientes por ti; saber qué calcula te permite depurar cuando un modelo no aprende."
+          ],
+          "practica": {
+            "enunciado": "Comprueba numéricamente lo que la teoría promete: implementa el gradiente numérico de una función de pérdida (el MSE de una recta sobre datos sintéticos) con diferencias finitas, calcula el gradiente analítico y compara ambos componente por componente. Después entrena la recta con descenso de gradiente y grafica la pérdida por paso.\n\n**Criterios de logro**\n- El gradiente numérico y el analítico coinciden en cada componente con error relativo menor a 0.0001.\n- La curva de pérdida baja de manera monótona con una tasa razonable.\n- Con una tasa 100 veces mayor, documentas el rebote o la divergencia que aparece.\n- Tu recta final tiene parámetros cercanos a los que generaron los datos.",
+            "pasos": [
+              "Genera datos sintéticos con una recta conocida más ruido gaussiano pequeño.",
+              "Escribe la pérdida MSE y su gradiente analítico respecto de w y de b.",
+              "Escribe la versión numérica con diferencias finitas y compara los dos gradientes.",
+              "Entrena con descenso de gradiente y grafica la pérdida por iteración.",
+              "Repite con una tasa grande y describe lo que observas."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "3Blue1Brown — Essence of Calculus",
+              "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDMsr9K-rj53DwVRMYO3t5Yr",
+              "provider": "Grant Sanderson (3Blue1Brown)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary"],
+              "entryPoints": "Capítulo 1 («The essence of calculus»), el de «Derivatives, chains, vectors» y el de aproximaciones de Taylor.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Serie visual para ganar intuición de derivadas y de la regla de la cadena antes de las fórmulas."
+            },
+            {
+              "titulo": "Mathematics for Machine Learning",
+              "url": "https://mml-book.github.io/",
+              "provider": "Deisenroth, Faisal y Ong (Cambridge University Press)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Capítulos 5 y 7 (cálculo vectorial y optimización continua).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La versión rigurosa: derivadas en varias variables y por qué el descenso de gradiente funciona."
+            },
+            {
+              "titulo": "Dive into Deep Learning (d2l.ai)",
+              "url": "https://d2l.ai/",
+              "provider": "Zhang, Lipton, Li y Smola",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0", "sourceUrl": "https://d2l.ai/" },
+              "roles": ["practice"],
+              "entryPoints": "Apéndice «Mathematics for Deep Learning»: secciones de derivadas y cálculo, y los notebooks de autodiff.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Texto CC BY-SA 4.0 y código bajo licencia MIT modificada, según declara el propio sitio.",
+              "idioma": "en",
+              "descripcion": "Notebooks ejecutables para calcular y verificar gradientes en código, con autodiff incluido."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-03-03-probabilidad-y-variables-aleatorias",
+          "titulo": "Probabilidad y variables aleatorias",
+          "minutosEstimados": 315,
+          "resumen": "La probabilidad es el lenguaje con el que los modelos expresan incertidumbre: no «este correo es spam», sino «este correo es spam con probabilidad 0.97». La mecánica es simple: un experimento tiene resultados posibles; un evento es un conjunto de resultados; la probabilidad es una masa entre 0 y 1 repartida sobre los resultados. Si los eventos no pueden ocurrir a la vez, sus probabilidades se suman; para que ocurran juntos se multiplica en cadena: P(A y B) = P(A) * P(B dado A).\n\nEsa segunda forma abre la probabilidad condicional y el teorema de Bayes: la receta para actualizar una creencia cuando llega evidencia nueva (posterior = verosimilitud * prior). En un filtro de spam, Bayes convierte la frecuencia de una palabra en correos spam en una probabilidad posterior sobre el correo entero.\n\nUna variable aleatoria (random variable) es una función que convierte cada resultado en un número: 1 si hubo clic, el monto de una venta. Su distribución describe cuánta masa cae en cada valor: para una discreta, la probabilidad de cada valor; para una continua, una densidad, donde la probabilidad de un valor puntual es cero y la de un intervalo es el área bajo la curva. Dos resúmenes numéricos hacen casi todo el trabajo: la esperanza (el promedio ponderado por probabilidad) y la varianza (cuánto se dispersa alrededor).\n\nErrores típicos: leer P(A dado B) como si fuera simétrica (la probabilidad de enfermedad dado el test no es la del test dado la enfermedad: la falacia del fiscal es exactamente eso), sumar probabilidades de eventos que se traslapan, y confundir frecuencia observada con probabilidad: con pocas muestras la frecuencia baila, y la ley de los grandes números explica cuándo se estabiliza.",
+          "ideasClave": [
+            "La probabilidad reparte una masa de 0 a 1 sobre los resultados; eventos excluyentes se suman, eventos encadenados se multiplican condicionalmente.",
+            "Bayes actualiza creencias: posterior = verosimilitud * prior; es el mecanismo detrás de filtros de spam y diagnósticos.",
+            "Una variable aleatoria convierte resultados en números; su distribución dice cuánta masa cae en cada valor.",
+            "Esperanza y varianza resumen la distribución en dos números: centro y dispersión.",
+            "P(A dado B) no es P(B dado A): invertir el condicional es el error más caro al interpretar métricas de modelos."
+          ],
+          "practica": {
+            "enunciado": "Verifica con simulaciones lo que después calcularás a mano: en un notebook de Python, estima por Monte Carlo la probabilidad de sacar una suma par al tirar dos dados, la de que en un grupo de 23 personas dos cumplan años el mismo día, y aplica Bayes a un test con sensibilidad 0.99, tasa de falsos positivos 0.05 y una condición con prevalencia del 1%.\n\n**Criterios de logro**\n- La frecuencia simulada de «suma par con dos dados» converge a 0.5 al crecer las tiradas.\n- La simulación de cumpleaños repite el resultado clásico: más del 50% de los grupos de 23 tienen coincidencia.\n- El cálculo de Bayes da una probabilidad posterior cercana a 16.7% y la simulación la confirma.\n- Graficas el error de la simulación contra el número de tiradas y ves cómo decrece.",
+            "pasos": [
+              "Escribe funciones que simulan los tres experimentos con la librería random o NumPy.",
+              "Estima cada probabilidad con 100, 1,000 y 100,000 repeticiones y tabula los resultados.",
+              "Calcula a mano las tres probabilidades exactas y compáralas con las simuladas.",
+              "Grafica el error absoluto de la simulación contra el número de repeticiones."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "MIT RES.6-012 Introduction to Probability",
+              "url": "https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/",
+              "provider": "MIT OpenCourseWare",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 4.0", "sourceUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "La parte «The fundamentals»: modelos de probabilidad, probabilidad condicional y variables aleatorias discretas.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El curso de probabilidad de referencia del MIT, en lecciones cortas de video con problemas resueltos."
+            },
+            {
+              "titulo": "Seeing Theory",
+              "url": "https://seeing-theory.brown.edu/",
+              "provider": "Brown University",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "Apache-2.0", "sourceUrl": "https://github.com/seeingtheory/Seeing-Theory" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Capítulos «Basic Probability» y «Compound Probability» con sus visualizaciones interactivas.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "El sitio permite cambiar a español con el selector de idioma; la licencia Apache-2.0 está declarada en el repositorio oficial.",
+              "idioma": "en",
+              "descripcion": "Visualizaciones interactivas de Brown University (con versión en español en el propio sitio) para ver la probabilidad moverse."
+            },
+            {
+              "titulo": "Mathematics for Machine Learning",
+              "url": "https://mml-book.github.io/",
+              "provider": "Deisenroth, Faisal y Ong (Cambridge University Press)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Capítulo 6 (probabilidad y distribuciones): probabilidad condicional, Bayes y variables aleatorias.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La formalización de probabilidad pensada para ML, sin derivaciones que no se usan después."
+            },
+            {
+              "titulo": "Dive into Deep Learning (d2l.ai)",
+              "url": "https://d2l.ai/",
+              "provider": "Zhang, Lipton, Li y Smola",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0", "sourceUrl": "https://d2l.ai/" },
+              "roles": ["practice"],
+              "entryPoints": "Apéndice «Mathematics for Deep Learning»: sección de probabilidad y estadística con notebooks.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Texto CC BY-SA 4.0 y código bajo licencia MIT modificada, según declara el propio sitio.",
+              "idioma": "en",
+              "descripcion": "Practica probabilidad en código: simulaciones y muestreos ejecutables dentro del contexto de ML."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-03-04-distribuciones",
+          "titulo": "Distribuciones",
+          "minutosEstimados": 255,
+          "resumen": "Una distribución es el patrón de una variable aleatoria: la forma que toma su masa de probabilidad. Cuatro cubren casi todo el ML de entrada. Bernoulli y binomial: un intento con dos salidas y la suma de intentos (¿cuántos clicks en n impresiones?). Uniforme: la masa repartida por igual, la distribución del «no sé nada», la que usan los inicializadores de pesos. Poisson: cuántos eventos llegan por intervalo cuando ocurren a tasa constante (mensajes por minuto, errores por semana). Y la gaussiana o normal: la campana simétrica definida por su media y su varianza, famosa porque aparece sola: cuando sumas muchos efectos pequeños e independientes, el resultado tiende a una gaussiana aunque cada uno no lo sea. Ese teorema (el central del límite) explica por qué el ruido se modela gaussiano, por qué los promedios de muestras forman campanas y por qué se puede acotar el error de una estimación.\n\nHay dos gráficos para una misma variable: la densidad o función de masa (la forma instantánea) y la acumulada o CDF (la masa acumulada hasta cierto punto; la más útil para responder «¿qué tan raro es este valor?»).\n\nEn ML las distribuciones están en todas partes: en los supuestos de los errores de una regresión, en la inicialización de pesos, en el ruido de las simulaciones y en el muestreo de datos. Errores típicos: creer que la z-score vuelve gaussiana una variable que no lo es (la centra y la escala, nada más), y confundir la distribución de los datos con la del estadístico que calculas sobre muestras: una media de datos exponenciales es casi gaussiana con muestras grandes, aunque los datos no lo sean.",
+          "ideasClave": [
+            "Bernoulli/binomial, uniforme, Poisson y gaussiana: cuatro distribuciones cubren la mayor parte del ML de entrada.",
+            "La gaussiana aparece sola gracias al teorema central del límite: sumar muchos efectos pequeños produce campanas.",
+            "La PDF o PMF describe la forma; la CDF responde «¿qué tan raro es este valor?» sin pelearse con densidades.",
+            "La z-score centra y escala, pero no vuelve gaussiana una variable que no lo es.",
+            "Distingue la distribución de los datos de la de un estadístico sobre muestras: el teorema central del límite conecta las dos."
+          ],
+          "practica": {
+            "enunciado": "Construye una galería de distribuciones: genera muestras grandes de una Bernoulli, una binomial, una Poisson, una exponencial y una normal con NumPy o SciPy, grafica sus histogramas junto a la forma teórica, y demuestra el teorema central del límite promediando muestras de una exponencial.\n\n**Criterios de logro**\n- Cada histograma de muestras se superpone razonablemente a su densidad o masa teórica.\n- Promediando grupos de tamaño 2, 10 y 100, los histogramas de la media exponencial se van volviendo cada vez más parecidos a una campana.\n- La media y la desviación empíricas de cada muestra coinciden con los valores teóricos de su distribución.\n- Cada distribución lleva una línea de texto con un caso real donde la usarías.",
+            "pasos": [
+              "Elige los parámetros de cada distribución y genera 100,000 muestras de cada una.",
+              "Grafica histograma y forma teórica superpuestos para cada distribución.",
+              "Promedia grupos de n exponenciales con n de 2, 10 y 100, y grafica los histogramas de esas medias.",
+              "Verifica media y desviación empíricas contra las teóricas.",
+              "Escribe el caso de uso real junto a cada distribución."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Seeing Theory",
+              "url": "https://seeing-theory.brown.edu/",
+              "provider": "Brown University",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "Apache-2.0", "sourceUrl": "https://github.com/seeingtheory/Seeing-Theory" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Capítulo «Probability Distributions», con las visualizaciones de distribuciones y del teorema central del límite.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "El sitio permite cambiar a español con el selector de idioma; la licencia Apache-2.0 está declarada en el repositorio oficial.",
+              "idioma": "en",
+              "descripcion": "Manipula las distribuciones con las manos: verlas moverse vale más que tres páginas de fórmulas."
+            },
+            {
+              "titulo": "18.600 Probability and Random Variables (MIT)",
+              "url": "https://ocw.mit.edu/courses/18-600-probability-and-random-variables-fall-2019/",
+              "provider": "MIT OpenCourseWare (Scott Sheffield)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 4.0", "sourceUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/" },
+              "roles": ["practice", "depth"],
+              "entryPoints": "Problem sets y exámenes con soluciones sobre binomial, Poisson, uniforme, exponencial, normal, gamma y beta.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Notas y exámenes con soluciones del curso de probabilidad del MIT: práctica seria de distribuciones."
+            },
+            {
+              "titulo": "MIT RES.6-012 Introduction to Probability",
+              "url": "https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/",
+              "provider": "MIT OpenCourseWare",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 4.0", "sourceUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/" },
+              "roles": ["depth"],
+              "entryPoints": "Unidades de variables aleatorias discretas y continuas.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Las lecciones de video que acompañan el estudio formal de cada distribución."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-03-05-estimacion-sesgo-y-varianza",
+          "titulo": "Estimación, sesgo y varianza",
+          "minutosEstimados": 285,
+          "resumen": "La estadística entra cuando pasas de la teoría a los datos: no conoces la distribución, solo tienes una muestra, y quieres estimar algo de la población (una media, una proporción, una correlación). Un estimador es la receta que lo calcula desde la muestra; la media muestral es el ejemplo clásico. El punto clave es que cada muestra distinta da un número distinto: el estimador es, en sí, una variable aleatoria, y su calidad se describe con dos propiedades. Sesgo: si en promedio (sobre infinitas muestras) apunta al verdadero valor. Varianza: cuánto baila entre muestras. El error estándar, el desvío del estimador entre muestras, decrece con la raíz del tamaño de muestra: cuatro veces más datos, la mitad de ruido. Esa es la versión cuantitativa de «más datos ayudan».\n\n¿Y si solo tienes una muestra y quieres saber cuánto puede estar equivocado tu estimador? Bootstrap: simula «otras muestras» re-muestreando con reemplazo desde la que tienes, recalcula el estimador mil veces y mide su dispersión. Es fuerza bruta computacional, funciona con casi cualquier estimador (incluso medianas y percentiles, donde la teoría es fea) y es una idea central en ML para medir cuánto depende un resultado de la muestra que tocó.\n\nAquí se siembra el sesgo-varianza de modelos que reaparece en ML clásico: un estimador sesgado pero de poca varianza a veces supera en error total a uno insesgado pero nervioso. Error típico: reportar la media de un experimento como un solo número, sin error estándar ni bootstrap: no se puede saber si es sólido o suerte.",
+          "ideasClave": [
+            "Un estimador es una variable aleatoria: cada muestra da un número distinto y hay que medir cuánto baila.",
+            "Sesgo es apuntar mal en promedio; varianza es bailar mucho entre muestras; un poco de sesgo puede valer la pena si baja mucho la varianza.",
+            "El error estándar decrece con la raíz del tamaño de muestra: cuatro veces más datos, la mitad de ruido.",
+            "Bootstrap re-muestrea con reemplazo tu única muestra para estimar la variabilidad sin fórmulas.",
+            "Un resultado sin medida de variabilidad (error estándar o bootstrap) no dice si es sólido o suerte."
+          ],
+          "practica": {
+            "enunciado": "Mide la variabilidad de un estimador de dos maneras: sobre un dataset real numérico (p. ej. el dataset de propinas que incluye seaborn o cualquier dataset abierto), toma muchas muestras de tamaño 50, calcula la media de cada una y grafica su distribución; después toma una sola muestra y estima esa misma distribución con bootstrap de 1,000 re-muestreos.\n\n**Criterios de logro**\n- El desvío estándar de las medias de las muchas muestras reales coincide en orden de magnitud con el del bootstrap.\n- Compruebas numéricamente que al cuadruplicar el tamaño de muestra el error estándar se reduce aproximadamente a la mitad.\n- Estimas con bootstrap el error estándar de la mediana, un estimador sin fórmula simple.\n- El notebook reporta la media final como «valor ± error estándar».",
+            "pasos": [
+              "Carga un dataset numérico real y elige la columna a estimar.",
+              "Toma 2,000 muestras de tamaño 50 y grafica el histograma de sus medias.",
+              "Repite con muestras de tamaño 200 y verifica la relación del error estándar con el tamaño.",
+              "Toma una sola muestra y corre 1,000 re-muestreos bootstrap para la media y para la mediana.",
+              "Compara los desvíos de las dos estrategias en una tabla final."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Seeing Theory",
+              "url": "https://seeing-theory.brown.edu/",
+              "provider": "Brown University",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "Apache-2.0", "sourceUrl": "https://github.com/seeingtheory/Seeing-Theory" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Capítulo «Frequentist Inference»: estimación y bootstrap interactivos.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "El sitio permite cambiar a español con el selector de idioma; la licencia Apache-2.0 está declarada en el repositorio oficial.",
+              "idioma": "en",
+              "descripcion": "Ve cómo se comportan los estimadores al tomar muestras una y otra vez: la intuición de sesgo y varianza antes de las fórmulas."
+            },
+            {
+              "titulo": "MIT RES.6-012 Introduction to Probability",
+              "url": "https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/",
+              "provider": "MIT OpenCourseWare",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 4.0", "sourceUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/" },
+              "roles": ["depth"],
+              "entryPoints": "Parte de inferencia del curso: leyes de los grandes números y estimación.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La teoría formal de la estimación, en lecciones cortas con problemas resueltos."
+            },
+            {
+              "titulo": "Dive into Deep Learning (d2l.ai)",
+              "url": "https://d2l.ai/",
+              "provider": "Zhang, Lipton, Li y Smola",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0", "sourceUrl": "https://d2l.ai/" },
+              "roles": ["summary"],
+              "entryPoints": "Apéndice «Mathematics for Deep Learning»: sección de estadística (muestreo, medias muestrales y variabilidad).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Texto CC BY-SA 4.0 y código bajo licencia MIT modificada, según declara el propio sitio.",
+              "idioma": "en",
+              "descripcion": "La misma teoría de estimación escrita para gente que va a entrenar modelos, con código."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-03-06-maxima-verosimilitud",
+          "titulo": "Máxima verosimilitud",
+          "minutosEstimados": 240,
+          "resumen": "¿De dónde salen las funciones de pérdida? En su mayoría de una sola idea: máxima verosimilitud. La verosimilitud (likelihood) de un modelo con parámetros w es la probabilidad de que ese modelo produzca exactamente los datos que observaste. El principio de máxima verosimilitud dice: elige los w que hacen tus datos lo menos sorprendente posible, es decir, los que maximizan esa probabilidad. Si los ejemplos son independientes, la probabilidad de verlos todos es el producto de las probabilidades de cada uno; los productos largos se desmoronan numéricamente, así que se toma logaritmo y el producto se vuelve suma: el log-likelihood. Maximizarlo equivale a minimizar su negativo, la negative log-likelihood, que es exactamente la forma de las pérdidas que optimizan los modelos.\n\nDos ejemplos para verla funcionar. Si asumes una gaussiana de ruido alrededor de la recta, minimizar la suma de cuadrados (MSE) es, palabra por palabra, maximizar el log-likelihood gaussiano: ese es el por qué del MSE. Si asumes una Bernoulli en clasificación binaria, maximizar el log-likelihood de p = sigmoide(puntaje) da la cross-entropy que entrena a los clasificadores: el por qué del log-loss. Una misma idea genera la pérdida correcta para cada tipo de salida.\n\n```python\ndef nll_bernoulli(p, exitos, intentos):  # pérdida para una moneda con prob. p\n    return -(exitos * np.log(p) + (intentos - exitos) * np.log(1 - p))\n# el máximo de la log-likelihood queda en la tasa de éxitos observada\n```\n\nErrores típicos: confundir la probabilidad de los datos dado el modelo con la probabilidad del modelo dado los datos (ese salto extra es Bayes, y da el MAP, su prima con prior); maximizar la verosimilitud sin logaritmo (underflow numérico); y olvidar que el MLE hereda los supuestos del modelo: si asumes gaussiana y tus datos tienen outliers, el estimador se deja arrastrar por ellos.",
+          "ideasClave": [
+            "La verosimilitud es la probabilidad de tus datos dado el modelo; MLE elige los parámetros que la maximizan.",
+            "La independencia convierte productos en sumas de logaritmos: por eso se optimiza la negative log-likelihood.",
+            "El MSE sale de la gaussiana y la cross-entropy de la Bernoulli: las pérdidas clásicas son máxima verosimilitud disfrazada.",
+            "MLE responde «qué parámetros explican mejor los datos»; MAP añade un prior con Bayes antes de responder.",
+            "Si el supuesto no se cumple (outliers con gaussiana), el estimador se deja arrastrar: la verosimilitud vale lo que vale su modelo."
+          ],
+          "practica": {
+            "enunciado": "Deriva y verifica el MLE en el caso más simple: para una muestra que asumes gaussiana, deriva a mano el estimador de máxima verosimilitud de la media (debería salirte la media muestral) y verifícalo numéricamente con una búsqueda en grilla sobre la función de log-likelihood. Repite con una Bernoulli: calcula la NLL para tasas de clics candidatas sobre un dataset pequeño y encuentra el máximo.\n\n**Criterios de logro**\n- El valor que maximiza la log-likelihood numérica coincide con la media muestral (dentro de la resolución de la grilla).\n- En la Bernoulli, el máximo de la log-likelihood queda en la tasa de éxitos observada.\n- Graficas la log-likelihood como función del parámetro y el máximo queda donde esperabas.\n- El notebook incluye la derivación paso a paso del caso gaussiano.",
+            "pasos": [
+              "Genera una muestra gaussiana con media y desvío conocidos.",
+              "Deriva a mano el MLE de la media y de la varianza.",
+              "Evalúa la log-likelihood en una grilla de valores y encuentra el máximo numérico.",
+              "Repite con un caso Bernoulli pequeño (clics e impresiones) usando la NLL del ejemplo.",
+              "Grafica ambas log-likelihoods contra el parámetro."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Mathematics for Machine Learning",
+              "url": "https://mml-book.github.io/",
+              "provider": "Deisenroth, Faisal y Ong (Cambridge University Press)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Parte II: capítulo 8 («When Models Meet Data») presenta la inferencia por máxima verosimilitud y el capítulo 9 la aplica a la regresión lineal.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El tratamiento canónico del MLE en el marco de ML, con la conexión explícita con las pérdidas."
+            },
+            {
+              "titulo": "18.650 Statistics for Applications (MIT)",
+              "url": "https://ocw.mit.edu/courses/18-650-statistics-for-applications-fall-2016/",
+              "provider": "MIT OpenCourseWare (Philippe Rigollet)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 4.0", "sourceUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/" },
+              "roles": ["depth"],
+              "entryPoints": "Lecciones sobre estimación puntual: método de momentos y máxima verosimilitud.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El curso de estadística aplicada del MIT: la teoría del MLE con rigor y ejercicios con soluciones."
+            },
+            {
+              "titulo": "Dive into Deep Learning (d2l.ai)",
+              "url": "https://d2l.ai/",
+              "provider": "Zhang, Lipton, Li y Smola",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0", "sourceUrl": "https://d2l.ai/" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Apéndice «Mathematics for Deep Learning»: sección de estadística (máxima verosimilitud y su conexión con las pérdidas).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "notes": "Texto CC BY-SA 4.0 y código bajo licencia MIT modificada, según declara el propio sitio.",
+              "idioma": "en",
+              "descripcion": "El MLE contado en lenguaje de ML y verificado en notebooks ejecutables."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

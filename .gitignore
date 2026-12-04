@@ -1,0 +1,21 @@
+# dependencias
+node_modules/
+
+# builds y caches
+out/
+.next/
+*.tsbuildinfo
+next-env.d.ts
+
+# entorno y secretos locales
+.env
+.env.*
+!.env.example
+
+# herramientas locales de agentes (no forman parte del repo)
+.zcode/
+
+# varios
+.DS_Store
+Thumbs.db
+*.log

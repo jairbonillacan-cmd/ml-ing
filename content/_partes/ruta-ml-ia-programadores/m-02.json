@@ -1,0 +1,342 @@
+{
+  "id": "ruta-ml-ia-programadores",
+  "nombre": "ML e IA para programadores",
+  "descripcion": "De «sé programar» a «construyo y pongo en producción un sistema con machine learning»: intuiciones, matemáticas justas, ML clásico, deep learning desde el código, modelos de lenguaje, aplicaciones con LLMs, agentes y puesta en producción.",
+  "publico": "Personas que ya programan en algún lenguaje y quieren trabajar con machine learning e IA; los ejemplos usan Python.",
+  "requisitos": [
+    "Programar con soltura en algún lenguaje (idealmente Python básico)",
+    "Matemáticas de secundaria: álgebra y funciones; el resto se aprende en la ruta"
+  ],
+  "modulos": [
+    {
+      "id": "modulo-mlia-02-intuiciones",
+      "nombre": "Intuiciones: qué es el machine learning",
+      "descripcion": "Explicas qué significa aprender de datos y cómo funciona el descenso de gradiente, distingues regresión de clasificación y sobreajuste de generalización, entrenas tu primera red en el navegador y describes qué es un LLM: las intuiciones que sostienen el resto de la ruta.",
+      "temas": [
+        {
+          "id": "tema-mlia-02-01-que-aprende-un-modelo",
+          "titulo": "Qué aprende un modelo: datos, pérdida y optimización",
+          "minutosEstimados": 105,
+          "resumen": "Programar clásico es escribir reglas: tú decides cómo transformar cada entrada en salida. Machine learning invierte el problema: le das ejemplos con su respuesta y el ajuste de parámetros encuentra las reglas. Un modelo es una función con parámetros; entrenar es buscar los valores de esos parámetros que minimizan un error medible sobre los ejemplos.\n\nLas tres piezas de toda tarea de ML son siempre las mismas. Datos: ejemplos con la respuesta deseada (una casa con su precio de venta). Pérdida (loss): un número que mide qué tan mal predice el modelo —sin número no hay máquina que optimice—. Optimización: el procedimiento que ajusta los parámetros para que la pérdida baje. El ciclo completo es predecir, medir el error, ajustar y repetir miles de veces:\n\n```python\nimport numpy as np\n\nw, b = 0.0, 0.0                        # parametros que va a aprender\nfor _ in range(1000):\n    pred = w * x + b                   # 1. predecir\n    error = pred - y                   # 2. comparar con lo real\n    w -= tasa * np.mean(2 * error * x) # 3. ajustar en la direccion\n    b -= tasa * np.mean(2 * error)     #    que baja el error\n```\n\nEse mismo ciclo, con parámetros que se cuentan por millones, es lo que ocurre dentro de una red neuronal grande; solo cambian la función y cuántos parámetros hay. Nada más y nada menos: «aprender» aquí es ajuste guiado por un error, no comprensión.\n\nDos cuidados desde el inicio. La pérdida depende de la tarea: error cuadrático para predecir números, log-loss para probabilidades de clase; usar la equivocada produce modelos que «convergen» a algo inútil. Y el objetivo real no es acertar con los ejemplos de entrenamiento sino con datos nuevos: un modelo que reduce la pérdida a cero en el entrenamiento puede estar memorizando, no aprendiendo. Esa distinción —generalizar versus memorizar— merece su propio tema y llega enseguida.",
+          "ideasClave": [
+            "ML invierte la programación: en vez de escribir reglas, se ajustan parámetros a partir de ejemplos.",
+            "Toda tarea tiene tres piezas: datos, pérdida y optimización.",
+            "Entrenar es un ciclo: predecir, medir el error, ajustar, repetir.",
+            "La pérdida convierte «va mal» en un número; sin número no hay optimización automática.",
+            "Ajustar parámetros no es entender: un modelo puede memorizar el entrenamiento y fallar con datos nuevos."
+          ],
+          "practica": {
+            "enunciado": "Entrena a mano un modelo de una línea (precio = w × área + b) sobre diez puntos que inventes con tendencia creciente y algo de ruido, usando solo NumPy. Implementa el ciclo predecir-medir-ajustar con error cuadrático, guarda la pérdida cada cien iteraciones y grafícala. Luego juega con la tasa de aprendizaje (0.001, 0.1 y 1.0) y anota qué pasa en cada caso. Cierra graficando tu recta final sobre los puntos.\n\n**Criterios de logro**\n\n- La gráfica de pérdida empieza alto y termina cerca de cero con la tasa media.\n- Con tasa 0.001 la pérdida apenas baja en mil pasos (lo anotaste).\n- Con tasa 1.0 el error explota u oscila (lo anotaste y puedes decir por qué).\n- La recta final se dibuja sobre los puntos y se ve razonable.\n- Puedes explicar qué representa cada variable del código sin releerlo.",
+            "pasos": [
+              "Inventa diez puntos (x, y) con tendencia lineal y ruido, en NumPy.",
+              "Escribe el ciclo de entrenamiento con pérdida cuadrática y ajuste por gradiente.",
+              "Registra la pérdida cada cien iteraciones y grafícala.",
+              "Repite con las tres tasas y documenta el resultado de cada una.",
+              "Grafica la recta final sobre los puntos."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Google Machine Learning Crash Course",
+              "url": "https://developers.google.com/machine-learning/crash-course",
+              "provider": "Google",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "CC BY 4.0", "sourceUrl": "https://developers.google.com/terms/site-policies" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Sección «ML Models», módulo «Linear Regression»: pérdida, descenso de gradiente y ejercicios en Colab.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Curso interactivo de Google con ejercicios en el navegador: la forma más rápida de ver las piezas en acción."
+            },
+            {
+              "titulo": "MLU-Explain",
+              "url": "https://mlu-explain.github.io/",
+              "provider": "Amazon Machine Learning University",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0", "sourceUrl": "https://github.com/aws-samples/aws-mlu-explain/blob/main/LICENSE" },
+              "roles": ["summary"],
+              "entryPoints": "Artículo «Linear Regression».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Artículos visuales e interactivos de Amazon ML University: la intuición de cada concepto en cinco minutos."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-02-02-regresion-y-clasificacion",
+          "titulo": "Regresión y clasificación",
+          "minutosEstimados": 105,
+          "resumen": "Hay dos preguntas distintas en la práctica de ML: ¿cuánto? y ¿cuál?. La regresión responde la primera: predice un número continuo (precio, temperatura, demanda). La clasificación responde la segunda: predice una categoría (spam o no spam, fraude o legítimo). Los dos modelos más simples para cada una comparten apellido y se confunden a propósito: la regresión lineal produce una recta sobre las entradas y devuelve el número; la regresión logística pasa esa misma combinación lineal por una función logística y devuelve una probabilidad entre 0 y 1, que se convierte en clase al cruzar un umbral.\n\n```python\nfrom sklearn.linear_model import LinearRegression, LogisticRegression\n\nprecio = LinearRegression().fit(X, y_precio).predict(X_nuevo)  # cuanto\nmodelo = LogisticRegression().fit(X, y_spam)                   # cual\np_spam = modelo.predict_proba(X_nuevo)[0, 1]                   # probabilidad\nes_spam = p_spam > 0.5                                         # umbral ajustable\n```\n\nEse umbral es una perilla de decisión, no parte del modelo: subirlo a 0.7 marca menos spam pero deja pasar más; bajarlo hace lo contrario. Elegirlo es una decisión del problema (¿qué cuesta más: un correo legítimo bloqueado o un spam en la bandeja?), no de matemática.\n\nCada tarea trae su pérdida y sus métricas. Para números: error cuadrático o absoluto promedio. Para clases: log-loss durante el entrenamiento y, al evaluar, exactitud (accuracy), precisión y recall. Cuidado con el accuracy cuando las clases están desbalanceadas: si el 99 % de los correos son legítimos, «siempre digo legítimo» acierta el 99 % y no sirve para nada; precisión y recall cuentan los errores que importan.\n\nErrores típicos: usar regresión lineal para un problema de clases porque «es la que sé hacer», y olvidar que la regresión logística clasifica pese a su nombre.",
+          "ideasClave": [
+            "Regresión predice números; clasificación predice categorías.",
+            "La regresión logística clasifica: devuelve la probabilidad de cada clase.",
+            "El umbral de decisión es una perilla del problema, no del modelo.",
+            "Con clases desbalanceadas el accuracy engaña: mira precisión y recall.",
+            "Cada tarea tiene su pérdida: cuadrática para números, log-loss para clases."
+          ],
+          "practica": {
+            "enunciado": "Responde las dos preguntas sobre el mismo dataset con dos modelos simples: usa los datos del Titanic (incluidos en seaborn con load_dataset, o descargables de Kaggle con cuenta gratuita). Para la pregunta numérica, predice la tarifa del boleto con una regresión lineal y reporta el error absoluto promedio sobre un conjunto apartado de prueba. Para la pregunta de clasificación, predice la supervivencia con una regresión logística y reporta precisión y recall con umbrales de 0.3, 0.5 y 0.7. Cierra con tres líneas: qué umbral elegirías si el sistema sugiriera a quién evacuar primero, y por qué.\n\n**Criterios de logro**\n\n- El notebook corre de principio a fin y carga los datos desde su fuente.\n- Reportas el MAE de la regresión lineal sobre la parte de prueba.\n- Reportas precisión y recall para los tres umbrales, en tabla o texto.\n- El cierre justifica el umbral elegido en términos de qué error se prefiere evitar.",
+            "pasos": [
+              "Carga el Titanic en un DataFrame y separa 80/20 entrenamiento y prueba.",
+              "Entrena la regresión lineal para la tarifa y mide el MAE en la prueba.",
+              "Entrena la regresión logística para la supervivencia.",
+              "Calcula precisión y recall con los tres umbrales sobre la prueba.",
+              "Escribe la decisión de umbral con su justificación."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Google Machine Learning Crash Course",
+              "url": "https://developers.google.com/machine-learning/crash-course",
+              "provider": "Google",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "CC BY 4.0", "sourceUrl": "https://developers.google.com/terms/site-policies" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Módulos «Logistic Regression» y «Classification» de la sección «ML Models», con ejercicios.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Los dos módulos del curso de Google que cubren clasificación con probabilidades, umbrales y métricas."
+            },
+            {
+              "titulo": "MLU-Explain",
+              "url": "https://mlu-explain.github.io/",
+              "provider": "Amazon Machine Learning University",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0", "sourceUrl": "https://github.com/aws-samples/aws-mlu-explain/blob/main/LICENSE" },
+              "roles": ["summary"],
+              "entryPoints": "Artículos «Linear Regression» y «Logistic Regression»; «ROC & AUC» si quieres ver cómo se elige el umbral.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Las visualizaciones interactivas de ambos modelos; ver la curva logística ayuda más que cualquier fórmula."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-02-03-sobreajuste-y-validacion",
+          "titulo": "Sobreajuste, generalización y validación",
+          "minutosEstimados": 105,
+          "resumen": "El objetivo del entrenamiento no es acertar con los ejemplos que ya viste: es acertar con datos nuevos. A eso se le llama generalizar, y es la diferencia entre un modelo útil y una tabla de memoria. Sobreajuste (overfitting) es cuando el modelo se clava en los ejemplos de entrenamiento —incluido su ruido— y falla con lo nuevo; subajuste (underfitting) es lo contrario: un modelo tan simple que ni siquiera captura la señal.\n\nNo puedes medir la generalización con los datos de entrenamiento (ahí el modelo siempre puntúa bien), así que los divides: entrenamiento para ajustar parámetros, validación para tomar decisiones (qué modelo, qué hiperparámetros, cuándo parar) y prueba para el veredicto final, una sola vez. Si decides contra la prueba, ese número deja de ser honesto: la filtración (leakage) de decisiones hacia la prueba es el error silencioso más común.\n\n```python\nfrom sklearn.model_selection import train_test_split\n\nX_tr, X_va, y_tr, y_va = train_test_split(X, y, test_size=0.2, random_state=42)\nmodelo.fit(X_tr, y_tr)\nprint(modelo.score(X_tr, y_tr))   # error de entrenamiento\nprint(modelo.score(X_va, y_va))   # error de validacion: la brecha habla\n```\n\nLa brecha entre ambos errores es el termómetro del sobreajuste: entrenamiento bajo y validación alto significa memorización. El equilibrio tiene nombre clásico —sesgo y varianza—: al aumentar la complejidad, el error de entrenamiento siempre baja, pero el de validación baja y luego vuelve a subir, en forma de U invertida. Tu trabajo es quedarte cerca del fondo de la U.\n\nCon pocos datos, un solo reparto da números inestables; la validación cruzada (k-fold) repite el reparto k veces, rotando qué parte hace de validación, y promedia. Los remedios al sobreajuste, en orden: más datos, modelo más simple y regularización, que llega con detalle más adelante en la ruta.",
+          "ideasClave": [
+            "Generalizar es acertar con datos que el modelo nunca vio; memorizar no es aprender.",
+            "Entrenamiento ajusta, validación decide, prueba da el veredicto una sola vez.",
+            "La brecha entre error de entrenamiento y de validación es el termómetro del sobreajuste.",
+            "Si eliges contra la prueba, ese número ya no vale: eso es filtración.",
+            "La validación cruzada k-fold promedia k repartos: números más estables con pocos datos.",
+            "Más complejidad siempre baja el error de entrenamiento, no el de validación."
+          ],
+          "practica": {
+            "enunciado": "Provoca sobreajuste a propósito y detecta la brecha. Genera datos con ruido —puntos de una curva suave a los que agregas perturbación aleatoria con semilla fija— y ajusta dos modelos con scikit-learn sobre la misma variable: una recta (características polinómicas de grado 1) y un polinomio de grado alto (15 o más). Calcula el error cuadrático de cada uno sobre entrenamiento y sobre validación, grafica las predicciones de ambos sobre los puntos y llena una tabla de dos por dos (modelo por conjunto). Cierra eligiendo el modelo ganador usando solo la validación y explica en tres líneas qué cambiaría si llegaran diez veces más datos.\n\n**Criterios de logro**\n\n- La tabla muestra el patrón completo: la recta falla en ambos conjuntos y el polinomio alto casi clava el entrenamiento y falla en validación.\n- La gráfica muestra al polinomio clavándose en el ruido.\n- La elección del ganador usa solo el error de validación.\n- El cierre responde qué cambiaría con diez veces más datos.",
+            "pasos": [
+              "Genera los datos: curva suave más ruido, con semilla fija.",
+              "Separa entrenamiento y validación (80/20) antes de ajustar.",
+              "Ajusta la recta y el polinomio alto sobre el entrenamiento.",
+              "Calcula los cuatro errores y arma la tabla.",
+              "Grafica las dos curvas de predicción sobre los puntos.",
+              "Elige el ganador con la validación y escribe el cierre."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "MLU-Explain",
+              "url": "https://mlu-explain.github.io/",
+              "provider": "Amazon Machine Learning University",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0", "sourceUrl": "https://github.com/aws-samples/aws-mlu-explain/blob/main/LICENSE" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Artículos «Train, Test, and Validation Sets», «Cross-Validation» y «Bias-Variance Tradeoff».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Los tres artículos visuales que cubren exactamente este tema: reparto de datos, validación cruzada y el equilibrio sesgo-varianza."
+            },
+            {
+              "titulo": "Google Machine Learning Crash Course",
+              "url": "https://developers.google.com/machine-learning/crash-course",
+              "provider": "Google",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "CC BY 4.0", "sourceUrl": "https://developers.google.com/terms/site-policies" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Módulo «Datasets, Generalization, and Overfitting» de la sección «Data».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El módulo de Google sobre división de datos, generalización y sobreajuste, con ejercicios guiados."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-02-04-descenso-de-gradiente",
+          "titulo": "Descenso de gradiente",
+          "minutosEstimados": 90,
+          "resumen": "El descenso de gradiente es el algoritmo que entrena casi todo en ML moderno, de una recta a un modelo con miles de millones de parámetros. La idea: imagina la pérdida como un paisaje donde la altura es el error y la posición son los parámetros. El gradiente —el vector de derivadas parciales— apunta hacia donde el error crece más rápido; caminar un paso pequeño en la dirección contraria lo baja. Repite hasta detenerse.\n\n```python\ndef descenso(grad, w0, tasa=0.1, pasos=100):\n    w = w0\n    for _ in range(pasos):\n        w = w - tasa * grad(w)   # paso contrario al gradiente\n    return w\n```\n\nLa única perilla del código anterior —la tasa de aprendizaje (learning rate)— es también la más importante al entrenar cualquier modelo. Demasiado grande y cada paso sobrepasa el fondo: la pérdida oscila o explota. Demasiado pequeña y el entrenamiento es eterno. Verlo con tus propios ojos, una vez, vale más que cualquier definición: por eso la práctica de este tema te hace explotar el descenso a propósito.\n\nSobre datos reales, calcular el gradiente con todos los ejemplos en cada paso (lote completo) es caro. El descenso de gradiente estocástico (SGD) usa un ejemplo por paso, y el punto medio —mini-lotes de decenas o cientos— es el estándar: cada paso es más ruidoso, pero un paseo completo sobre los datos (una época) cuesta mucho menos. El ruido, de paso, ayuda a escapar de fondos angostos. Encima de esa base hay variantes (momentum, Adam) que ajustan el paso con la historia reciente; las verás con nombre en los frameworks.\n\nErrores típicos: entrenar con variables en escalas muy distintas (una domina el gradiente y el descenso zigzaguea: escala tus datos) y declarar convergencia mirando solo el error de entrenamiento.",
+          "ideasClave": [
+            "El descenso repite un paso pequeño en contra de la pendiente del error.",
+            "La tasa de aprendizaje decide el tamaño del paso: la perilla más importante del entrenamiento.",
+            "El gradiente es el vector de derivadas parciales: apunta a donde el error crece más rápido.",
+            "SGD y mini-lotes hacen cada paso ruidoso pero barato: el estándar en la práctica.",
+            "Con escalas distintas entre variables, el descenso zigzaguea: escala los datos primero."
+          ],
+          "practica": {
+            "enunciado": "Haz explotar al descenso de gradiente y documenta por qué. Define f(w) = (w − 3)² y su derivada 2(w − 3) (escríbela tú: son dos líneas). Corre el descenso desde w = 0 con cuatro tasas —0.01, 0.1, 0.6 y 1.1—, guardando el valor de w en cada paso, y grafica las cuatro secuencias. Anota en una tabla si cada tasa converge, oscila alrededor del mínimo o explota. Termina con dos líneas que expliquen por qué la tasa 1.1 se aleja del mínimo en cada paso (pista: cuánto se multiplica la distancia al mínimo en cada actualización).\n\n**Criterios de logro**\n\n- La tabla clasifica el resultado de las cuatro tasas.\n- La gráfica muestra la convergencia a w = 3 con la tasa 0.1.\n- Con la tasa 1.1 la secuencia se aleja cada paso (visible en la gráfica).\n- La explicación final dice por qué: el paso invierte y amplifica la distancia al mínimo.",
+            "pasos": [
+              "Escribe f y su derivada, y verifica la derivada a mano en un punto.",
+              "Implementa el bucle del descenso guardando el valor de w de cada paso.",
+              "Corre con las cuatro tasas desde el mismo punto inicial.",
+              "Grafica las cuatro secuencias y arma la tabla.",
+              "Escribe la explicación del caso con tasa 1.1."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "3Blue1Brown: serie Neural Networks",
+              "url": "https://www.3blue1brown.com/?topic=neural-networks",
+              "provider": "Grant Sanderson (3Blue1Brown)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary"],
+              "entryPoints": "Episodios 2 y 3 de la serie: gradient descent y backpropagation.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Las animaciones de referencia para ver el descenso de gradiente y el backpropagation en movimiento.",
+              "notes": "La página lista los episodios con JavaScript; los videos están en YouTube."
+            },
+            {
+              "titulo": "Google Machine Learning Crash Course",
+              "url": "https://developers.google.com/machine-learning/crash-course",
+              "provider": "Google",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "CC BY 4.0", "sourceUrl": "https://developers.google.com/terms/site-policies" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Módulo «Linear Regression» (sección «ML Models»): la parte de pérdida y descenso de gradiente, con ejercicios.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El recorrido interactivo del descenso sobre una regresión real, con ejercicios para calibrar la tasa."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-02-05-neuronas-capas-y-activaciones",
+          "titulo": "Neuronas, capas y activaciones",
+          "minutosEstimados": 105,
+          "resumen": "Una neurona artificial hace dos cosas: suma ponderada y no linealidad. Recibe números, multiplica cada uno por su peso, suma todo junto con un sesgo y pasa el resultado por una función de activación. Una capa apila neuronas que leen las mismas entradas; una red apila capas que leen la salida de la anterior.\n\n```python\ndef neurona(entradas, pesos, sesgo):\n    z = sum(e * p for e, p in zip(entradas, pesos)) + sesgo\n    return max(0.0, z)              # activacion ReLU: max(0, x)\n\ndef capa(entradas, pesos, sesgos):\n    return [neurona(entradas, p, b) for p, b in zip(pesos, sesgos)]\n```\n\nLa activación es lo que hace valer el apilado: si las capas solo suman y multiplican (funciones lineales), apilar cien equivale a una sola; con una no linealidad entre capas, la red puede formar fronteras curvas y, con suficientes neuronas, tan complicadas como el problema pida. Las activaciones comunes: ReLU (el máximo entre 0 y x) es la más usada en capas ocultas por su simplicidad; sigmoide aplasta al rango (0, 1) y aparece en salidas de probabilidad; tanh, al rango (−1, 1).\n\nLo crucial para la intuición: entrenar esta red es exactamente el ciclo que ya conoces —pérdida y descenso de gradiente—. La diferencia es práctica: con millones de parámetros, calcular el gradiente a mano es imposible. Lo resuelve el backpropagation: aplicar la regla de la cadena de una vez, de atrás hacia adelante, para obtener el gradiente de cada parámetro con un solo paseo extra por la red. No es un algoritmo distinto de entrenamiento; es la contabilidad que hace viable el mismo descenso.\n\nPara ganar la intuición antes del código, el Playground de TensorFlow entrena una red pequeña en el navegador y deja ver cada neurona y cada frontera de decisión formarse en vivo. Errores típicos: creer que más capas siempre mejoran (añaden parámetros que hay que pagar con datos) y construir redes sin activaciones no lineales, que por mucho que apilen siguen siendo una recta.",
+          "ideasClave": [
+            "Una neurona es una suma ponderada más una activación no lineal.",
+            "Sin activaciones no lineales, apilar capas equivale a una sola transformación lineal.",
+            "ReLU (max(0, x)) es la activación más común en capas ocultas.",
+            "Backpropagation aplica la regla de la cadena para calcular el gradiente de cada parámetro.",
+            "Entrenar una red es el mismo ciclo de siempre: pérdida, gradiente y paso."
+          ],
+          "practica": {
+            "enunciado": "Entrena redes en el Playground de TensorFlow (en el navegador, sin instalar nada) y documenta la relación entre arquitectura y problema. Resuelve el dataset lineal sin capas ocultas; resuelve el de círculos con una capa oculta; y aborda el espiral con dos capas de ocho neuronas y ReLU. En el espiral, prueba además tanh en vez de ReLU y anota la diferencia. Para cada experimento registra: arquitectura, activación, tasa de aprendizaje, épocas hasta estabilizar y el test loss final.\n\n**Criterios de logro**\n\n- La tabla cubre al menos cuatro experimentos con su test loss final.\n- El dataset lineal se resuelve sin capas ocultas y el espiral no (lo anotas y lo explicas en una línea).\n- Documentaste el efecto de cambiar la activación en el espiral.\n- El espiral queda clasificado con test loss estabilizado (deja de bajar).\n- Puedes explicar por qué, sin no linealidad, el espiral no se separa.",
+            "pasos": [
+              "Abre Playground y entrena el dataset lineal sin capas ocultas.",
+              "Pasa a círculos con una capa oculta y observa la frontera formarse.",
+              "Aborda el espiral con dos capas de ocho neuronas y ReLU; deja que estabilice.",
+              "Cambia la activación a tanh y anota la diferencia.",
+              "Llena la tabla y escribe la explicación final."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "3Blue1Brown: serie Neural Networks",
+              "url": "https://www.3blue1brown.com/?topic=neural-networks",
+              "provider": "Grant Sanderson (3Blue1Brown)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary"],
+              "entryPoints": "Episodios 1 y 3 de la serie: what is a neural network y backpropagation.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La introducción visual canónica: qué es una red y cómo el backpropagation reparte la culpa del error.",
+              "notes": "La página lista los episodios con JavaScript; los videos están en YouTube."
+            },
+            {
+              "titulo": "A Neural Network Playground",
+              "url": "https://playground.tensorflow.org/",
+              "provider": "Google (TensorFlow)",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "Apache 2.0" },
+              "roles": ["practice"],
+              "entryPoints": "Dataset «spiral» con dos capas ocultas y activación ReLU.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Laboratorio en el navegador para entrenar una red pequeña y ver cada frontera de decisión formarse en vivo."
+            },
+            {
+              "titulo": "Google Machine Learning Crash Course",
+              "url": "https://developers.google.com/machine-learning/crash-course",
+              "provider": "Google",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "CC BY 4.0", "sourceUrl": "https://developers.google.com/terms/site-policies" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Módulo «Neural Networks» de la sección «Advanced ML models».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El módulo de Google sobre redes neuronales: de la neurona sola a la red completa, con ejercicios."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-02-06-que-es-un-llm",
+          "titulo": "Qué es un LLM a grandes rasgos",
+          "minutosEstimados": 90,
+          "resumen": "Un modelo de lenguaje grande (LLM) aprende, en su preentrenamiento, la tarea más simple que suena trivial y no lo es: dado un texto, predecir el siguiente token (una palabra o un pedazo de palabra). Entrenado con fracciones enormes del texto público de internet, esa tarea única fuerza a la red a capturar gramática, hechos del mundo, estilos y patrones de razonamiento, porque predecir bien el siguiente token exige saber algo del mundo.\n\n```text\n«El gato se subió al» → el modelo devuelve una distribución de\nprobabilidad sobre el siguiente token; se elige uno, se agrega\nal texto y se repite hasta terminar la respuesta completa.\n```\n\nSobre ese preentrenamiento vienen dos etapas más. El ajuste fino con instrucciones le enseña a responder órdenes y preguntas en vez de solo continuar texto. El post-training con retroalimentación humana (RLHF) refina el comportamiento: entre respuestas igual de plausibles, prefiere las útiles, honestas y seguras. El chatbot que usas es la cadena completa, no el modelo crudo.\n\nTres propiedades explican la mayoría de las sorpresas. Es stateless: cada llamada recibe el contexto completo; la «memoria» de la conversación la arma la aplicación. Tiene fecha de corte: lo publicado después de su entrenamiento no lo conoce, salvo que una herramienta le traiga el dato. Y genera texto plausible, no verdadero: cuando no sabe, produce algo convincente (alucinación) con el mismo tono que cuando sí sabe. Verificar los datos importantes contra una fuente no es opcional.\n\nErrores típicos: tratarlo como buscador (te responde, no te cita siempre), creer que «sabe» cómo funciona por dentro y esperar que recuerde conversaciones anteriores sin volver a darles contexto.\n\nLo que sigue en la ruta: construir uno de estos por dentro —tokenizador incluido— y después construir aplicaciones sobre ellos.",
+          "ideasClave": [
+            "Un LLM se preentrena a predecir el siguiente token: una tarea, escala enorme.",
+            "Preentrenamiento, ajuste con instrucciones y post-training con retroalimentación: tres etapas.",
+            "Es stateless: la memoria de la conversación la arma la aplicación con el contexto.",
+            "Su conocimiento tiene fecha de corte: lo posterior al entrenamiento no lo conoce.",
+            "Genera texto plausible, no verdadero: la alucinación suena igual de convincente que el acierto."
+          ],
+          "practica": {
+            "enunciado": "Evalúa con tus propios ojos: elige dos chatbots con capa gratuita disponibles para ti (a 2026, ChatGPT, Claude y Gemini tienen capa gratuita) y somételos a las mismas cinco consignas sin personalizar nada: resumir un texto que tú conozcas bien, traducir un párrafo a tu variante de español, resolver un problema de razonamiento paso a paso, escribir una función pequeña y responder un dato factual muy específico y poco conocido. Puntúa cada respuesta con tu propia rúbrica (corrección, claridad, honestidad ante la duda) y verifica el dato factual contra una fuente. Documenta una alucinación completa: pregunta, respuesta, dato real y fuente.\n\n**Criterios de logro**\n\n- La tabla compara dos modelos sobre las cinco consignas con tu puntaje.\n- Ambos recibieron las mismas consignas, sin ajustes a medida.\n- Hay una alucinación documentada con su fuente de verificación.\n- Tu cierre dice en qué tareas confiarías y en cuáles no, y por qué.",
+            "pasos": [
+              "Elige los dos chatbots y redacta las cinco consignas.",
+              "Corre las mismas consignas en ambos, sin ajustes.",
+              "Puntúa con tu rúbrica y anota las respuestas.",
+              "Verifica el dato factual de cada uno contra una fuente.",
+              "Documenta la alucinación y escribe el cierre."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Charlas de Andrej Karpathy sobre LLMs",
+              "url": "https://karpathy.ai/",
+              "provider": "Andrej Karpathy",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary"],
+              "entryPoints": "Charla «Intro to Large Language Models» (2023): panorama técnico de una hora; «Deep Dive into LLMs like ChatGPT» (2025) como actualización.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El panorama de cómo se construyen y funcionan los LLMs, contado por uno de los autores más citados del campo."
+            },
+            {
+              "titulo": "Google Machine Learning Crash Course",
+              "url": "https://developers.google.com/machine-learning/crash-course",
+              "provider": "Google",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "CC BY 4.0", "sourceUrl": "https://developers.google.com/terms/site-policies" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Módulo «Intro to Large Language Models» de la sección «Advanced ML models».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La introducción corta de Google a qué es un LLM, con la misma mecánica de ejercicios del resto del curso."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

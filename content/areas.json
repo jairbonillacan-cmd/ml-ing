@@ -1,0 +1,22 @@
+{
+  "areas": [
+    {
+      "id": "area-ml-ia",
+      "nombre": "Machine Learning e IA",
+      "descripcion": "Desde los fundamentos del aprendizaje automático hasta IA clásica, aprendizaje por refuerzo, LLMs y sistemas en producción.",
+      "pathIds": [
+        "ruta-ml-ia-programadores",
+        "ruta-ia-clasica-refuerzo",
+        "ruta-llms-avanzados"
+      ]
+    },
+    {
+      "id": "area-ing-software",
+      "nombre": "Ingeniería de Software",
+      "descripcion": "Prácticas y cimientos de ingeniería que sostienen sistemas reales: oficio, diseño, pruebas, desarrollo web, bases de datos, sistemas distribuidos, seguridad, GPU y diseño con IA.",
+      "pathIds": [
+        "ruta-ingenieria-software"
+      ]
+    }
+  ]
+}

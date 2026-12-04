@@ -1,0 +1,293 @@
+{
+  "id": "ruta-ingenieria-software",
+  "nombre": "Ingeniería de Software",
+  "descripcion": "Para subir de nivel en el oficio, con o sin ML: herramientas, diseño y calidad de código, pruebas, desarrollo web, bases de datos, arquitectura de sistemas, sistemas operativos y redes, sistemas distribuidos, seguridad, cómputo paralelo y GPU, y diseño de software con IA.",
+  "publico": "Personas que ya programan y quieren las bases de ingeniería de software que enseñan las universidades de referencia.",
+  "requisitos": [
+    "Programar con soltura en algún lenguaje",
+    "Ganas de leer código y de construir sistemas completos"
+  ],
+  "modulos": [
+    {
+      "id": "modulo-isw-02-diseno-y-calidad-de-codigo",
+      "nombre": "Diseño y calidad de código",
+      "descripcion": "Aprendes a controlar la complejidad, el enemigo de todo proyecto vivo: módulos profundos, especificaciones claras, tipos que protegen sus invariantes y refactorización con método para que el diseño no se pudra.",
+      "temas": [
+        {
+          "id": "tema-isw-02-01-complejidad-y-modulos-profundos",
+          "titulo": "La complejidad es el enemigo: módulos profundos",
+          "minutosEstimados": 90,
+          "resumen": "Un código que funciona hoy puede ser imposible de modificar el próximo mes. La diferencia es la complejidad, y Ousterhout la define con precisión: todo lo que hace que un sistema sea difícil de entender y de cambiar. Se reconoce por tres síntomas: amplificación de cambio (una idea que exige tocar veinte lugares), carga cognitiva (necesitas saber cuatro cosas para editar una función) y los desconocidos desconocidos (no queda claro si puedes cambiar algo sin romper otra cosa).\n\nLa herramienta contra la complejidad es la abstracción: un módulo —una función, una clase, un paquete— que ofrece algo útil detrás de una interfaz más simple que su implementación. Y no todas las abstracciones valen lo mismo. Los módulos profundos esconden mucha funcionalidad detrás de interfaces estrechas; los superficiales exponen casi tanto como esconden, y cada uno agrega el costo mental de una caja más sin quitar nada dentro. Una clase con diez métodos públicos que delega cada uno en otra clase suele ser superficial: la abstracción que promete no la entrega.\n\n```text\nMódulo profundo:    interfaz chica, mucho comportamiento dentro\n  Un gestor de archivos que ofrece guardar y leer, y resuelve\n  por dentro permisos, atomicidad y caché.\nMódulo superficial: interfaz casi tan grande como lo que esconde\n  La clase que solo pasa cada llamada a otra clase.\n```\n\nEsto reordena las preguntas cotidianas del diseño: ¿vale la pena esta capa?, ¿esta clase merece existir?, ¿esta interfaz obliga a conocer la implementación para poder usar el módulo? Y agrega una disciplina incómoda pero rentable: cuando el diseño importa, diseñar dos veces —bocetar dos alternativas reales y compararlas— cuesta minutos y evita meses.\n\nErrores típicos: acumular capas «por si acaso»; confundir más clases con más diseño; y tratar de eliminar la complejidad esencial de un problema —esa no se elimina, se administra— escondiéndola en abstracciones superficiales.",
+          "ideasClave": [
+            "Complejidad es todo lo que hace un sistema difícil de entender o cambiar; su síntoma principal es el miedo a editar.",
+            "Amplificación de cambio, carga cognitiva y desconocidos desconocidos: los tres síntomas que la delatan.",
+            "Módulo profundo: interfaz estrecha con mucho comportamiento detrás; superficial: expone casi tanto como esconde.",
+            "La complejidad esencial de un problema no se elimina; la accidental sí.",
+            "Diseñar dos veces: dos alternativas reales comparadas cuestan minutos y ahorran meses."
+          ],
+          "practica": {
+            "enunciado": "Audita la complejidad de un proyecto propio o pequeño de código abierto con las tres preguntas del tema: interfaces anchas, capas superficiales y amplificación de cambio.\n\nCriterios de logro:\n- Eliges un módulo real y mides su ancho: cuántas funciones o métodos expone y cuánto comportamiento esconde.\n- Definiste un cambio pequeño hipotético (por ejemplo, cambiar el formato de guardado) y listas todos los archivos que habría que tocar.\n- Detectas al menos un módulo superficial y propones qué absorbería o eliminaría.\n- El informe cabe en una página y cita archivos o líneas concretas.",
+            "pasos": [
+              "Clona un proyecto pequeño real (propio o de código abierto) y dedica una hora a leerlo.",
+              "Elige tres módulos y anota, para cada uno, qué expone y qué esconde.",
+              "Define un cambio hipotético razonable y rastrea todo lo que habría que editar.",
+              "Identifica el módulo más superficial y escribe cómo lo rediseñarías.",
+              "Redacta el informe de una página con las evidencias."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "A Philosophy of Software Design (2.ª edición)",
+              "url": "https://web.stanford.edu/~ouster/cgi-bin/book.php",
+              "provider": "John Ousterhout (Stanford)",
+              "kind": "open-book",
+              "access": "paid",
+              "license": { "spdx": "no declarada", "sourceUrl": "https://web.stanford.edu/~ouster/cgi-bin/book.php" },
+              "roles": ["depth"],
+              "entryPoints": "Capítulo 2, «The Nature of Complexity»; extracto gratuito en PDF desde la página del autor.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El libro que formuló «la complejidad es el enemigo»: la referencia del tema. Libro de pago: solo se enlaza.",
+              "notes": "Libro de pago; la página del autor ofrece un extracto gratuito de la 2.ª edición."
+            },
+            {
+              "titulo": "MIT 6.102: Software Construction",
+              "url": "https://mit.edu/6.102",
+              "provider": "MIT",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary"],
+              "entryPoints": "Lecturas 4 a 6: «Specifications», «Designing Specifications» y «Abstract Data Types».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El curso de diseño de software de MIT: aquí, cómo se concretan las ideas de diseño en contratos."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-02-02-especificaciones-y-contratos",
+          "titulo": "Especificaciones: los contratos del código",
+          "minutosEstimados": 90,
+          "resumen": "Una especificación (spec) es el contrato de una función o módulo: qué exige del mundo antes de actuar (precondiciones) y qué promete después (postcondiciones). Su valor no es documental sino estructural: quien usa el módulo deja de leer su implementación y confía en el contrato; quien lo escribe puede cambiar la implementación mientras cumpla el contrato. Esa separación es lo que permite que dos personas trabajen en paralelo y que un módulo mejore sin romper a sus usuarios.\n\n```python\ndef indice_de(lista: list, elemento) -> int:\n    \"\"\"Devuelve el índice de la primera aparición del elemento.\n\n    Precondición: el elemento está presente en la lista.\n    Postcondición: el resultado es un índice válido y la\n    entrada en ese índice es el elemento buscado.\n    \"\"\"\n```\n\nFíjate en lo que el contrato no dice: cómo busca la función. Puede ser búsqueda lineal, diccionario o heurística; puede volverse mil veces más rápido mañana. Todo lo que el contrato no promete es libertad de implementación, y por eso escribir la spec es el acto central del diseño: cada cosa que agregas (orden de recorrido, eficiencia, qué pasa con duplicados) restringe la implementación; cada cosa que omites es ambigüedad que alguien resolverá leyendo tu código.\n\nHay una tensión que conviene conocer: los contratos débiles (pocas precondiciones, promesas generosas) son fáciles de usar pero más caros de garantizar; los fuertes (precondiciones estrictas) son simples de implementar pero empujan trabajo a quien llama. Y las excepciones que lanza un módulo son parte del contrato, tan importante como los valores que devuelve.\n\nErrores típicos: especificar en el comentario cómo funciona por dentro (eso es implementación, no contrato); prometer más de lo que se cumple; y precondiciones ocultas que solo el código fuente revela.",
+          "ideasClave": [
+            "La especificación es el contrato: precondiciones que exige, postcondiciones que promete.",
+            "Un buen contrato deja fuera la implementación: lo no prometido es libertad de cambio.",
+            "Escribir la spec es diseñar: cada promesa restringe la implementación; cada omisión es ambigüedad.",
+            "Contratos fuertes simplifican al implementador; débiles facilitan al que llama: la elección es diseño.",
+            "Las excepciones que lanza un módulo son parte del contrato."
+          ],
+          "practica": {
+            "enunciado": "Escribe las especificaciones de un módulo pequeño antes de implementarlo. Elige un problema concreto (un validador de fechas, un buscador en texto o un conversor de unidades) y documenta el contrato de cada función antes de escribir una línea de código.\n\nCriterios de logro:\n- Cada función tiene precondiciones y postcondiciones explícitas, incluidas las excepciones que lanza y cuándo.\n- Ninguna spec menciona cómo se implementa.\n- Leyendo solo las specs, puedes predecir la salida de tres llamadas sin dudar; donde dudes, hay ambigüedad que corregir.\n- La implementación cumple el contrato en esos tres casos y en tres casos límite.",
+            "pasos": [
+              "Define el problema y lista las funciones del módulo (4 a 6 como máximo).",
+              "Escribe el contrato de cada una: precondiciones, postcondiciones y excepciones.",
+              "Prueba la claridad: lee solo las specs y predice salidas; corrige la ambigüedad que aparezca.",
+              "Implementa sin tocar los contratos y verifica los seis casos.",
+              "Guarda el módulo en un repositorio con las specs en los docstrings."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "MIT 6.102: Software Construction",
+              "url": "https://mit.edu/6.102",
+              "provider": "MIT",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary"],
+              "entryPoints": "Lecturas 4 y 5: «Specifications» y «Designing Specifications».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El tratamiento clásico de especificaciones y contratos, con ejemplos en TypeScript."
+            },
+            {
+              "titulo": "A Philosophy of Software Design (2.ª edición)",
+              "url": "https://web.stanford.edu/~ouster/cgi-bin/book.php",
+              "provider": "John Ousterhout (Stanford)",
+              "kind": "open-book",
+              "access": "paid",
+              "license": { "spdx": "no declarada", "sourceUrl": "https://web.stanford.edu/~ouster/cgi-bin/book.php" },
+              "roles": ["depth"],
+              "entryPoints": "Capítulo 6, «General-Purpose Modules are Deeper»: qué promete una buena interfaz.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La filosofía detrás del contrato: interfaces estrechas que simplifican la vida de quien llama. Libro de pago: solo se enlaza.",
+              "notes": "Libro de pago; el capítulo citado está en el extracto gratuito que ofrece la página del autor."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-02-03-tipos-abstractos-y-encapsulamiento",
+          "titulo": "Tipos abstractos de datos y encapsulación",
+          "minutosEstimados": 90,
+          "resumen": "Un tipo abstracto de datos (ADT) es un tipo definido por lo que puedes hacer con él, no por cómo está hecho por dentro. Un «conjunto» es agregar, preguntar pertenencia y recorrer: sus usuarios no necesitan saber si adentro hay una lista, un árbol o una tabla de hash. Esa ignorancia —protegida por el diseño— es lo que permite cambiar la representación mañana sin tocar un solo cliente. Un tipo donde el código cliente depende de que «los elementos se guardan en una lista» no es abstracto: es una lista con buenas intenciones.\n\nLa protección técnica se llama encapsulación: la representación queda privada y solo sale del módulo a través de sus operaciones. El enemigo concreto es la fuga de representación (rep exposure): devolver la lista interna, dejar campos públicos, aceptar y guardar referencias mutables sin copiarlas. Cada fuga clona la representación en la mente de los clientes, y cambiarla se vuelve imposible.\n\n```python\nclass Carrito:\n    def __init__(self):\n        self._items = []            # la lista interna es privada\n\n    def agregar(self, item):\n        self._items.append(item)\n\n    def items(self):\n        return list(self._items)    # copia: la lista interna nunca sale\n```\n\nLo que protege el diseño son los invariantes de la representación: las propiedades que siempre son ciertas sobre la estructura interna (los items nunca se repiten; las fechas están ordenadas). Cada método es responsable de dejar los invariantes intactos al terminar; el constructor es responsable de establecerlos. La inmutabilidad es el atajo más fuerte: un objeto que nunca cambia solo puede romperse una vez, y se comparte sin miedo entre módulos o hilos.\n\nErrores típicos: getters que devuelven la estructura interna («solo para lectura», hasta que alguien la modifica), campos públicos «temporales», e invariantes que viven en un comentario en lugar de en el diseño.",
+          "ideasClave": [
+            "Un ADT se define por sus operaciones; sus usuarios no deben depender de su representación.",
+            "Encapsular es proteger la representación para poder cambiarla sin tocar a los clientes.",
+            "La fuga de representación —devolver la estructura interna, campos públicos— mata la abstracción.",
+            "Los invariantes son propiedades siempre ciertas: el constructor los establece, cada método los respeta.",
+            "La inmutabilidad es la encapsulación más barata: lo que no cambia, no se corrompe."
+          ],
+          "practica": {
+            "enunciado": "Diseña y encapsula un ADT pequeño con invariantes reales: por ejemplo, un inventario sin duplicados, un historial ordenado por fecha o una agenda sin solapamientos.\n\nCriterios de logro:\n- El tipo está definido en un comentario por sus operaciones, sin mencionar la representación.\n- Hay al menos un invariante documentado y ningún método público lo rompe.\n- Ningún método devuelve la estructura interna: las consultas devuelven copias o vistas inmutables.\n- Una prueba demuestra que un intento de violar el invariante es rechazado.\n- Cambias la representación interna (por ejemplo, lista a diccionario) y el código cliente no se entera.",
+            "pasos": [
+              "Escribe el contrato del tipo: operaciones e invariantes, antes del código.",
+              "Implementa con la representación más simple posible.",
+              "Escribe pruebas de los invariantes, incluida una que intente violarlos.",
+              "Cambia la representación interna y verifica que las pruebas y el cliente no se enteran.",
+              "Anota qué fugas de representación tenías en tu primera versión."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "MIT 6.102: Software Construction",
+              "url": "https://mit.edu/6.102",
+              "provider": "MIT",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary"],
+              "entryPoints": "Lecturas 6 y 7: «Abstract Data Types» y «Abstraction Functions & Rep Invariants».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "ADTs, funciones de abstracción e invariantes explicados con el rigor y ejemplos de MIT."
+            },
+            {
+              "titulo": "A Philosophy of Software Design (2.ª edición)",
+              "url": "https://web.stanford.edu/~ouster/cgi-bin/book.php",
+              "provider": "John Ousterhout (Stanford)",
+              "kind": "open-book",
+              "access": "paid",
+              "license": { "spdx": "no declarada", "sourceUrl": "https://web.stanford.edu/~ouster/cgi-bin/book.php" },
+              "roles": ["depth"],
+              "entryPoints": "Capítulo 6, «General-Purpose Modules are Deeper»; extracto gratuito en la página del autor.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Cómo se ve la encapsulación desde el diseño de módulos: esconder la información que cambia. Libro de pago: solo se enlaza.",
+              "notes": "Libro de pago."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-02-04-code-smells-y-refactorizacion",
+          "titulo": "Code smells y refactorización",
+          "minutosEstimados": 75,
+          "resumen": "Refactorizar es cambiar la estructura del código sin cambiar su comportamiento observable, en pasos pequeños y verificados. No es limpiar «cuando haya tiempo»: es la forma en que el diseño se mantiene al día con lo que el código aprendió. El comportamiento no cambia porque cada paso es mecánico y seguro —extraer una función, mover un método, renombrar una variable— y por eso las pruebas son el requisito previo: sin red de seguridad, «refactorizar» es solo editar y rezar.\n\nLa brújula son los code smells: señales de que algo probablemente anda mal, no condenas automáticas. Los clásicos: métodos largos que hacen tres cosas; código duplicado (la misma idea en dos lugares que van a divergir); envidia de datos (una función que pasa más tiempo leyendo los datos de otra clase que los propios); obsesión por primitivas (dinero, fechas o teléfonos como números y cadenas sueltos); y grupos de datos que siempre viajan juntos sin un tipo propio.\n\n```text\nAntes:   total = (precio * cant) - (precio * cant * descuento)\nDespués: total = pedido.subtotal() - pedido.descuento()\n         # extraer método: cada idea con un nombre propio\n```\n\nEl catálogo funciona en las dos direcciones: el smell sugiere la técnica (un método largo se ataca extrayendo funciones; la duplicación, consolidando en un solo lugar) y cada técnica tiene pasos definidos. El momento de refactorizar es cotidiano, no heroico: al entrar a tocar un módulo, déjalo un poco mejor de como lo encontraste; antes de agregar una función nueva, acomoda la que existe para que la nueva entre fácil. Lo que no se hace: refactorizar y corregir un bug en el mismo cambio, ni refactorizar sin pruebas.\n\nErrores típicos: confundir refactorizar con cambiar comportamiento; seguir el catálogo a ciegas cuando el smell era intencional; y grandes «limpiezas» de semanas que compiten con el producto.",
+          "ideasClave": [
+            "Refactorizar es cambiar estructura sin cambiar comportamiento, en pasos chicos y verificados.",
+            "Sin pruebas, refactorizar es editar y rezar: la suite es el requisito previo.",
+            "Los smells son señales, no condenas: un método largo a veces es correcto.",
+            "Cada smell sugiere su técnica: la duplicación se consolida, el método largo se extrae.",
+            "Refactoriza al tocar: deja cada módulo un poco mejor de como lo encontraste."
+          ],
+          "practica": {
+            "enunciado": "Refactoriza con red de seguridad. Toma un programa pequeño con código repetido y funciones largas (propio o de un tutorial) y aplícale tres refactorizaciones del catálogo, verificando en cada paso que el comportamiento no cambió.\n\nCriterios de logro:\n- Existe una suite de pruebas que pasa antes de empezar y en cada paso intermedio.\n- Aplicaste al menos tres técnicas distintas (extraer método, consolidar duplicado, introducir un tipo propio para un grupo de datos).\n- Cada refactorización es un commit separado cuyo mensaje nombra la técnica usada.\n- El comportamiento final es idéntico: las mismas entradas producen las mismas salidas que al inicio.",
+            "pasos": [
+              "Elige el código y escribe o completa las pruebas que lo cubren.",
+              "Corre las pruebas, guarda la línea base de salidas y haz commit.",
+              "Aplica una refactorización en pasos chicos; corre las pruebas tras cada paso.",
+              "Repite con dos técnicas más, un commit por técnica.",
+              "Compara las salidas finales contra la línea base y anota qué cambió (nada)."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Refactoring.Guru (en español)",
+              "url": "https://refactoring.guru/es",
+              "provider": "Alexander Shvets (Refactoring.Guru)",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "no declarada", "sourceUrl": "https://refactoring.guru/copyright" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Catálogo «Refactoring»: secciones «Code Smells» y «Refactorings» (refactoring.guru/es/refactoring).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "es",
+              "descripcion": "El catálogo ilustrado de smells y técnicas, en español y con ejemplos en varios lenguajes. Derechos reservados: solo se enlaza.",
+              "notes": "Contenido web gratuito; ebooks y curso premium de pago. Solo se enlaza."
+            },
+            {
+              "titulo": "The Missing Semester of Your CS Education (MIT)",
+              "url": "https://missing.csail.mit.edu/",
+              "provider": "MIT",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA" },
+              "roles": ["practice"],
+              "entryPoints": "Lección «Code Quality» (edición 2026): linters y formateadores que acompañan la refactorización.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Las herramientas automáticas que vigilan la calidad mientras refactorizas, con ejercicios."
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-02-05-patrones-de-diseno",
+          "titulo": "Patrones de diseño: vocabulario compartido",
+          "minutosEstimados": 75,
+          "resumen": "Un patrón de diseño es una solución nombrada a un problema que aparece una y otra vez en el diseño orientado a objetos. El catálogo clásico (GoF, «Design Patterns», 1994) organizó 23: creacionales (cómo construir objetos: factory, builder), estructurales (cómo componerlos: adapter, decorator, facade) y de comportamiento (cómo reparten responsabilidades: strategy, observer, command). Su valor principal no son las recetas —muchas son hoy idiomáticas del lenguaje— sino el vocabulario: decir «aquí va un observador» transmite un diseño completo en dos palabras.\n\nLa idea mecánica detrás de la mayoría es composición sobre herencia. Donde la herencia fija el comportamiento en la jerarquía de clases, los patrones inyectan objetos que colaboran: un ordenador con una estrategia intercambiable, un tema con sus suscriptores. Por eso los patrones suelen curar problemas que la herencia mal usada creó.\n\nLa advertencia moderna importa tanto como el catálogo. Un patrón no es una meta: es la solución a un problema presente, y aplicarlo sin problema solo agrega capas —exactamente la complejidad que el primer tema de este módulo enseñó a evitar. Ousterhout lo dice desde su experiencia: las abstracciones profundas casi nunca necesitan el aparato completo de un patrón; cuando una interfaz estrecha resuelve el problema, el patrón completo es peso muerto. Regla práctica: refactoriza hacia un patrón cuando el problema reaparece, no cuando «podría» aparecer.\n\nDicho esto, cuatro patrones aparecen tanto en código real que conviene reconocerlos de vista: strategy (comportamiento intercambiable), observer (notificación a suscriptores), factory (construcción centralizada) y adapter (traducir entre interfaces incompatibles). El resto se busca cuando hace falta, con el catálogo ilustrado a la mano.\n\nErrores típicos: Singleton usado como variable global elegante; herencia donde iba composición; y aprender patrones para una entrevista en lugar de para resolver problemas reales.",
+          "ideasClave": [
+            "Un patrón es una solución nombrada a un problema recurrente; su mayor valor es el vocabulario compartido.",
+            "Creacionales, estructurales y de comportamiento: el catálogo clásico organiza 23 patrones.",
+            "La mayoría son composición sobre herencia: comportamiento inyectado, no fijado en jerarquías.",
+            "Un patrón sin problema presente es una capa de más: refactoriza hacia él cuando el problema reaparece.",
+            "Los cuatro de siempre: strategy, observer, factory y adapter; el resto se consulta cuando hace falta."
+          ],
+          "practica": {
+            "enunciado": "Reconoce patrones en código real. Elige una librería o framework que uses (de cualquier lenguaje) y encuentra dos patrones del catálogo trabajando en ella, con evidencia.\n\nCriterios de logro:\n- Identificas dos patrones distintos y justificas qué problema resuelve cada uno en esa librería.\n- Para cada uno citas el archivo o clase donde vive y nombras sus partes (quién notifica, quién escucha, etc.).\n- Encuentras un lugar donde el patrón quedó de más (una capa que no aporta) y explicas qué quitarías.\n- Escribes un ejemplo mínimo propio de uno de los dos patrones.",
+            "pasos": [
+              "Elige una librería real que conozcas y busca en su documentación cómo extiende su comportamiento.",
+              "Sigue la pista en el código fuente hasta reconocer el patrón.",
+              "Documenta dos patrones con evidencia y sus partes.",
+              "Busca un uso que te parezca excesivo y justifica por qué.",
+              "Escribe tu ejemplo mínimo de un patrón y versiónalo en Git."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Refactoring.Guru (en español)",
+              "url": "https://refactoring.guru/es",
+              "provider": "Alexander Shvets (Refactoring.Guru)",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "no declarada", "sourceUrl": "https://refactoring.guru/copyright" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Catálogo «Patrones de diseño»: creacionales, estructurales y de comportamiento, con ejemplos en 10 lenguajes (refactoring.guru/es/design-patterns).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "es",
+              "descripcion": "Los 23 patrones clásicos explicados con ilustraciones y ejemplos, en español. Derechos reservados: solo se enlaza.",
+              "notes": "Contenido web gratuito; ebooks de pago. Solo se enlaza."
+            },
+            {
+              "titulo": "MIT 6.102: Software Construction",
+              "url": "https://mit.edu/6.102",
+              "provider": "MIT",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary"],
+              "entryPoints": "Lectura 8: «Interfaces & Subtyping».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La base teórica que sostiene los patrones: interfaces, subtipos y polimorfismo."
+            },
+            {
+              "titulo": "A Philosophy of Software Design (2.ª edición)",
+              "url": "https://web.stanford.edu/~ouster/cgi-bin/book.php",
+              "provider": "John Ousterhout (Stanford)",
+              "kind": "open-book",
+              "access": "paid",
+              "license": { "spdx": "no declarada", "sourceUrl": "https://web.stanford.edu/~ouster/cgi-bin/book.php" },
+              "roles": ["depth"],
+              "entryPoints": "Capítulo 6, «General-Purpose Modules are Deeper»: el contrapunto sobre abstracciones que solo agregan capas.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El contrapunto moderno: cuándo un patrón ayuda y cuándo es una capa de más. Libro de pago: solo se enlaza.",
+              "notes": "Libro de pago."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,406 @@
+{
+  "id": "ruta-llms-avanzados",
+  "nombre": "LLMs avanzados: construir y entrenar modelos",
+  "descripcion": "Continuación de la ruta ML e IA para programadores para quien quiere llegar al fondo: construir un LLM completo, sistemas de deep learning, NLP avanzado, razonamiento y post-training, la frontera de la investigación y eficiencia en inferencia.",
+  "publico": "Personas que terminaron la ruta ML e IA para programadores, o tienen el equivalente, y quieren entrenar y optimizar modelos de lenguaje a fondo.",
+  "requisitos": [
+    "El contenido de la ruta ML e IA para programadores o equivalente: PyTorch, entrenamiento, tokenización y Transformers",
+    "Acceso a GPU para las prácticas avanzadas"
+  ],
+  "modulos": [
+    {
+      "id": "modulo-llma-03-nlp-avanzado",
+      "nombre": "NLP avanzado",
+      "descripcion": "Las técnicas del procesamiento de lenguaje avanzado sobre un modelo ya entrenado: decodificación, tareas estructuradas, aprendizaje en contexto, ajuste fino y destilación, RAG, multimodalidad y arquitecturas alternativas. Es el nivel de CMU 11-711 y del libro Speech and Language Processing.",
+      "temas": [
+        {
+          "id": "tema-llma-03-01-decodificacion",
+          "titulo": "Modelado del lenguaje y decodificación",
+          "minutosEstimados": 105,
+          "resumen": "Un modelo de lenguaje es una distribución de probabilidad sobre el siguiente token; por la regla de la cadena, la probabilidad de un texto completo es el producto de las probabilidades de cada token dados los anteriores. Entrenar es maximizar verosimilitud (pérdida cruzada), y la métrica intrínseca es la perplejidad: la exponencial de la pérdida media, legible como cuántas opciones efectivas el modelo titubea entre en cada paso.\n\nPero el modelo entrega una distribución, no un texto. Convertirla en texto es la decodificación, y es una decisión de diseño con consecuencias. Greedy toma el token más probable en cada paso: rápido y determinista, propenso a ciclos repetitivos. Beam search sigue las k secuencias parciales más probables: ayuda en tareas donde la respuesta correcta tiene alta verosimilitud (traducción, transcripción), pero en generación abierta produce texto correcto y soso: la máxima verosimilitud no es la máxima calidad humana (el hallazgo de nucleus sampling, 2019). El muestreo estocástico reformula la distribución: la temperatura reescala los logits (baja concentra y vuelve determinista, alta diversifica), top-k corta las k mejores, y top-p o nucleus corta el conjunto chico cuyas probabilidades suman p; sobre lo cortado se muestrea.\n\nEl sesgo de exposición es el límite estructural: el modelo entrenó siempre condicionando en prefijos correctos, pero al generar condiciona en sus propias salidas, y los errores se acumulan. Quedan dos decisiones más para completar la estrategia: cómo terminar (detectar el token de fin o cortar por longitud) y cómo reproducir (fijar la semilla, porque una evaluación con muestreo sin semilla no se puede repetir). Errores típicos: usar temperatura alta en extracción o código (donde quieres casi determinismo), juzgar un modelo con una sola decodificación estocástica, y confundir perplejidades entre tokenizadores distintos.",
+          "ideasClave": [
+            "El LM da distribuciones; el texto lo decide la estrategia de decodificación: es una capa de diseño, no un detalle.",
+            "Beam search maximiza verosimilitud y en generación abierta eso produce texto repetitivo y soso.",
+            "Temperatura, top-k y top-p reformulan la distribución antes de muestrear: baja temperatura para código y extracción, más alta para creatividad.",
+            "El sesgo de exposición hace que los errores de generación se acumulen: el modelo se alimenta de sus propias salidas.",
+            "La perplejidad solo se compara dentro del mismo tokenizador y corpus."
+          ],
+          "practica": {
+            "enunciado": "Implementa las estrategias de decodificación sobre un modelo pequeño de la librería transformers (corre en CPU) y compáralas con una métrica de diversidad.\n\n**Criterios de logro**\n\n- El notebook implementa greedy, beam search con k razonable, y muestreo con temperatura, top-k y top-p sobre el mismo modelo y el mismo set de prompts.\n- Para cada estrategia genera al menos 10 continuaciones y reporta la diversidad con distinct-n (distintos bigramas por token generado).\n- La tabla comparativa muestra el efecto documentado: beam con continuaciones repetitivas y muestreo con mayor diversidad.\n- El informe recomienda temperatura y corte para dos casos concretos (extracción de datos y lluvia de ideas) con su justificación.",
+            "pasos": [
+              "Carga un modelo pequeño de transformers que corra en CPU y fija un set de 5 prompts.",
+              "Implementa las estrategias de decodificación, midiendo tiempo de generación.",
+              "Genera 10 continuaciones por estrategia y calcula distinct-n para cada una.",
+              "Arma la tabla comparativa de diversidad y repetición.",
+              "Escribe las recomendaciones de decodificación por caso de uso."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "CMU 11-711: Advanced NLP (Fall 2025)",
+              "url": "https://cmu-l3.github.io/anlp-fall2025/",
+              "provider": "Carnegie Mellon University",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Lecture 3, «Fundamentals: Autoregressive Language Modeling» y Lecture 9, «Inference II: Decoding Algorithms».",
+              "idioma": "en",
+              "descripcion": "El curso avanzado de referencia de CMU; estas dos clases cubren el modelado y el catálogo de algoritmos de decodificación.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Speech and Language Processing (3.ª edición, borrador abierto)",
+              "url": "https://web.stanford.edu/~jurafsky/slp3/",
+              "provider": "Jurafsky y Martin (Stanford / Colorado Boulder)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Capítulo 3 (n-gram language models: perplejidad) y capítulo 7 (Transformers y pretraining, con el material de sampling y decodificación).",
+              "idioma": "en",
+              "descripcion": "El libro de texto de referencia: la teoría del modelado del lenguaje y la decodificación con su vocabulario preciso.",
+              "notes": "Borrador gratuito de agosto de 2026; los autores permiten su uso en clases. Sin licencia formal: solo se enlaza.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "ETH Zürich: Large Language Models (Spring 2025)",
+              "url": "https://rycolab.io/classes/llm-s25/",
+              "provider": "ETH Zürich (Rycolab)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Los apuntes sobre decodificación: el tratamiento matemático más riguroso disponible abierto.",
+              "idioma": "en",
+              "descripcion": "Apuntes de nivel grad con la formalización de la generación; profundización opcional para quien quiere las definiciones exactas.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        },
+        {
+          "id": "tema-llma-03-02-clasificacion-secuencias",
+          "titulo": "Clasificación y tareas de secuencia",
+          "minutosEstimados": 90,
+          "resumen": "Gran parte del NLP productivo no genera texto: clasifica documentos (sentimiento, intención, prioridad), etiqueta cada token (entidades nombradas, parte del discurso) o extrae fragmentos. Son tareas estructuradas, y tienen un punto de decisión propio: elegir arquitectura y modo de uso.\n\nEn arquitectura, el encoder bidirectional (entrenado con masked language modeling, al estilo BERT) sigue siendo relevante: ve el contexto completo de ambos lados de cada token, lo que ayuda a entender, y es más chico y barato que un decoder generativo. El decoder decide token a token de izquierda a derecha, y su fuerza está en la generación y el razonamiento. En modo de uso hay tres niveles, de barato a caro: sonda lineal sobre embeddings congelados (segundos de entrenamiento, línea base obligatoria), ajuste fino completo del encoder (el estándar cuando hay miles de ejemplos etiquetados), y un LLM con prompting zero o few-shot (flexible sin datos etiquetados, pero caro por token y variable). La decisión la dictan datos disponibles, latencia y costo.\n\nLa medición tiene una trampa clásica: en etiquetado de secuencias, la exactitud por token engaña. Una entidad es correcta solo si su tipo y sus límites exactos coinciden; la métrica honesta es precisión, recall y F1 a nivel de entidad. Con clases raras, el F1 por clase y el macro-promedio son obligatorios. En producción quedan dos decisiones más: el umbral de decisión, porque la salida es una probabilidad y el umbral la vuelve acción (con el costo de cada error a la vista), y si el problema es multietiqueta, donde una entrada puede tener varias clases y las métricas se calculan por etiqueta. Errores típicos: saltar la sonda lineal e ir directo al fine-tuning, reportar accuracy token en NER, y usar un LLM generativo para una tarea que un encoder chico resuelve mejor y más barato.",
+          "ideasClave": [
+            "El NLP estructurado clasifica y etiqueta; no todo problema de lenguaje necesita generar texto.",
+            "El encoder bidirectional ve el contexto completo de cada token y sigue siendo el mejor costo-beneficio en tareas de entender.",
+            "Los tres modos de uso, de barato a caro: sonda lineal, fine-tuning del encoder, LLM con prompting.",
+            "En NER la métrica es F1 a nivel de entidad (tipo y límites exactos), no accuracy por token.",
+            "La sonda lineal sobre embeddings congelados es la línea base que siempre hay que correr primero."
+          ],
+          "practica": {
+            "enunciado": "Reconocimiento de entidades con comparación de modos: ajusta un encoder pequeño sobre un dataset público de NER y compáralo con un decoder zero-shot, reportando métricas a nivel de entidad.\n\n**Criterios de logro**\n\n- El notebook entrena un encoder pequeño (con fine-tuning) sobre un dataset de NER público y reporta precisión, recall y F1 a nivel de entidad en el set de prueba.\n- La sonda lineal sobre embeddings congelados se corre primero y su F1 queda reportado como línea base.\n- El mismo set se evalúa con un LLM vía prompting zero-shot y sus métricas se comparan en la misma tabla.\n- El informe discute el costo relativo (tamaño, latencia) y recomienda un enfoque con justificación.",
+            "pasos": [
+              "Elige un dataset de NER público y carga sus splits con la librería datasets.",
+              "Corre la sonda lineal sobre embeddings congelados y mide F1 de entidades.",
+              "Ajusta el encoder completo y mide de nuevo sobre el mismo set de prueba.",
+              "Evalúa zero-shot con un LLM sobre una muestra del set y suma sus métricas a la tabla.",
+              "Escribe el informe comparativo con la recomendación final."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Speech and Language Processing (3.ª edición, borrador abierto)",
+              "url": "https://web.stanford.edu/~jurafsky/slp3/",
+              "provider": "Jurafsky y Martin (Stanford / Colorado Boulder)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Capítulo 4 (logistic regression y text classification) y capítulo 18 (sequence labeling para POS y NER).",
+              "idioma": "en",
+              "descripcion": "La referencia completa de las tareas estructuradas y sus métricas a nivel de entidad.",
+              "notes": "Borrador gratuito de agosto de 2026; los autores permiten su uso en clases. Sin licencia formal: solo se enlaza.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Stanford CS224N: NLP with Deep Learning",
+              "url": "https://web.stanford.edu/class/cs224n/",
+              "provider": "Stanford University",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Las clases de la edición Winter 2026 sobre clasificación y tareas con modelos preentrenados.",
+              "idioma": "en",
+              "descripcion": "El curso de Stanford que conecta las tareas clásicas con los modelos actuales.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Stanford CS224U: Natural Language Understanding",
+              "url": "https://web.stanford.edu/class/cs224u/",
+              "provider": "Stanford University",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["practice", "depth"],
+              "entryPoints": "Los notebooks de contextual word representations: sondas y evaluación de embeddings con código de altísima calidad.",
+              "idioma": "en",
+              "descripcion": "El laboratorio en notebooks de Stanford para sondas y representaciones contextuales; base de la práctica del tema.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        },
+        {
+          "id": "tema-llma-03-03-aprendizaje-en-contexto",
+          "titulo": "Aprendizaje en contexto",
+          "minutosEstimados": 90,
+          "resumen": "El aprendizaje en contexto (in-context learning, ICL) es la capacidad de un LLM de mejorar su desempeño en una tarea solo con ejemplos escritos en el prompt, sin actualizar un solo peso. Es lo que distingue a los LLMs de todo lo anterior: el modelo se adapta dentro de una sola pasada de forward, condicionando en los ejemplos que le mostraste.\n\nLa fenomenología está bien documentada y es la guía práctica: el desempeño depende del número de ejemplos (pocos ejemplos ya ayudan, con retornos decrecientes), del formato (etiquetas y estructura consistentes), y es sorprendentemente sensible al orden y a la selección de los ejemplos: permutar el orden mueve puntos, y ejemplos con etiquetas sesgadas pueden empujar al modelo a sesgos equivalentes. Por eso la ingeniería de ejemplos (cuáles, en qué orden, en qué formato) es una tarea experimental, no intuición.\n\nCómo funciona por dentro sigue siendo investigación abierta y conviene decirlo así: las dos hipótesis más estudiadas son que el modelo hace inferencia bayesiana implícita sobre cuál es la tarea latente, y que las capas de atención implementan algo funcionalmente parecido a pasos de descenso de gradiente en las activaciones. Ambas explican parte del fenómeno; ninguna es consenso. Lo mismo la discusión sobre habilidades emergentes: la medición con métricas discontinuas infla la sensación de aparición súbita, y el debate sigue abierto. Errores típicos: concluir capacidad del modelo donde solo hay efecto del formato del prompt, y no fijar orden ni formato al comparar modelos. La práctica: tu propio experimento controlado de ICL.",
+          "ideasClave": [
+            "ICL adapta el modelo a la tarea con ejemplos en el prompt, sin actualizar pesos: es adaptación en la propia pasada de forward.",
+            "El desempeño en contexto depende del formato, del número de ejemplos y del orden: la selección de ejemplos es experimental.",
+            "Las hipótesis de funcionamiento (inferencia bayesiana implícita, gradiente implícito) son investigación abierta, no consenso.",
+            "La aparente aparición súbita de habilidades depende en parte de métricas discontinuas: el debate sigue abierto.",
+            "Sin orden y formato fijos, las comparaciones entre modelos miden el prompt, no el modelo."
+          ],
+          "practica": {
+            "enunciado": "Experimento controlado de ICL: mide cómo cambian la precisión y su varianza cuando varías el número, el orden y el formato de los ejemplos, con un modelo abierto pequeño.\n\n**Criterios de logro**\n\n- El notebook evalúa una tarea de clasificación fija con k ejemplos en contexto para k en 0, 1, 5 y 10, con precisión reportada.\n- Para k fijo (por ejemplo 5), el experimento corre al menos 10 permutaciones del orden de los ejemplos y reporta media y desviación estándar.\n- Un experimento de formato compara dos formatos de ejemplos distintos y muestra la diferencia de precisión.\n- El informe concluye qué variable (k, orden o formato) movió más la métrica y qué implica para evaluar modelos.",
+            "pasos": [
+              "Elige una tarea de clasificación con datos públicos y un modelo abierto chico que corra en CPU.",
+              "Implementa el evaluador que arma prompts con k ejemplos y mide precisión.",
+              "Corre la serie de k y luego las permutaciones de orden para un k fijo.",
+              "Corre la comparación de formatos.",
+              "Escribe el informe con medias, desviaciones y tu conclusión."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "CMU 11-711: Advanced NLP (Fall 2025)",
+              "url": "https://cmu-l3.github.io/anlp-fall2025/",
+              "provider": "Carnegie Mellon University",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Lecture 7, «Learning II/Inference I: In-Context Learning» (16 de septiembre de 2025).",
+              "idioma": "en",
+              "descripcion": "La clase dedicada de CMU al ICL: fenomenología, sensibilidades e hipótesis de funcionamiento.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Princeton COS 597G: Understanding Large Language Models",
+              "url": "https://www.cs.princeton.edu/courses/archive/fall22/cos597G/",
+              "provider": "Universidad de Princeton (Danqi Chen)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Las semanas de prompting y fine-tuning del schedule, con los papers de lectura por clase.",
+              "idioma": "en",
+              "descripcion": "Seminario de Princeton con la lista curada de papers fundacionales del ICL y su discusión.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "ETH Zürich: Large Language Models (Spring 2025)",
+              "url": "https://rycolab.io/classes/llm-s25/",
+              "provider": "ETH Zürich (Rycolab)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Los apuntes sobre prompting: la formalización matemática del condicionamiento en ejemplos.",
+              "idioma": "en",
+              "descripcion": "El tratamiento más riguroso disponible abierto del prompting y el condicionamiento en contexto.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        },
+        {
+          "id": "tema-llma-03-04-fine-tuning-destilacion",
+          "titulo": "Ajuste fino, PEFT y destilación",
+          "minutosEstimados": 120,
+          "resumen": "El ajuste fino supervisado (SFT) continúa el entrenamiento de un modelo preentrenado con pares entrada-salida curados. Conviene cuando necesitas un formato de salida estable, un estilo de dominio o un modelo chico especializado que corra barato; el prompting gana cuando la tarea es variable o los datos etiquetados no existen. El riesgo propio del SFT es doble: sobreajuste con datasets chicos, y olvido catastrófico (el modelo pierde habilidades generales que no estaban en los datos nuevos). El antídoto es medir siempre una sonda de habilidades generales junto a la métrica de la tarea.\n\nEl ajuste fino de parámetros eficientes (PEFT) lo hace viable en hardware chico. La técnica dominante es LoRA (2021): congelas los pesos originales y entrenas solo una actualización de bajo rango, el producto de dos matrices delgadas; la hipótesis empírica que la sostiene es que los cambios de pesos que hacen falta para adaptarse a una tarea viven en un subespacio de dimensión mucho menor que la matriz completa. El resultado: entrenables menos del uno por ciento de los parámetros, sin la tabla de estados del optimizador para el resto, y el delta puede fusionarse en los pesos al final (sin costo de latencia en inferencia).\n\nLa destilación transfiere la capacidad de un modelo grande a uno chico: la variante clásica entrena al estudiante contra las distribuciones de salida (logits suavizados con temperatura) del profesor, que enseñan más que la etiqueta dura; la variante moderna destila datos, generando ejemplos con el profesor y entrenando al estudiante con ellos. Es la ruta estándar para producción económica. Errores típicos: rank de LoRA gigante (pierdes el beneficio sin ganar calidad), y destilar sin evaluar al estudiante fuera de la distribución del profesor.",
+          "ideasClave": [
+            "SFT para formatos estables y dominios; prompting para tareas variables sin datos etiquetados.",
+            "Siempre mide una sonda de habilidades generales junto a la métrica de la tarea: el SFT puede cobrar en olvido catastrófico.",
+            "LoRA entrena una actualización de bajo rango con menos del uno por ciento de parámetros y se fusiona en los pesos al final.",
+            "La apuesta de LoRA es empírica: las adaptaciones a tareas viven en un subespacio de baja dimensión.",
+            "Destilar transfiere del profesor al estudiante vía logits suavizados o vía datos generados; es la ruta a producción económica."
+          ],
+          "practica": {
+            "enunciado": "LoRA medido: ajusta un modelo pequeño con LoRA sobre una tarea de instrucciones corta y reporta la ganancia de tarea junto al costo en habilidades generales.\n\n**Criterios de logro**\n\n- El notebook ajusta con LoRA (rank declarado) un modelo pequeño sobre un dataset de instrucciones público y chico, en Colab gratuito.\n- El reporte incluye entrenables contra totales (porcentaje), memoria estimada del entrenamiento y tiempo por época.\n- La tarea mejora: métrica antes y después sobre un set de prueba retenido.\n- La sonda de habilidades generales (por ejemplo un set corto de preguntas de conocimiento) se corre antes y después, y el informe reporta si hubo pérdida.\n- El informe discute el efecto de cambiar el rank en al menos una corrida extra.",
+            "pasos": [
+              "Elige un modelo abierto pequeño y un dataset de instrucciones chico y público.",
+              "Mide la línea base: métrica de tarea y sonda de habilidades generales.",
+              "Configura LoRA con un rank moderado y entrena, registrando costo.",
+              "Evalúa de nuevo tarea y sonda, y corre una corrida extra con otro rank.",
+              "Escribe el informe de ganancia, costo y retención."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "CMU 11-711: Advanced NLP (Fall 2025)",
+              "url": "https://cmu-l3.github.io/anlp-fall2025/",
+              "provider": "Carnegie Mellon University",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Lecture 8, «Learning III: Fine-tuning and Distillation» (18 de septiembre de 2025).",
+              "idioma": "en",
+              "descripcion": "La clase dedicada de CMU al ajuste fino y la destilación con el panorama de técnicas actual.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Hugging Face LLM Course",
+              "url": "https://huggingface.co/learn/llm-course",
+              "provider": "Hugging Face",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "Apache 2.0", "sourceUrl": "https://github.com/huggingface/llm-course/blob/main/LICENSE" },
+              "roles": ["practice"],
+              "entryPoints": "Capítulos 10 a 12 (temas avanzados de LLM): fine-tuning con las librerías del ecosistema, la base de la práctica.",
+              "idioma": "en",
+              "descripcion": "El laboratorio del ecosistema Hugging Face para ajustar modelos reales con PEFT y librerías estándar.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "The Little Book of Deep Learning",
+              "url": "https://fleuret.org/lbdl/",
+              "provider": "François Fleuret (Universidad de Ginebra)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC no comercial" },
+              "roles": ["depth"],
+              "entryPoints": "La sección de métodos de bajo recurso (v1.2, 2025): prompting, cuantización, adapters de bajo rango y model merging.",
+              "idioma": "en",
+              "descripcion": "La síntesis breve de las técnicas de adaptación eficiente, para fijar el vocabulario antes de la práctica.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        },
+        {
+          "id": "tema-llma-03-05-rag-multimodal",
+          "titulo": "RAG y multimodalidad",
+          "minutosEstimados": 105,
+          "resumen": "La generación aumentada por recuperación (RAG) intercala una búsqueda entre el modelo y su respuesta: recuperar documentos relevantes y condicionar la generación en ellos. No es una moda, es una respuesta estructural a tres límites del modelo puro: su conocimiento termina en la fecha de entrenamiento, no sabe nada de tus datos privados, y cuando inventa no cita. Con RAG, actualizar conocimiento es actualizar un índice, y cada respuesta puede llevar sus fuentes.\n\nEl pipeline: trocear documentos en chunks (el tamaño y el solape importan más de lo que parece), calcular embeddings de cada chunk, indexarlos, recuperar por similitud, opcionalmente reordenar con un modelo más fino, y armar el prompt con los fragmentos recuperados. Los modos de fallo son tres y cada uno se evalúa distinto: la recuperación falla (se mide recall en k de los documentos correctos), el troceado rompe la información (los chunks no son autocontenidos), o la generación ignora o contradice el contexto (fidelidad, faithfulness). La decisión de arquitectura dura-dera: RAG para conocimiento cambiante y privado; contexto largo cuando el corpus cabe y la latencia no apura; fine-tuning para formato y estilo, no para hechos.\n\nLa multimodalidad sigue una receta modular: un encoder de visión entrenado de forma contrastiva (al estilo CLIP, 2021: imágenes y textos que se corresponden quedan cerca en un espacio común), un conector que proyecta las salidas del encoder al espacio de tokens del LLM, y el LLM de siempre. El entrenamiento va por etapas: alinear el conector primero (con el encoder congelado), después ajustar todo con instrucciones multimodales. La debilidad actual (a fines de 2026) está en las habilidades visuales finas: contar, leer texto pequeño y relaciones espaciales exactas.",
+          "ideasClave": [
+            "RAG responde a límites estructurales del modelo puro: conocimiento congelado, datos privados y respuestas sin fuente.",
+            "Los tres modos de fallo de RAG se miden distinto: recall en k de recuperación, troceado, y fidelidad de la generación.",
+            "Chunking no es un detalle: chunks rotos hacen que la recuperación correcta no salve la respuesta.",
+            "La regla de arquitectura: RAG para hechos cambiantes y privados, contexto largo si cabe, fine-tuning para formato y estilo.",
+            "La multimodalidad es modular: encoder de visión contrastivo, conector al espacio de tokens, y el LLM."
+          ],
+          "practica": {
+            "enunciado": "Mini RAG medible: construye recuperación semántica sobre 30 a 50 documentos propios con embeddings abiertos y gratis, y evalúa la recuperación y la fidelidad de la generación.\n\n**Criterios de logro**\n\n- El notebook trocea, calcula embeddings (modelo abierto, CPU sirve) e indexa tus documentos con similitud coseno.\n- Un set de al menos 15 preguntas con su documento correcto conocido permite reportar recall en k (por ejemplo en 1, 3 y 5).\n- La generación con los fragmentos recuperados se evalúa con un chequeo de fidelidad simple (las afirmaciones clave aparecen en el contexto) y se reporta.\n- El informe compara dos tamaños de chunk y muestra su efecto en el recall.",
+            "pasos": [
+              "Reúne 30 a 50 documentos cortos propios y redacta 15 preguntas con su fuente conocida.",
+              "Implementa el troceado con dos tamaños distintos y calcula embeddings de ambos.",
+              "Implementa la recuperación por similitud coseno y mide recall en k.",
+              "Agrega la generación condicionada y el chequeo de fidelidad simple.",
+              "Escribe el informe con las curvas de recall y la recomendación de chunking."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "CMU 11-711: Advanced NLP (Fall 2025)",
+              "url": "https://cmu-l3.github.io/anlp-fall2025/",
+              "provider": "Carnegie Mellon University",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Lecture 10, «Modeling I: Retrieval and RAG» (charla invitada de Akari Asai) y Lectures 11-12 (Multimodal I y II).",
+              "idioma": "en",
+              "descripcion": "Las tres clases de CMU que cubren RAG y multimodalidad a nivel de investigación actual.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Speech and Language Processing (3.ª edición, borrador abierto)",
+              "url": "https://web.stanford.edu/~jurafsky/slp3/",
+              "provider": "Jurafsky y Martin (Stanford / Colorado Boulder)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Capítulo 11, «Information Retrieval and RAG»: los fundamentos de recuperación detrás del pipeline.",
+              "idioma": "en",
+              "descripcion": "La base teórica de la recuperación de información que todo pipeline RAG hereda.",
+              "notes": "Borrador gratuito de agosto de 2026; los autores permiten su uso en clases. Sin licencia formal: solo se enlaza.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Stanford CS224U: Natural Language Understanding",
+              "url": "https://web.stanford.edu/class/cs224u/",
+              "provider": "Stanford University",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["practice"],
+              "entryPoints": "Los notebooks de retrieval-augmented generation: el laboratorio en código de la práctica del tema.",
+              "idioma": "en",
+              "descripcion": "Notebooks de Stanford para construir y evaluar RAG con código claro y evaluación honesta.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        },
+        {
+          "id": "tema-llma-03-06-moe-arquitecturas-alternativas",
+          "titulo": "MoE y arquitecturas alternativas",
+          "minutosEstimados": 90,
+          "resumen": "El Transformer denso no es el final de la historia; las dos líneas alternativas más consolidadas atacan costos distintos.\n\nLa primera es la escasez: en un modelo de expertos (mixture of experts, MoE), el MLP de cada bloque se reemplaza por varios MLP expertos y un router que elige los k activos para cada token (usualmente uno o dos). El conteo de parámetros crece sin que crezcan los FLOPs por token: capacidad sobra, cómputo se ahorra. El precio es triple: la memoria debe sostener a todos los expertos aunque cada token use pocos; el entrenamiento se vuelve inestable porque el router tiende a usar siempre a los mismos expertos (se combate con pérdidas auxiliares de balanceo); y en clústeres aparece comunicación all-to-all para mandar cada token a su experto. La línea viene de Switch Transformer (2021) y los modelos abiertos la volvieron corriente a partir de 2024.\n\nLa segunda ataca el costo cuadrático de la atención en contextos largos: los modelos de espacio de estados y la atención lineal procesan la secuencia con un estado fijo que se actualiza paso a paso, en tiempo lineal. La contrapartida estructural: comprimir el historial en un estado de tamaño fijo renuncia al acceso exacto a cualquier token pasado, que la atención sí tiene. Los sistemas actuales suelen combinar: capas alternadas de atención exacta y de estado fijo.\n\nMás al frente están los modelos de difusión de lenguaje, que generan por refinamiento paralelo en vez de token a token: hoy (a fines de 2026) son frontera de investigación, no estándar. Errores típicos: comparar MoE y denso solo por FLOPs ignorando memoria y comunicación, y asumir que tiempo lineal siempre gana: para contextos cortos, la atención exacta es imbatible.",
+          "ideasClave": [
+            "MoE multiplica parámetros sin multiplicar FLOPs por token: el router activa pocos expertos por token.",
+            "El precio de MoE es memoria para todos los expertos, pérdida auxiliar de balanceo y comunicación all-to-all.",
+            "Los modelos de espacio de estados procesan en tiempo lineal con un estado fijo que comprime el historial.",
+            "Comprimir en estado fijo renuncia al acceso exacto al pasado: por eso los sistemas híbridos alternan capas.",
+            "Para contextos cortos la atención exacta sigue siendo la mejor opción; las alternativas ganan en lo largo."
+          ],
+          "practica": {
+            "enunciado": "Construye un bloque MoE mínimo en PyTorch (corre en CPU): dos o cuatro expertos MLP con router top-1, y mide el balanceo de carga del router.\n\n**Criterios de logro**\n\n- El bloque MoE implementa el router (softmax y top-1), los expertos y el ensamblado de salidas, y su forward corre con formas correctas.\n- La métrica de balanceo (fracción de tokens asignada a cada experto) queda reportada por época de entrenamiento.\n- Un entrenamiento corto muestra el colapso del router sin pérdida auxiliar de balanceo y su corrección con la pérdida activada.\n- El informe compara el conteo de parámetros totales contra los FLOPs por token de un bloque denso equivalente.",
+            "pasos": [
+              "Implementa el router con softmax y selección top-1, guardando los índices asignados.",
+              "Implementa los expertos y el ensamblado de salidas por token.",
+              "Entrena un modelo chico con el bloque y registra el balanceo del router por época.",
+              "Agrega la pérdida auxiliar de balanceo y repite el entrenamiento.",
+              "Escribe el informe de balanceo, parámetros y FLOPs por token."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "CMU 11-711: Advanced NLP (Fall 2025)",
+              "url": "https://cmu-l3.github.io/anlp-fall2025/",
+              "provider": "Carnegie Mellon University",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Lecture 20 («Long Sequence Models»), Lecture 21 («Mixture of Experts») y Lecture 23 (Diffusion, charla invitada).",
+              "idioma": "en",
+              "descripcion": "Las tres clases de CMU que cubren exactamente las líneas alternativas de este tema.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Stanford CS336: Language Modeling from Scratch",
+              "url": "https://cs336.stanford.edu/",
+              "provider": "Stanford University",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Lecture 4, «Attention alternatives and mixture of experts»: las variantes desde la perspectiva de construir el modelo.",
+              "idioma": "en",
+              "descripcion": "La clase de CS336 que justifica cuándo usar cada variante de atención y de escasez.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Stanford CS25: Transformers United",
+              "url": "https://web.stanford.edu/class/cs25/",
+              "provider": "Stanford University",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Las charlas sobre state space models y alternativas a la atención de la edición vigente (V6, 2026).",
+              "idioma": "en",
+              "descripcion": "El seminario donde los autores de las alternativas exponen su caso; elegir una o dos charlas del listado.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

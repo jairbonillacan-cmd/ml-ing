@@ -1,0 +1,372 @@
+{
+  "id": "ruta-ml-ia-programadores",
+  "nombre": "ML e IA para programadores",
+  "descripcion": "De «sé programar» a «construyo y pongo en producción un sistema con machine learning»: intuiciones, matemáticas justas, ML clásico, deep learning desde el código, modelos de lenguaje, aplicaciones con LLMs, agentes y puesta en producción.",
+  "publico": "Personas que ya programan en algún lenguaje y quieren trabajar con machine learning e IA; los ejemplos usan Python.",
+  "requisitos": [
+    "Programar con soltura en algún lenguaje (idealmente Python básico)",
+    "Matemáticas de secundaria: álgebra y funciones; el resto se aprende en la ruta"
+  ],
+  "modulos": [
+    {
+      "id": "modulo-mlia-01-entorno-y-herramienta",
+      "nombre": "Entorno y herramienta",
+      "descripcion": "Trabajas sin fricción con la shell, Git y notebooks: montas un entorno de Python reproducible, versionas y publicas tu código con CI, depuras y perfila con método, y usas asistentes de IA con criterio.",
+      "temas": [
+        {
+          "id": "tema-mlia-01-01-shell-y-entorno-de-trabajo",
+          "titulo": "La shell y el entorno de trabajo",
+          "minutosEstimados": 75,
+          "resumen": "La shell (o línea de comandos) es la interfaz de texto con tu sistema: escribes una orden, el sistema la ejecuta y te responde. Para ML no es un adorno: los servidores con GPU donde se entrenan modelos no tienen ventanas ni menús, las tareas repetidas se automatizan en scripts, y casi todo material universitario asume que la usas con soltura.\n\nFunciona encadenando programas pequeños: la salida de uno entra al siguiente a través de tuberías (pipes). Eso permite responder preguntas de datos sin escribir código: contar, filtrar, ordenar, resumir. Un ejemplo real sobre los archivos de un proyecto:\n\n```bash\n# ¿cuántas líneas tiene el log y cuántos son errores?\nwc -l entrenamiento.log\ngrep ERROR entrenamiento.log | wc -l\n\n# las 5 palabras más repetidas en un archivo de texto\ncat notas.txt | tr ' ' '\\n' | sort | uniq -c | sort -rn | head -5\n```\n\nLos comandos que más vas a usar: `pwd`, `ls` y `cd` para moverte; `mv`, `cp` y `rm` para archivos; `grep` para buscar patrones; `wc`, `sort` y `head` para contar y ordenar; `chmod` para permisos de ejecución. Dos hábitos que ahorran horas: la tecla Tab completa nombres de archivos y comandos sin escribirlos, y la flecha hacia arriba recupera lo que ya escribiste.\n\nEl error típico es copiar y pegar comandos de internet sin entenderlos: `rm -rf` borra sin preguntar y hay recetas que aflojan permisos (`chmod 777`) donde no conviene. Antes de ejecutar, entiende cada parte; la que no entiendas, búscala. El otro error es repetir a mano lo que ya hiciste dos veces: ese es el momento de convertirlo en script y correrlo con `bash script.sh`.\n\nLo que sigue: conectarte a un servidor remoto con `ssh` y trabajar allá con esta misma soltura; el taller de Missing Semester tiene una clase dedicada a la shell y otra a sus herramientas.",
+          "ideasClave": [
+            "La shell es el idioma nativo de los servidores donde se entrenan modelos: no hay interfaz gráfica.",
+            "Las tuberías encadenan programas pequeños: la salida de uno es la entrada del siguiente.",
+            "grep, sort, wc y head resuelven en una línea lo que en código serían diez.",
+            "Tab completa y flecha-arriba recupera: menos tipeo, menos errores de tipeo.",
+            "Entiende cada comando antes de pegarlo: rm -rf no pregunta.",
+            "Lo que hiciste a mano dos veces, conviértelo en script la tercera."
+          ],
+          "practica": {
+            "enunciado": "Analiza un archivo de texto real usando solo la terminal, sin editor gráfico ni mouse, y deja el trabajo en un script reutilizable. Consigue un archivo con al menos mil líneas: un log propio, un CSV pequeño de Kaggle o un libro de Project Gutenberg. Responde tres preguntas con tuberías —cuántas líneas tiene, cuáles son los cinco valores más frecuentes de una columna y cuántas líneas coinciden con un patrón—, guarda los comandos en `analisis.sh` y ejecútalo con `bash analisis.sh`.\n\n**Criterios de logro**\n\n- El script corre de principio a fin con `bash analisis.sh` sin errores.\n- Obtuviste las tres respuestas sin abrir un editor gráfico.\n- Al menos una respuesta usa una tubería con dos o más programas encadenados.\n- Puedes explicar en una frase qué hace cada comando del script.\n- Al borrar la salida y volver a correr el script, el resultado se regenera igual.",
+            "pasos": [
+              "Consigue el archivo (log, CSV o libro) y ponlo en una carpeta de trabajo.",
+              "Explóralo con ls, head y wc hasta saber qué contiene.",
+              "Responde cada pregunta probando la tubería paso a paso en la terminal.",
+              "Copia los comandos finales a analisis.sh, uno por línea.",
+              "Corre el script y anota las tres respuestas.",
+              "Borra las salidas y vuelve a correrlo para confirmar que se regenera todo."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "The Missing Semester of Your CS Education",
+              "url": "https://missing.csail.mit.edu/",
+              "provider": "MIT CSAIL",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Clase «Course Overview + Introduction to the Shell»; cada clase termina con ejercicios para hacer en tu terminal.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El taller del MIT sobre las herramientas que los cursos formales omiten; las notas escritas bastan para seguirlo sin video.",
+              "notes": "Edición 2026, con clases nuevas sobre agentes de código."
+            },
+            {
+              "titulo": "The Unix Shell (Software Carpentry)",
+              "url": "https://swcarpentry.github.io/shell-novice/",
+              "provider": "The Carpentries",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "CC BY 4.0" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Lecciones «Navigating Files and Directories», «Pipes and Filters», «Loops» y «Shell Scripts».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Lección práctica y gradual de The Carpentries para aprender la shell, con ejercicios en cada sección."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-01-02-git-y-github",
+          "titulo": "Git y GitHub",
+          "minutosEstimados": 90,
+          "resumen": "Git guarda la historia completa de tu proyecto como una cadena de instantáneas (commits): puedes volver a cualquier punto anterior, comparar versiones y experimentar sin miedo a romper lo que ya funciona. GitHub es el lugar donde esa historia vive en la nube: ahí publicas, colaboras y se revisa tu código. Uno es la herramienta; el otro, la red.\n\nEl flujo diario son dos comandos: eliges qué entra al próximo commit con `git add` y lo guardas con `git commit`. Para probar una idea sin riesgo, creas una rama y la fusionas cuando funciona:\n\n```bash\ngit init                                     # empieza la historia en esta carpeta\ngit add analisis.py README.md                # elige qué entra\ngit commit -m \"Primer analisis del dataset\"  # guarda la instantanea\ngit branch prueba-modelo                     # rama paralela para experimentar\ngit merge prueba-modelo                      # vuelve a main cuando funciono\ngit push origin main                         # publica en GitHub\n```\n\nLos mensajes de commit son documentación: «avances» y «cambios varios» no dicen nada dentro de seis meses. Un commit, un cambio con sentido.\n\nTres errores típicos. Subir cosas que no van: datasets pesados, notebooks con salidas de mil líneas y, peor, credenciales; el archivo `.gitignore` existe justo para eso, y una clave filtrada en un repo público se da por comprometida para siempre. Commits gigantes al final de la semana: si algo se rompe, no hay punto sano al que volver. Y aprender Git como lista de comandos mágicos: cuando aparezca un conflicto de merge (dos ramas tocaron la misma línea) necesitas entender qué tiene cada rama, no memorizar la solución.\n\nEn la ruta esto importa de inmediato: cada proyecto termina en un repositorio con código, configuración y resultados separados, y los módulos finales publican APIs con una CI que corre en cada push.",
+          "ideasClave": [
+            "Git guarda instantáneas (commits): puedes volver a cualquier punto de la historia.",
+            "add elige qué entra y commit lo guarda: un cambio con sentido por commit.",
+            "Una rama es una línea de trabajo paralela: experimenta sin romper la versión que funciona.",
+            "GitHub pone la historia en la nube: ahí se colabora, se revisa y se publica.",
+            "El .gitignore evita subir datasets pesados y credenciales; una clave filtrada queda expuesta."
+          ],
+          "practica": {
+            "enunciado": "Publica un proyecto pequeño en GitHub con una historia de commits que se entienda. Crea un repositorio local para un mini proyecto (puede ser el script del tema anterior), escribe primero el README y el .gitignore, y trabaja con commits pequeños: al menos cinco, uno por cambio con sentido. Crea una rama para una mejora (por ejemplo, agregar un parámetro por línea de comandos), fusiónala a la rama principal y publica todo en GitHub. Cierra el ciclo clonando tu repo en otra carpeta y ejecutando el proyecto desde esa copia.\n\n**Criterios de logro**\n\n- El repo público tiene cinco o más commits con mensajes que describen cada cambio.\n- El .gitignore excluye lo que declaraste y no hay archivos pesados ni secretos en la historia.\n- La rama de mejora se fusionó y git log muestra la fusión.\n- git clone desde GitHub funciona y el proyecto corre en la copia clonada.",
+            "pasos": [
+              "Escribe README y .gitignore antes del primer commit.",
+              "Inicializa con git init y sigue con commits pequeños por cada avance.",
+              "Crea una rama para una mejora y trabaja ahí.",
+              "Fusiona la rama a la principal y resuelve el conflicto si aparece.",
+              "Crea el repo en GitHub y publica con git push.",
+              "Clona en otra carpeta y corre el proyecto desde esa copia."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Pro Git, segunda edición (en español)",
+              "url": "https://git-scm.com/book/es/v2",
+              "provider": "Scott Chacon y Ben Straub (Apress / git-scm.com)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 3.0" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Capítulo 2 (Git Basics) y capítulo 3 (Branches); el capítulo 7 cubre rebase interactivo y bisect.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "es",
+              "descripcion": "El libro oficial de Git, con traducción completa al español: la referencia para consultar cada concepto con calma."
+            },
+            {
+              "titulo": "The Missing Semester: Version Control and Git",
+              "url": "https://missing.csail.mit.edu/",
+              "provider": "MIT CSAIL",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA" },
+              "roles": ["practice", "summary"],
+              "entryPoints": "Clase «Version Control and Git», con ejercicios al final.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La clase de Git del taller del MIT, centrada en el modelo mental de la historia de commits; más corta que el libro."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-01-03-entornos-python-y-notebooks",
+          "titulo": "Entornos de Python y notebooks",
+          "minutosEstimados": 90,
+          "resumen": "Cada proyecto de ML necesita su propia instalación de Python: las versiones de NumPy, pandas y demás paquetes son parte del experimento, y mezclarlas en una instalación global termina en el clásico «en mi máquina funcionaba». La solución estándar son los entornos virtuales: carpetas con su propia copia de Python y sus paquetes, creadas con `python -m venv` (o con conda si trabajas con la distribución científica).\n\n```bash\npython -m venv .venv\nsource .venv/bin/activate     # en Windows: .venv\\Scripts\\activate\npip install numpy pandas matplotlib jupyter\npip freeze > requirements.txt  # congela las versiones exactas\n```\n\nEse `requirements.txt` es el contrato del proyecto: con él, cualquier persona (o un servidor) reconstruye tu entorno con un solo comando. Sin él, «instalé las librerías» no significa nada.\n\nEl segundo medio del trabajo de datos es el notebook de Jupyter: un documento de celdas que mezcla código, resultados, gráficas y texto. Es ideal para explorar porque cada celda se ejecuta sola y ves el resultado al instante; Colab de Google ofrece notebooks con GPU en su capa gratuita (a 2026) sin instalar nada. Pero el notebook tiene una trampa famosa: las celdas se ejecutan en el orden en que tú las corres, no en el orden del archivo, así que un notebook puede «funcionar» con un estado interno que nadie puede reproducir. La regla de higiene: antes de compartir, reinicia el kernel y ejecuta todo de arriba a abajo (Restart & Run All). Y cuando el código ya funciona y se reutiliza, migra a un script o módulo.\n\nErrores típicos: instalar todo en el entorno global hasta que dos proyectos exigen versiones incompatibles; no fijar la semilla aleatoria y no poder repetir un resultado; confiar en un notebook que nunca corrió limpio de principio a fin.",
+          "ideasClave": [
+            "Un entorno virtual por proyecto: las versiones de los paquetes son parte del experimento.",
+            "requirements.txt es el contrato: otra persona reconstruye tu entorno con un comando.",
+            "El notebook corre celdas en el orden en que tú las ejecutas: reinicia y corre todo antes de compartir.",
+            "Colab da notebooks con GPU en su capa gratuita (a 2026): para probar sin instalar nada.",
+            "Notebook para explorar; cuando funciona y se reutiliza, migra a script.",
+            "Fija la semilla aleatoria si el resultado debe repetirse."
+          ],
+          "practica": {
+            "enunciado": "Deja un análisis pequeño en estado reproducible: una carpeta de proyecto con entorno virtual propio, dependencias congeladas y un notebook que corre de cero. El notebook debe cargar un dataset público (uno de los que traen las librerías o uno de Kaggle), fijar la semilla aleatoria al inicio, mostrar un resumen estadístico de dos columnas y graficar una de ellas. Al final, escribe en el README los comandos exactos que otra persona necesita para reconstruir tu entorno y correr el notebook.\n\n**Criterios de logro**\n\n- Existe un entorno virtual propio del proyecto y un requirements.txt con las versiones congeladas.\n- Tras «Restart & Run All», el notebook corre de principio a fin sin errores.\n- Ejecutar el notebook dos veces produce los mismos números (semilla fijada).\n- El README indica, con los comandos exactos, cómo recrear el entorno y correr el notebook.",
+            "pasos": [
+              "Crea la carpeta del proyecto y su entorno virtual; actívalo.",
+              "Instala numpy, pandas y matplotlib; congela las versiones en requirements.txt.",
+              "Escribe el notebook: semilla, carga de datos, resumen y gráfica.",
+              "Reinicia el kernel y corre todo; corrige lo que falle hasta que pase limpio.",
+              "Escribe el README con los comandos de reconstrucción."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Scientific Python Lectures",
+              "url": "https://lectures.scientific-python.org/",
+              "provider": "Comunidad Scientific Python",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY 4.0", "sourceUrl": "https://github.com/scipy-lectures/scientific-python-lectures/blob/main/LICENSE.md" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Capítulo «Getting started with Python for Science»: secciones «The Python language» y «NumPy: creating and manipulating numerical data».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El libro mantenido por el ecosistema NumPy/SciPy para Python científico, de la sintaxis al primer análisis de datos."
+            },
+            {
+              "titulo": "Python Data Science Handbook",
+              "url": "https://jakevdp.github.io/PythonDataScienceHandbook/",
+              "provider": "Jake VanderPlas",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "MIT (código); CC BY-NC-ND (texto)" },
+              "roles": ["practice"],
+              "entryPoints": "Capítulos 1 a 3: IPython, «Introduction to NumPy» y «Data Manipulation with Pandas»; todo son notebooks ejecutables.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Manual gratuito en notebooks de NumPy, pandas y Matplotlib: la lectura guiada clásica del stack de datos.",
+              "notes": "Texto de 2016: partes de pandas están desactualizadas respecto a pandas 3.x."
+            },
+            {
+              "titulo": "Tutoriales oficiales de NumPy",
+              "url": "https://numpy.org/learn/",
+              "provider": "NumPy team",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "BSD-3-Clause", "sourceUrl": "https://github.com/numpy/numpy/blob/main/LICENSE.txt" },
+              "roles": ["practice"],
+              "entryPoints": "«NumPy: the absolute basics for beginners» y «NumPy Quickstart».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Colección oficial de tutoriales de NumPy curada por su comunidad; el quickstart basta para empezar."
+            },
+            {
+              "titulo": "Documentación oficial de pandas",
+              "url": "https://pandas.pydata.org/docs/",
+              "provider": "pandas development team",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "BSD 3-Clause", "sourceUrl": "https://github.com/pandas-dev/pandas/blob/main/LICENSE" },
+              "roles": ["practice", "depth"],
+              "entryPoints": "Sección «Getting started» y «10 minutes to pandas» en el User Guide.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La referencia oficial y actualizada de pandas para consultar a diario mientras limpias y exploras datos."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-01-04-depurar-y-perfilar",
+          "titulo": "Depurar y perfilar",
+          "minutosEstimados": 75,
+          "resumen": "Depurar y perfilar son dos habilidades distintas que se confunden porque ambas empiezan con «algo no va bien». Depurar es encontrar por qué el resultado está mal; perfilar es encontrar dónde el programa es lento o gasta memoria. En ML aparecen las dos cada semana: un modelo que produce números absurdos y un entrenamiento que tarda horas de más.\n\nDepurar bien empieza por leer el traceback de Python de abajo hacia arriba: la última línea dice qué tipo de error ocurrió y dónde. El segundo paso es reducir el fallo al caso más pequeño que todavía lo reproduzca: un bug que aparece con diez filas y una función se ve mucho antes que uno que aparece con un dataset completo y un pipeline. Con eso, el debugger (pdb en la terminal o los breakpoints del editor) hace el resto: pausa la ejecución en una línea, te deja inspeccionar cada variable y avanzar paso a paso. Es más rápido y más limpio que salpicar `print` y borrarlos después.\n\nPerfilar es medir antes de optimizar: la intuición sobre «qué parte es lenta» suele fallar. cProfile te dice en qué función se fue el tiempo real; en el notebook, `%timeit` mide cuánto tarda una línea y permite comparar dos versiones del mismo cálculo:\n\n```python\nimport cProfile\ncProfile.run(\"entrenar(modelo, datos)\")   # en que funcion se va el tiempo\n\n# en el notebook: micro-benchmark de dos versiones\n%timeit suma_en_bucle(lista)\n%timeit sum(lista)\n```\n\nEl hallazgo típico en código de datos: el cuello de botella no es el cálculo sino mover datos (leer CSV, copiar arrays). Errores típicos: optimizar sin medir, achacar al modelo lo que es del entorno (una versión vieja de un paquete) y depurar a ciegas, cambiando líneas a ver si algo cambia.",
+          "ideasClave": [
+            "Lee el traceback desde la última línea: ahí está el tipo de error y su ubicación.",
+            "Reproduce el fallo en el caso más pequeño posible antes de tocar nada.",
+            "El debugger pausa la ejecución e inspecciona variables: mejor que print.",
+            "Perfilar mide; la intuición sobre lo que es lento suele equivocarse.",
+            "En código de datos, el cuello de botella suele estar en mover datos, no en el cálculo."
+          ],
+          "practica": {
+            "enunciado": "Depura y perfila sobre tu propio código, con informe. Toma un script funcional tuyo (o escribe uno de unas cincuenta líneas que procese un archivo), rómpelo a propósito con tres fallas sutiles —un nombre mal escrito que solo truena en cierta rama, un índice desplazado, una variable reutilizada— y déjalo reposar un día o pásalo a otra persona. Luego depúralo usando el debugger, no print, y registra en un informe breve cada falla: síntoma, hipótesis, causa raíz y arreglo. Para cerrar, perfila la función más pesada con cProfile o %timeit y anota qué parte del tiempo domina.\n\n**Criterios de logro**\n\n- El informe documenta las tres fallas con síntoma, hipótesis, causa y arreglo.\n- Usaste el debugger (breakpoint o pdb) en al menos una de las fallas.\n- Mediste el tiempo con cProfile o %timeit y anotaste la función dominante.\n- El script final corre limpio de principio a fin.",
+            "pasos": [
+              "Elige o escribe un script funcional pequeño.",
+              "Introduce tres fallas sutiles y deja el informe en blanco con la fecha.",
+              "Reproduce cada falla y depúrala con traceback y debugger.",
+              "Perfila la función más pesada y anota dónde se va el tiempo.",
+              "Termina el informe y deja el script corriendo limpio."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "The Missing Semester: Debugging and Profiling",
+              "url": "https://missing.csail.mit.edu/",
+              "provider": "MIT CSAIL",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Clase «Debugging and Profiling», con ejercicios al final.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La clase del taller del MIT sobre depuración y perfilamiento, desde el método hasta las herramientas."
+            },
+            {
+              "titulo": "Scientific Python Lectures: Debugging code y Optimizing code",
+              "url": "https://lectures.scientific-python.org/",
+              "provider": "Comunidad Scientific Python",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY 4.0", "sourceUrl": "https://github.com/scipy-lectures/scientific-python-lectures/blob/main/LICENSE.md" },
+              "roles": ["depth", "practice"],
+              "entryPoints": "Temas avanzados: capítulos «Debugging code» y «Optimizing code».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Los capítulos de depuración y optimización del libro oficial del ecosistema scientific Python, con ejemplos de código."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-01-05-empaquetar-y-publicar",
+          "titulo": "Empaquetar y publicar tu código",
+          "minutosEstimados": 75,
+          "resumen": "Un proyecto que solo vive en tu máquina se pierde con cada cambio de equipo; uno bien empaquetado se instala, se prueba y se publica sin ti. Empaquetar en Python significa hoy tres cosas: estructura estándar, dependencias declaradas y algo que lo verifique por ti.\n\nLa estructura mínima: un paquete dentro de `src/`, un README que diga qué hace y cómo usarlo, una licencia, y un `pyproject.toml` —el estándar de empaquetado desde 2023— donde van el nombre, la versión y las dependencias. Con eso, `pip install -e .` instala tu propio proyecto en modo editable: puedes importarlo desde cualquier lado mientras sigues editándolo.\n\n```bash\npip install -e .   # instala tu proyecto en modo editable\npytest             # corre las pruebas\ngit push           # y la CI corre las pruebas otra vez en el servidor\n```\n\nLa tercera pieza es la integración continua (CI): un servicio que, en cada push, crea un entorno limpio, instala tu proyecto y corre las pruebas. En GitHub eso es GitHub Actions: un archivo YAML en `.github/workflows/` describe los pasos y el resultado aparece como un check verde o rojo en cada commit. El valor no es el símbolo verde: es que «funciona en mi máquina» deja de ser un argumento, porque un entorno que no controlas acaba de probarlo.\n\nErrores típicos: publicar sin README ni licencia (nadie sabe usarlo ni qué se puede hacer con él); escribir secretos —tokens, contraseñas— dentro del código que luego va al repo, cuando van en los secrets del repositorio; probar solo en tu máquina con tu versión de Python; y workflows que instalan «lo último» sin fijar versiones, de modo que cada corrida es distinta.",
+          "ideasClave": [
+            "pyproject.toml concentra nombre, versión y dependencias: es la cara estándar de un proyecto Python.",
+            "pip install -e . instala tu proyecto en modo editable: impórtalo mientras lo editas.",
+            "La CI crea un entorno limpio y corre las pruebas en cada push.",
+            "Un check verde en GitHub vale más que un «en mi máquina funciona».",
+            "Los secretos van en los secrets del repositorio, nunca en el código."
+          ],
+          "practica": {
+            "enunciado": "Convierte el proyecto reproducible del tema de entornos en un paquete instalable con CI. Reorganízalo con el paquete en `src/`, añade `pyproject.toml` con nombre y dependencias, y verifica que `pip install -e .` permite importar tu módulo desde otra carpeta. Escribe al menos dos pruebas con pytest sobre las funciones de procesamiento y sube todo a GitHub con un workflow de Actions que instale el proyecto y corra pytest en cada push. Termina rompiendo una prueba a propósito para ver el check rojo y arréglala para recuperar el verde.\n\n**Criterios de logro**\n\n- pip install -e . funciona en un entorno nuevo y el módulo se importa desde otra carpeta.\n- pytest pasa en local con al menos dos pruebas.\n- El push a GitHub dispara el workflow y muestra un check verde.\n- Provocaste un check rojo con una prueba rota a propósito y lo recuperaste con el arreglo.",
+            "pasos": [
+              "Reorganiza el proyecto con el paquete en src/ y su pyproject.toml.",
+              "Instala con pip install -e . y prueba importar desde otra carpeta.",
+              "Escribe dos pruebas con pytest y corre en local.",
+              "Añade el workflow en .github/workflows/ y sube a GitHub.",
+              "Rompe una prueba a propósito, mira el check rojo y arréglala."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "The Missing Semester: Packaging and Shipping Code",
+              "url": "https://missing.csail.mit.edu/",
+              "provider": "MIT CSAIL",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Clase «Packaging and Shipping Code» (edición 2026).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La clase de la edición 2026 del taller del MIT sobre empaquetar y publicar código."
+            },
+            {
+              "titulo": "Documentación de GitHub Actions",
+              "url": "https://docs.github.com/en/actions",
+              "provider": "GitHub",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY 4.0", "sourceUrl": "https://github.com/github/docs" },
+              "roles": ["practice", "depth"],
+              "entryPoints": "«Quickstart for GitHub Actions» y «Understanding GitHub Actions».",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La guía oficial de la CI de GitHub: workflows, jobs y secrets para automatizar pruebas en cada push."
+            }
+          ]
+        },
+        {
+          "id": "tema-mlia-01-06-programar-con-agentes-de-ia",
+          "titulo": "Programar con agentes de IA con criterio",
+          "minutosEstimados": 75,
+          "resumen": "Los asistentes de IA —autocompletado en el editor, chats con contexto de tu repo, agentes que editan varios archivos y corren comandos— son parte del flujo de trabajo común a 2026. La habilidad que importa no es el truco de prompting de moda, sino usarlos con criterio: el agente propone y tú respondes por él. El código que queda en tu repositorio es tuyo, con sus aciertos y sus fallas.\n\nCon criterio significa tres hábitos. Primero, contexto de calidad: el agente rinde como el contexto que le das. «No funciona» no dice nada; el traceback completo, el archivo relevante, qué intentaste y qué esperabas sí. Segundo, verificación antes que confianza: los modelos generan texto plausible aunque esté mal (alucinan), se equivocan más con APIs nuevas o versiones recientes, y lo incorrecto suena igual de convincente que lo correcto. La verificación barata son las pruebas: un test que pasa vale más que una explicación convincente. Tercero, límites de datos: nunca pegues credenciales, datos de usuarios o código bajo acuerdo de confidencialidad en un servicio externo; cada proveedor declara qué hace con lo que le mandas, y leerlo es trabajo tuyo.\n\n```text\nPrompt con buen contexto:\n«Esta función truena con IndexError solo cuando el CSV trae encabezado.\nEl traceback completo va abajo. Explícame la causa antes de proponer\nel arreglo, y propón una prueba que lo habría detectado.»\n```\n\nErrores típicos: aceptar código sin leerlo (el sesgo de automatización: aceptamos porque suena bien), usar el asistente para saltarse el entender en vez de para entender más rápido, y confiar en citas o enlaces que el modelo nunca consultó. Bien usado, es el mejor material de estudio que has tenido; mal usado, es una forma rápida de escribir código que nadie entiende.",
+          "ideasClave": [
+            "El agente propone y tú respondes: el código que se queda en el repo es tuyo.",
+            "Rinde como el contexto que le das: traceback completo, archivo relevante, qué intentaste.",
+            "Alucina con la misma seguridad con la que acierta: verifica en la documentación oficial.",
+            "Un test que pasa vale más que una explicación convincente.",
+            "Credenciales y datos de usuarios no van a servicios externos, nunca.",
+            "Úsalo para entender más rápido, no para saltarte el entender."
+          ],
+          "practica": {
+            "enunciado": "Resuelve un bug o tarea pequeña de tu propio código con un asistente de IA y documenta el proceso. Escribe primero el prompt con buen contexto —síntoma, traceback, qué intentaste— y pide una explicación de la causa antes que el código. Verifica la propuesta con una prueba que escribas tú y, si el asistente cita APIs o parámetros, confírmalos en la documentación oficial. Cierra con una bitácora en Markdown: cada intercambio, qué aceptaste tal cual, qué modificaste y por qué.\n\n**Criterios de logro**\n\n- La bitácora muestra al menos tres intercambios con tu razonamiento de aceptación o rechazo.\n- Existe y pasa una prueba que verifica el arreglo (la escribiste tú).\n- Los datos sensibles no aparecen en ningún prompt.\n- Puedes explicar la solución final sin leer la respuesta del asistente.",
+            "pasos": [
+              "Elige un bug real o una tarea acotada de tu código.",
+              "Escribe el prompt con contexto y pide la explicación antes del código.",
+              "Verifica APIs y parámetros citados en la documentación oficial.",
+              "Escribe una prueba que capture el bug y verifica la propuesta.",
+              "Deja la bitácora con cada intercambio y tu decisión."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "The Missing Semester: Agentic Coding",
+              "url": "https://missing.csail.mit.edu/",
+              "provider": "MIT CSAIL",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Clase «Agentic Coding» (edición 2026).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La clase nueva de la edición 2026 del taller del MIT sobre trabajar con agentes de código."
+            },
+            {
+              "titulo": "Hugging Face Context Course",
+              "url": "https://huggingface.co/learn/context-course/unit0/introduction",
+              "provider": "Hugging Face",
+              "kind": "interactive",
+              "access": "free-account",
+              "license": { "spdx": "no declarada" },
+              "roles": ["practice", "depth"],
+              "entryPoints": "Unit 1 (agent skills).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Curso de Hugging Face sobre context engineering para agentes de código: skills, MCP, plugins y hooks.",
+              "notes": "Gratuito con cuenta; algunas prácticas piden API key o plan de un proveedor externo."
+            },
+            {
+              "titulo": "Charlas de Andrej Karpathy sobre LLMs",
+              "url": "https://karpathy.ai/",
+              "provider": "Andrej Karpathy",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "«How I use LLMs» (2025): cómo trabaja con LLMs un ingeniero experimentado y dónde prefiere no usarlos.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Las charlas del autor sobre qué son los LLMs y cómo usarlos con buen juicio; una hora da para mucho."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

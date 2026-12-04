@@ -1,0 +1,76 @@
+{
+  "verificaciones": [
+    {
+      "url": "https://karpathy.ai/zero-to-hero.html",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://cs231n.github.io/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://www.3blue1brown.com/topics/neural-networks",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200 (redirige a /?topic=neural-networks)",
+      "status": "verified"
+    },
+    {
+      "url": "https://docs.pytorch.org/tutorials/beginner/deep_learning_60min_blitz.html",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://www.learnpytorch.io/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://d2l.ai/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200; tabla de contenidos confirmada con WebFetch",
+      "status": "verified"
+    },
+    {
+      "url": "https://playground.tensorflow.org/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://fleuret.org/lbdl/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200 (redirige a fleuret.org/francois/lbdl.html)",
+      "status": "verified"
+    },
+    {
+      "url": "https://introtodeeplearning.com/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://course.fast.ai/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://jalammar.github.io/illustrated-transformer/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://github.com/google-research/tuning_playbook",
+      "verificadoEn": "2026-12-04",
+      "metodo": "node fetch HTTP 200",
+      "status": "verified"
+    }
+  ]
+}

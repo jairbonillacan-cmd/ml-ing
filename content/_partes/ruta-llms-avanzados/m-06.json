@@ -1,0 +1,377 @@
+{
+  "id": "ruta-llms-avanzados",
+  "nombre": "LLMs avanzados: construir y entrenar modelos",
+  "descripcion": "Continuación de la ruta ML e IA para programadores para quien quiere llegar al fondo: construir un LLM completo, sistemas de deep learning, NLP avanzado, razonamiento y post-training, la frontera de la investigación y eficiencia en inferencia.",
+  "publico": "Personas que terminaron la ruta ML e IA para programadores, o tienen el equivalente, y quieren entrenar y optimizar modelos de lenguaje a fondo.",
+  "requisitos": [
+    "El contenido de la ruta ML e IA para programadores o equivalente: PyTorch, entrenamiento, tokenización y Transformers",
+    "Acceso a GPU para las prácticas avanzadas"
+  ],
+  "modulos": [
+    {
+      "id": "modulo-llma-06-eficiencia-e-inferencia",
+      "nombre": "Eficiencia e inferencia",
+      "descripcion": "Por qué inferir con un LLM cuesta lo que cuesta y cómo se abarata: la anatomía prefill-decodificación, el hardware que la ejecuta, la KV cache y la atención eficiente, cuantización, poda y destilación, y las técnicas de serving que hacen escala a todo esto.",
+      "temas": [
+        {
+          "id": "tema-llma-06-01-anatomia-de-una-inferencia",
+          "titulo": "Anatomía de una inferencia: prefill y decodificación",
+          "minutosEstimados": 120,
+          "resumen": "Inferir con un LLM tiene dos fases con economías opuestas, y entenderlas explica casi todo el resto del módulo.\n\nPrefill: el prompt se procesa en paralelo, todos los tokens a la vez, y produce la KV cache. Es intensivo en cómputo (matrices grandes, GPUs felices) y define el tiempo hasta el primer token (TTFT).\n\nDecodificación: cada token nuevo exige releer todos los pesos del modelo y toda la KV cache para producir un solo token. El cómputo por byte leído es minúsculo: la fase está limitada por el ancho de banda de memoria, no por los FLOPs. De ahí el ritmo constante de tokens por segundo (TPOT) y por qué el throughput sube tanto cuando hay muchas peticiones.\n\nEsta asimetría explica decisiones que verás por todos lados. El batching es gratis en calidad y enorme en throughput: una sola lectura de pesos sirve a decenas de peticiones, porque decodificar es releer los mismos pesos una y otra vez. Cobrar por token refleja el costo real de mover esos bytes. Un prompt más largo sube el TTFT (más prefill) y el costo por token (más cache que llevar). Y comprar más FLOPs no acelera la decodificación de un modelo chico: el cuello es la memoria.\n\nError típico: optimizar FLOPs cuando el problema es bandwidth. La regla que se usa en producción: en prefill, mide cómputo; en decodificación, mide bytes por segundo movidos.",
+          "ideasClave": [
+            "Prefill procesa el prompt en paralelo y llena la KV cache; la decodificación produce un token por paso.",
+            "Decodificar está limitado por el ancho de banda de memoria: cada token obliga a releer todos los pesos.",
+            "Por eso el batching rinde tanto: una sola lectura de pesos sirve a muchas peticiones a la vez.",
+            "TTFT mide cuándo empieza la respuesta; TPOT cuán rápido fluye: optimizar uno puede empeorar el otro.",
+            "Más FLOPs no aceleran la decodificación de un modelo chico: el cuello es mover bytes, no calcular."
+          ],
+          "practica": {
+            "enunciado": "Mide las dos fases con un modelo local: con llama.cpp (u Ollama) corre un modelo pequeño cuantizado en tu CPU. Mide el tiempo hasta el primer token (TTFT aproximado) y los tokens por segundo de decodificación con prompts de 50, 500 y 2000 tokens, pidiendo siempre 128 tokens de respuesta. Calcula además cuánta memoria ocupa el modelo y cuánta tendría la KV cache con la fórmula del tema de KV cache.\n\n**Criterios de logro**\n\n- La tabla reporta TTFT y tokens/s para los tres largos de prompt, con al menos 3 corridas por punto.\n- Observas que los tokens/s de decodificación casi no cambian con el largo del prompt y lo explicas con la asimetría prefill/decode.\n- Calculas memoria de pesos frente a memoria de KV cache y concluyes cuál domina en tu configuración.\n- El script o notebook corre sin GPU y quedan los números crudos.",
+            "pasos": [
+              "Descarga un modelo pequeño cuantizado (1B o menos) para llama.cpp.",
+              "Corre los prompts de 50, 500 y 2000 tokens con respuesta fija de 128 tokens, 3 veces cada uno.",
+              "Registra TTFT y tokens/s de cada corrida y calcula promedios.",
+              "Calcula memoria de pesos y de KV cache con la fórmula del módulo.",
+              "Escribe la conclusión sobre qué limita a tu configuración."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "MIT 6.5940: TinyML and Efficient AI Computing",
+              "url": "https://hanlab.mit.edu/course",
+              "provider": "MIT HAN Lab (Song Han)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Lectures de LLM efficiency de Fall 2024 (playlist pública vía live.efficientml.ai).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La referencia docente de IA eficiente (nombre actual del curso, antes TinyML and Efficient Deep Learning Computing): sus lectures de LLM efficiency cubren exactamente esta anatomía con slides públicos."
+            },
+            {
+              "titulo": "Stanford CS149: Parallel Computing",
+              "url": "https://gfxcourses.stanford.edu/cs149/",
+              "provider": "Stanford University (Fatahalian, Olukotun)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Lectures de DNNs on GPUs y de data-parallel thinking (Fall 2025).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El curso de Stanford que conecta programación de sistemas con la ejecución de DNNs en GPUs: por qué cada fase de la inferencia cuesta lo que cuesta."
+            },
+            {
+              "titulo": "llama.cpp",
+              "url": "https://github.com/ggml-org/llama.cpp",
+              "provider": "ggml (comunidad)",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "MIT" },
+              "roles": ["practice"],
+              "entryPoints": "README: instrucciones para correr un modelo local en CPU y medir tokens/s.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El motor open source que corre LLMs cuantizados en CPU (licencia MIT en su repo): la herramienta gratuita para medir inferencia en tu propia máquina."
+            }
+          ]
+        },
+        {
+          "id": "tema-llma-06-02-dentro-de-una-gpu",
+          "titulo": "Dentro de la GPU: por qué la multiplicación de matrices manda",
+          "minutosEstimados": 120,
+          "resumen": "Una GPU es una máquina de throughput: miles de núcleos simples que en grupos (warps de 32 hilos en NVIDIA) ejecutan la misma instrucción sobre datos distintos (SIMT/SIMD). Para aprovecharla, el problema debe expresarse como la misma operación repetida sobre muchos datos, que es exactamente lo que son las redes neuronales.\n\nLa clave es la jerarquía de memoria. Registros: velocísimos y minúsculos. Memoria compartida (SRAM en el chip): rápida y chica, del orden de cientos de KB por multiprocesador en las GPUs de NVIDIA de 2024-2026. HBM (la memoria «grande» de la GPU): enorme y lenta en comparación. El rendimiento lo ordena el modelo roofline: cada kernel está limitado por cómputo o por memoria según su intensidad aritmética (FLOPs por byte movido). Una multiplicación de matrices tiene intensidad alta: mueve poco por mucho cómputo y alimenta bien los tensor cores (unidades dedicadas a matmul en precisión mixta). Una suma elemento a elemento tiene intensidad baja: pasa más tiempo esperando memoria que calculando.\n\nLos Transformers son en esencia una cadena de GEMMs (matmuls grandes): las proyecciones de atención, el producto por V y las FFN. Por eso mapean tan bien a GPU, y por eso las optimizaciones del resto del módulo (cuantización, FlashAttention) funcionan atacando esas operaciones concretas.\n\nLa regla que sobrevive a cada generación de hardware: para cada kernel, pregunta cuánto calcula por cada byte que mueve.",
+          "ideasClave": [
+            "Una GPU ejecuta la misma instrucción sobre muchos datos en paralelo (SIMT): el problema debe tener esa forma.",
+            "La jerarquía de memoria manda: registros, SRAM chica y rápida, HBM grande y lenta.",
+            "El roofline dice si un kernel está limitado por cómputo o por memoria según sus FLOPs por byte.",
+            "El matmul tiene intensidad alta y usa tensor cores; las operaciones elemento a elemento esperan memoria.",
+            "Un Transformer es una cadena de GEMMs: por eso mapea bien a GPU y por qué atacar GEMMs rinde tanto."
+          ],
+          "practica": {
+            "enunciado": "Benchmarka matmul y una operación elemento a elemento, y compáralos contra el roofline: en Colab con GPU gratuita, cronometra torch.matmul en precisión FP16 con tamaños crecientes (512, 2048, 8192) y una suma elemento a elemento equivalente en tamaño. Calcula los FLOPs de cada una (2 por n al cubo para matmul, n para la suma), los bytes movidos y la intensidad aritmética; compárala con el techo de cómputo y el ancho de banda de la GPU que te tocó (specs oficiales).\n\n**Criterios de logro**\n\n- La tabla tiene tiempo, FLOP/s logrado y porcentaje del techo para cada tamaño.\n- El matmul grande alcanza una fracción mucho mayor del techo de cómputo que la suma, y la suma queda limitada por bandwidth.\n- Los cálculos de FLOPs y bytes están hechos a mano y coinciden en orden de magnitud con lo medido.\n- Escribes en 3 líneas qué operación de un Transformer mapea a cada caso.",
+            "pasos": [
+              "Abre Colab con GPU y verifica qué tarjeta te tocó y sus specs.",
+              "Cronometra matmul FP16 para 512, 2048 y 8192, con warmup previo.",
+              "Cronometra la suma elemento a elemento equivalente.",
+              "Calcula FLOPs, bytes e intensidad aritmética a mano para cada caso.",
+              "Compara contra el roofline y escribe la conclusión."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Stanford CS149: Parallel Computing",
+              "url": "https://gfxcourses.stanford.edu/cs149/",
+              "provider": "Stanford University (Fatahalian, Olukotun)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth", "practice"],
+              "entryPoints": "Lectures del schedule sobre máquinas vectoriales y jerarquía de memoria; assignment de CUDA (circle renderer) en GitHub.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El curso abierto más completo sobre cómo piensa una GPU: SIMD, warps, jerarquía de memoria y CUDA con assignments públicos."
+            },
+            {
+              "titulo": "Machine Learning Systems (mlsysbook.ai)",
+              "url": "https://mlsysbook.ai/",
+              "provider": "Vijay Janapa Reddi (Harvard)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 4.0" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Capítulos de hardware y optimization de Vol. I; la serie TinyTorch como laboratorio.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Libro abierto (CC BY-NC-SA) que une hardware y ML desde el silicon hacia arriba: el puente entre la arquitectura de GPU y lo que hace PyTorch."
+            }
+          ]
+        },
+        {
+          "id": "tema-llma-06-03-kv-cache-y-atencion-eficiente",
+          "titulo": "La ventana y su precio: KV cache y atención eficiente",
+          "minutosEstimados": 105,
+          "resumen": "La atención de cada token nuevo necesita las K y V de todos los tokens anteriores. Recalcularlas en cada paso sería trabajo cuadrático repetido; la solución es la KV cache: guardarlas. El precio es memoria, y crece lineal con el contexto: bytes = 2 (K y V) × capas × cabezas-KV × dimensión de cabeza × tokens. Con contextos largos, la cache compite con los pesos por memoria.\n\nTres ataques al costo. GQA (grouped-query attention) hace que cada grupo de cabezas de consulta comparta un solo par K/V: la cache baja por ese factor con calidad casi intacta; la usan modelos como Llama 2 70B y Mistral (2023) y es estándar desde entonces. FlashAttention (Dao et al., 2022) no reduce la cache, reduce el costo de calcular atención: computa la atención exacta por bloques dentro de la SRAM y nunca escribe la matriz completa de atención (cuadrática) en HBM, con lo que gana velocidad y memoria; FlashAttention-2 (2023) y -3 (2024) refinan para cada generación de GPU. Para contextos muy largos quedan las técnicas que recortan información: ventanas deslizantes, compresión de cache y recuperación externa.\n\nLa pregunta abierta es de fidelidad: extender el contexto a millones de tokens es factible, pero muchos sistemas pierden precisión al recuperar detalles del inicio del documento. Antes de creerle a un «contexto de 1M tokens» de cualquier proveedor, prueba el recall tú mismo con agujas en pajaros propias.",
+          "ideasClave": [
+            "La KV cache guarda K y V de cada token pasado para no recalcular atención en cada paso.",
+            "Su memoria crece lineal con el contexto: el doble de contexto es el doble de cache por capa.",
+            "GQA comparte pares K/V entre grupos de cabezas de consulta: menos cache con calidad casi intacta (2023 en adelante).",
+            "FlashAttention (2022) calcula atención exacta por bloques en SRAM y nunca materializa la matriz cuadrática en HBM.",
+            "Contexto largo no es gratis: cache más grande y, en muchos sistemas, menos fidelidad al inicio del documento."
+          ],
+          "practica": {
+            "enunciado": "Calcula y valida la memoria de la KV cache: con la fórmula bytes = 2 × capas × cabezas-KV × dimensión de cabeza × tokens (por bytes por elemento), calcula la memoria de la KV cache de un modelo abierto pequeño (por ejemplo Qwen2.5-0.5B o Llama-3.2-1B, con su configuración pública de capas y cabezas) para contextos de 512, 2048 y 8192 tokens. Compárala con el tamaño de los pesos y valida en Colab con transformers, midiendo memoria real con torch.cuda.max_memory_allocated.\n\n**Criterios de logro**\n\n- La tabla de cálculo separa capas, cabezas-KV y dimensión con los números de la configuración del modelo.\n- La memoria medida crece lineal con el contexto y coincide en orden de magnitud con tu cálculo.\n- Concluyes a qué longitud de contexto la cache supera a los pesos.\n- Explicas en 2 líneas por qué GQA reduce ese número.",
+            "pasos": [
+              "Busca la config del modelo elegido (capas, cabezas, dimensión de cabeza, GQA).",
+              "Calcula la memoria de cache para 512, 2048 y 8192 tokens.",
+              "Corre el modelo en Colab con cada contexto y mide memoria real.",
+              "Compara cálculo contra medición y encuentra a qué largo la cache supera a los pesos.",
+              "Escribe la explicación de GQA en 2 líneas."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "MIT 6.5940: TinyML and Efficient AI Computing",
+              "url": "https://hanlab.mit.edu/course",
+              "provider": "MIT HAN Lab (Song Han)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Lectures de LLM efficiency de Fall 2024.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Las lectures de LLM efficiency del curso de Song Han cubren KV cache, GQA y atención eficiente con los números de cada técnica."
+            },
+            {
+              "titulo": "vLLM",
+              "url": "https://github.com/vllm-project/vllm",
+              "provider": "vLLM Project",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "Apache 2.0" },
+              "roles": ["depth", "practice"],
+              "entryPoints": "README: PagedAttention y gestión de la KV cache.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El motor de serving más usado (licencia Apache 2.0 en su repo): su README explica PagedAttention, la técnica que convirtió la KV cache en un recurso administrable."
+            },
+            {
+              "titulo": "FlashAttention",
+              "url": "https://github.com/Dao-AILab/flash-attention",
+              "provider": "Dao-AILab (Tri Dao)",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "BSD-3-Clause" },
+              "roles": ["depth"],
+              "entryPoints": "README: el enfoque IO-aware y las versiones 1, 2 y 3.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El repo oficial de FlashAttention (licencia BSD-3-Clause en su página): el kernel que cambió cómo se calcula la atención exacta en GPU."
+            }
+          ]
+        },
+        {
+          "id": "tema-llma-06-04-cuantizacion",
+          "titulo": "Cuantización: el mismo modelo en menos bits",
+          "minutosEstimados": 120,
+          "resumen": "Los pesos de un LLM viven en 16 bits (FP16/BF16, 2 bytes). Cuantizar es guardarlos en 8 o 4 bits: 2 a 4 veces menos memoria y, como decodificar está limitado por ancho de banda, también más rápido, en hardware mucho más barato, incluso CPU.\n\nPor qué funciona tan bien: los pesos están concentrados cerca de cero y el error de redondeo se promedia entre miles de contribuciones al calcular. Pero hay un enemigo documentado: los outliers de activación, unos pocos canales con valores enormes en capas específicas. LLM.int8() (Dettmers et al., 2022) mostró que hay que mantener esos canales en alta precisión; es el hallazgo que hizo viable la cuantización en LLMs.\n\nLas técnicas de cuantización post-entrenamiento (PTQ) difieren en qué protegen: GPTQ (2022) ajusta los pesos columna a columna compensando el error introducido; AWQ (2024) identifica los pesos que más importan según dónde se activan y los protege. La QAT (quantization-aware training) entrena con la cuantización simulada y recupera calidad, a costa de reentrenar. En el ecosistema práctico, GGUF y llama.cpp (2023-2026) son el estándar de facto para correr modelos 4-bit y 5-bit en CPU y GPUs de consumo.\n\nLa regla: cuantizar nunca es gratis. La degradación existe, es mayor en modelos chicos y en tareas difíciles, y no se ve en las métricas promedio. Mide en tu tarea: tamaño, velocidad y calidad sobre un conjunto fijo de casos, como en la práctica de este tema.",
+          "ideasClave": [
+            "Cuantizar baja los pesos de 2 bytes a 1 o medio: menos memoria y, como el decode es memory-bound, también más rápido.",
+            "Los outliers de activación son el enemigo: unos pocos canales grandes obligan a mezclar precisión (LLM.int8(), 2022).",
+            "GPTQ (2022) compensa el error columna a columna; AWQ (2024) protege los pesos que las activaciones marcan como importantes.",
+            "La QAT recupera calidad entrenando con cuantización simulada, pero cuesta un reentrenamiento.",
+            "Cuantizar nunca es gratis: mide tamaño, velocidad y calidad en tu tarea, sobre todo con modelos chicos."
+          ],
+          "practica": {
+            "enunciado": "Cuantiza un modelo y mide el trilema completo: convierte un mismo modelo pequeño (0.5B a 1B) a dos cuantizaciones GGUF (por ejemplo Q8_0 y Q4_K_M) con llama.cpp. Mide tamaño en disco, tokens/s en tu CPU y exactitud en un set fijo de 20 preguntas con respuesta verificable (puedes reusar el set de evaluación del módulo de razonamiento o crear uno nuevo).\n\n**Criterios de logro**\n\n- La tabla compara el original (FP16 o el GGUF más fino que tu máquina aguante), Q8 y Q4 en los tres ejes: tamaño, velocidad y exactitud.\n- La exactitud se mide con el mismo set y el mismo procedimiento para las tres versiones.\n- Decides una cuantización para un caso concreto (chatbot en una laptop de 8 GB de RAM) y la justificas con tus números.\n- Documentas al menos una pregunta donde la versión Q4 falló y la versión más precisa acertó.",
+            "pasos": [
+              "Descarga el modelo y conviértelo (o descarga los GGUF ya convertidos) a Q8_0 y Q4_K_M.",
+              "Registra tamaño en disco de cada versión.",
+              "Corre el set de 20 preguntas con cada versión y mide tokens/s y exactitud.",
+              "Tabula el trilema completo tamaño-velocidad-calidad.",
+              "Escribe la decisión para el caso de la laptop de 8 GB."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "MIT 6.5940: TinyML and Efficient AI Computing",
+              "url": "https://hanlab.mit.edu/course",
+              "provider": "MIT HAN Lab (Song Han)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Lectures de quantization de Fall 2024.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El curso de Song Han es la referencia académica de cuantización: de los fundamentos de INT8 a las técnicas específicas de LLMs, con slides públicos."
+            },
+            {
+              "titulo": "The Little Book of Deep Learning",
+              "url": "https://fleuret.org/lbdl/",
+              "provider": "François Fleuret (Universidad de Ginebra)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC no comercial" },
+              "roles": ["depth"],
+              "entryPoints": "Sección de quantization (presente desde v1.2).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La síntesis breve y rigurosa de deep learning (PDF gratuito, licencia Creative Commons no comercial): su sección de cuantización es la referencia rápida ideal."
+            },
+            {
+              "titulo": "llama.cpp",
+              "url": "https://github.com/ggml-org/llama.cpp",
+              "provider": "ggml (comunidad)",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "MIT" },
+              "roles": ["practice"],
+              "entryPoints": "README y guías de cuantización GGUF (Q4_K_M y familia).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La herramienta (licencia MIT en su repo) donde la cuantización deja de ser teoría: convierte y corre modelos GGUF en tu propia CPU."
+            }
+          ]
+        },
+        {
+          "id": "tema-llma-06-05-poda-y-destilacion",
+          "titulo": "Poda y destilación: menos parámetros, la misma tarea",
+          "minutosEstimados": 90,
+          "resumen": "La cuantización baja los bits por peso; la poda y la destilación atacan el número de pesos. Distintas palancas, distintos costos.\n\nPoda no estructurada: quitar los pesos individuales de menor magnitud. En redes pequeñas, el 90 por ciento de los pesos puede irse con dolor casi invisible; es el hallazgo clásico de la poda por magnitud. El problema práctico con LLMs: el resultado es una matriz dispersa irregular que las GPUs no corren más rápido sin kernels especializados. SparseGPT y Wanda (2023) lograron más del 50 por ciento de dispersión en LLMs, pero el speedup real depende del hardware.\n\nPoda estructurada: quitar piezas enteras, cabezas de atención, capas o neuronas. Sí acelera en hardware normal, pero suele costar más calidad. Sheared LLaMA (2023) recortó un modelo grande en uno más chico podando estructuralmente y reentrenando poco.\n\nDestilación: entrenar a un modelo chico para imitar las salidas del grande (Hinton et al., 2015, con objetivos suaves; en LLMs, generar y hacer SFT, como en el módulo de razonamiento). El chico hereda bastante capacidad y queda barato de servir para siempre.\n\nLoRA (2021) va aparte: no encoge nada. Añade matrices de bajo rango para adaptar un modelo congelado de forma barata; su nicho es servir muchos ajustes finos distintos sobre una base compartida.\n\nLa regla de decisión: si el problema es memoria, cuantización; si es latencia real, poda estructurada o un modelo más chico destilado; si son muchos especialistas baratos, LoRA.",
+          "ideasClave": [
+            "La poda no estructurada quita pesos sueltos: ocupa menos en disco, pero sin kernels dispersos no corre más rápido.",
+            "La poda estructurada quita piezas enteras (cabezas, capas): sí acelera, pero suele costar más calidad.",
+            "Destilar entrena a un chico que imita al grande: hereda capacidad y queda barato de servir para siempre.",
+            "LoRA no encoge el modelo: añade matrices de bajo rango para adaptar barato sobre una base compartida.",
+            "La regla: memoria, cuantización; latencia, poda estructurada o destilación; muchos especialistas, LoRA."
+          ],
+          "practica": {
+            "enunciado": "Poda por magnitud una red propia y mide la curva: entrena un MLP pequeño en un problema simple (MNIST o Fashion-MNIST en PyTorch). Después poda por magnitud el 50 y el 90 por ciento de los pesos de sus capas (poner a cero los menores) y mide exactitud sin reentrenar. Luego fine-tunea 1 época tras cada poda y mide de nuevo. Calcula cuántos bytes ocuparía cada versión con formato disperso y cuántos con formato denso.\n\n**Criterios de logro**\n\n- La tabla reporta exactitud para 0, 50 y 90 por ciento de dispersión, antes y después del fine-tuning.\n- Observas el patrón clásico: el 50 por ciento casi no duele y el 90 se recupera en gran parte reentrenando.\n- El cálculo de bytes muestra por qué la dispersión no acelera sin formato ni kernels especializados.\n- El notebook corre en CPU en minutos.",
+            "pasos": [
+              "Entrena el MLP base en MNIST o Fashion-MNIST hasta exactitud decente.",
+              "Implementa la poda por magnitud global al 50 y al 90 por ciento.",
+              "Mide exactitud tras cada poda sin reentrenar.",
+              "Fine-tunea 1 época tras cada poda y mide de nuevo.",
+              "Calcula bytes densos vs dispersos y escribe la conclusión."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "MIT 6.5940: TinyML and Efficient AI Computing",
+              "url": "https://hanlab.mit.edu/course",
+              "provider": "MIT HAN Lab (Song Han)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Lectures de pruning de Fall 2024.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Song Han es autor de los trabajos de poda más citados de deep learning: sus lectures van de la poda clásica a la poda de LLMs a gran escala."
+            },
+            {
+              "titulo": "Machine Learning Systems (mlsysbook.ai)",
+              "url": "https://mlsysbook.ai/",
+              "provider": "Vijay Janapa Reddi (Harvard)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 4.0" },
+              "roles": ["depth"],
+              "entryPoints": "Capítulos de optimization de Vol. I.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El libro abierto de sistemas de ML (CC BY-NC-SA): conecta poda y compresión con lo que de verdad corre más rápido en el hardware."
+            },
+            {
+              "titulo": "The Little Book of Deep Learning",
+              "url": "https://fleuret.org/lbdl/",
+              "provider": "François Fleuret (Universidad de Ginebra)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC no comercial" },
+              "roles": ["depth"],
+              "entryPoints": "Secciones de low-rank adapters y model merging (presentes desde v1.2).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La referencia compacta (PDF gratuito, licencia no comercial) para LoRA y técnicas vecinas de adaptación eficiente con base matemática."
+            }
+          ]
+        },
+        {
+          "id": "tema-llma-06-06-decodificar-mas-rapido-y-serving",
+          "titulo": "Decodificar más rápido: speculative decoding y serving",
+          "minutosEstimados": 105,
+          "resumen": "La decodificación es serial: un token por releída completa de los pesos. Speculative decoding (Leviathan et al. y Chen et al., 2023) la convierte en lotes sin cambiar la calidad: un modelo borrador chico propone k tokens; el modelo grande los verifica en una sola pasada paralela; acepta los que coinciden y corrige a partir del primero que no. El esquema de aceptación garantiza que la distribución de salida es exactamente la del modelo grande: con decodificación greedy, las salidas salen idénticas. El speedup depende de cuánto acierta el borrador: en texto predecible vuela, en dominios raros apenas paga su overhead.\n\nEl otro lado es el serving: atender muchas peticiones a la vez. Continuous batching (Orca, OSDI 2022): en vez de armar lotes fijos que esperan al más lento, se programa petición por petición en cada paso de decodificación; las que terminan liberan su hueco al instante y el throughput se multiplica. PagedAttention (vLLM, SOSP 2023) aplica a la KV cache la idea de la memoria virtual: páginas fijas en vez de reservas contiguas; se elimina la fragmentación y cabe mucha más concurrencia en la misma memoria.\n\nA fines de 2026 los servicios grandes separan prefill y decodificación en máquinas distintas (disaggregation): cada fase tiene un cuello distinto (cómputo frente a bandwidth) y el hardware óptimo no es el mismo para las dos.\n\nEl patrón duradero: los dos cuellos del decode son la serialidad y la memoria; cada técnica de este tema ataca uno de los dos.",
+          "ideasClave": [
+            "Speculative decoding: un borrador chico propone k tokens y el grande los verifica en una pasada paralela.",
+            "El esquema de aceptación preserva exactamente la distribución del modelo grande: con greedy, salidas idénticas.",
+            "Continuous batching (Orca, 2022) programa petición por petición en cada paso: el throughput se multiplica.",
+            "PagedAttention (vLLM, 2023) guarda la KV cache en páginas fijas y elimina la fragmentación: más concurrencia.",
+            "A fines de 2026 los servicios grandes separan prefill y decode en máquinas distintas: cada fase tiene su cuello."
+          ],
+          "practica": {
+            "enunciado": "Compara decodificación normal y speculative en Colab: carga un modelo objetivo pequeño (0.5B a 1B) y un borrador 3 a 5 veces más chico de la misma familia. Usa la generación asistida de transformers (parámetro assistant_model) para el speculative decoding. Sobre 3 prompts de distinta naturaleza (texto predecible, código, razonamiento), mide tokens/s con decodificación greedy: objetivo solo frente a objetivo con borrador.\n\n**Criterios de logro**\n\n- Con decodificación greedy, las salidas con y sin borrador son idénticas token a token (la garantía del método).\n- El speedup medido varía por tipo de prompt y reportas cuál se benefició más.\n- La tabla incluye tokens por segundo, tokens aceptados por pasada y el costo del borrador.\n- Escribes en 3 líneas cuándo NO conviene speculative decoding.",
+            "pasos": [
+              "Elige objetivo y borrador de la misma familia de modelos en el Hub.",
+              "Corre los 3 prompts con greedy sin asistente y guarda las salidas.",
+              "Corre con assistant_model y verifica token a token que las salidas coinciden.",
+              "Mide tokens/s de ambos modos por prompt y cuenta tokens aceptados.",
+              "Tabula y escribe cuándo no conviene la técnica."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "MIT 6.5940: TinyML and Efficient AI Computing",
+              "url": "https://hanlab.mit.edu/course",
+              "provider": "MIT HAN Lab (Song Han)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Lectures de LLM efficiency e inferencia de Fall 2024.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El curso cubre las técnicas de aceleración de decodificación (incluida speculative decoding) dentro de su bloque de LLM efficiency."
+            },
+            {
+              "titulo": "vLLM",
+              "url": "https://github.com/vllm-project/vllm",
+              "provider": "vLLM Project",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "Apache 2.0" },
+              "roles": ["depth"],
+              "entryPoints": "README: PagedAttention, continuous batching y serving de producción.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El stack de serving donde estas técnicas viven en producción (licencia Apache 2.0 en su repo): su README es la mejor introducción a batching y PagedAttention."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

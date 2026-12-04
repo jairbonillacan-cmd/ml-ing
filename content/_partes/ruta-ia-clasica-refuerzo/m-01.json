@@ -1,0 +1,339 @@
+{
+  "id": "ruta-ia-clasica-refuerzo",
+  "nombre": "IA clásica y aprendizaje por refuerzo",
+  "descripcion": "Las bases clásicas de la inteligencia artificial antes de los LLMs: búsqueda y juegos, conocimiento e incertidumbre, aprendizaje por refuerzo y RL profundo, incluido el post-training con refuerzo que usan los modelos actuales.",
+  "publico": "Personas que ya programan y quieren entender la IA clásica y el aprendizaje por refuerzo desde los cimientos.",
+  "requisitos": [
+    "Programar con soltura (Python para las prácticas)",
+    "Álgebra lineal y probabilidad básicas"
+  ],
+  "modulos": [
+    {
+      "id": "modulo-iacl-01-busqueda-y-juegos",
+      "nombre": "Búsqueda y juegos",
+      "descripcion": "Formulas problemas como espacios de estados y los resuelves con búsqueda no informada, A* y heurísticas admisibles, satisfacción de restricciones (CSP), minimax con poda alfa-beta y Monte Carlo Tree Search.",
+      "temas": [
+        {
+          "id": "tema-iacl-01-01-busqueda-no-informada",
+          "titulo": "Búsqueda no informada: BFS, DFS y costo uniforme",
+          "minutosEstimados": 90,
+          "resumen": "Antes de que existieran las redes neuronales, la inteligencia artificial resolvía problemas formulándolos como **espacios de estados** (state spaces): un estado inicial, acciones legales con su costo, una función de transición y una prueba de meta. Un mapa de carreteras, un rompecabezas de fichas o un plan de ensamblaje encajan en el mismo molde: encontrar un camino desde el inicio hasta una meta.\n\nLos algoritmos de **búsqueda no informada** (uninformed search) exploran ese grafo sin ninguna pista sobre qué tan cerca está la meta. Todos comparten el mismo esqueleto: mantener una **frontera** (frontier) de nodos pendientes y un conjunto de estados explorados para no quedar atrapado en ciclos. Lo único que cambia entre ellos es la estructura de datos que decide qué nodo sacar primero.\n\n- **DFS (búsqueda en profundidad)** usa una pila LIFO: se hunde por una rama hasta el fondo antes de retroceder. Gasta poca memoria, proporcional a la profundidad, pero puede perderse en ramas infinitas y no garantiza el camino más corto.\n- **BFS (búsqueda en amplitud)** usa una cola FIFO: explora nivel por nivel. Encuentra siempre la solución con menos pasos, pero su memoria explota de forma exponencial con el factor de ramificación.\n- **UCS (búsqueda de costo uniforme)** usa una cola de prioridad ordenada por costo acumulado `g(n)`. Es el equivalente del algoritmo de Dijkstra sobre búsqueda en grafos: garantiza la solución de costo mínimo siempre que los costos de las acciones sean no negativos.\n\n```python\nimport heapq\n\ndef ucs(start, is_goal, neighbors):\n    frontier = [(0, start, [start])]\n    best_cost = {start: 0}\n    while frontier:\n        cost, state, path = heapq.heappop(frontier)\n        if is_goal(state):\n            return path, cost\n        if cost > best_cost.get(state, float(\"inf\")):\n            continue\n        for nxt, step_cost in neighbors(state):\n            new_cost = cost + step_cost\n            if new_cost < best_cost.get(nxt, float(\"inf\")):\n                best_cost[nxt] = new_cost\n                heapq.heappush(frontier, (new_cost, nxt, path + [nxt]))\n    return None\n```\n\nUn error frecuente al programar UCS es comprobar la meta cuando generas el vecino en lugar de cuando lo sacas de la cola: así puedes devolver una ruta subóptima que llegó primero por un arco caro. Otro fallo clásico es olvidar el conjunto de visitados y convertir un grafo pequeño en un árbol infinito.\n\nLa limitación estructural de estos métodos es obvia: sin información sobre la meta, exploran a ciegas en todas direcciones. En cuanto el grafo crece, el tiempo y la memoria dejan de alcanzar; ahí entra la búsqueda informada del tema siguiente.",
+          "ideasClave": [
+            "Formular un problema como espacio de estados (inicio, acciones, transiciones, costos y meta) permite aplicar los mismos algoritmos a dominios muy distintos.",
+            "DFS, BFS y UCS comparten el mismo ciclo de búsqueda; solo cambia la estructura de la frontera: pila, cola o cola de prioridad.",
+            "BFS garantiza el menor número de pasos con costos unitarios, pero su memoria crece de forma exponencial con la profundidad.",
+            "UCS garantiza la solución de costo mínimo con costos no negativos, siempre que la prueba de meta ocurra al expandir el nodo.",
+            "La búsqueda en grafos evita ciclos guardando estados explorados, pero sin pistas hacia la meta explora demasiado espacio."
+          ],
+          "practica": {
+            "enunciado": "Implementa en un script de Python (sin librerías externas) un grafo de cuadrícula de 15 por 15 con muros y celdas de distinto costo (terreno normal 1, pantano 5). Programa DFS, BFS y UCS compartiendo una estructura común y resuelve el mismo recorrido con los tres algoritmos. Imprime la ruta sobre la cuadrícula, el costo total, los pasos y la cantidad de nodos expandidos.\n\n**Criterios de logro**\n\n- El script corre de principio a fin y muestra una tabla comparativa con pasos, costo total y nodos expandidos para DFS, BFS y UCS.\n- BFS devuelve la ruta con menos pasos y UCS la de menor costo total (distintas cuando cruzar el pantano acorta pasos).\n- Ningún algoritmo entra en bucle en presencia de ciclos y explicas en un párrafo por qué UCS expande distinto que BFS.",
+            "pasos": [
+              "Define la cuadrícula de 15 por 15 en código con muros, zonas de pantano y coordenadas de inicio y meta.",
+              "Escribe la función de vecinos que devuelva cada casilla válida junto con el costo de entrar en ella.",
+              "Implementa DFS con pila, BFS con deque y UCS con heapq contando cuántos nodos expande cada uno.",
+              "Ejecuta los tres sobre el mismo mapa, dibuja la ruta en consola y compara pasos, costo y nodos expandidos.",
+              "Redacta una nota breve sobre cuándo elegirías cada algoritmo y qué falló si olvidaste registrar visitados."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "UC Berkeley CS188: Introduction to Artificial Intelligence",
+              "url": "https://inst.eecs.berkeley.edu/~cs188/",
+              "provider": "UC Berkeley",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Lecture 2 (Uninformed Search) y Project 1 (Search in Pac-Man: implementación de DFS, BFS y UCS).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Presenta espacios de estados y búsqueda no informada con el proyecto clásico de Pac-Man autoevaluable. Solo se enlaza."
+            },
+            {
+              "titulo": "Stanford CS221: Artificial Intelligence: Principles and Techniques",
+              "url": "https://cs221.stanford.edu/",
+              "provider": "Stanford University (Percy Liang)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Lectures Search I y Search II, y HW3 (Route) sobre modelado de grafos de estados y búsqueda de costo uniforme.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Formaliza búsqueda sobre grafos y programación dinámica hacia rutas reales, con diapositivas y código en GitHub. Solo se enlaza."
+            },
+            {
+              "titulo": "Harvard CS50's Introduction to Artificial Intelligence with Python",
+              "url": "https://cs50.harvard.edu/ai/",
+              "provider": "Harvard University (Brian Yu y David J. Malan)",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 4.0", "sourceUrl": "https://cs50.harvard.edu/ai/license/" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Week 0 (Search: DFS y BFS, notas y código fuente) y Project 0 (Degrees).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Explicación directa de frontera, DFS y BFS en Python con un proyecto guiado sobre grafos de relaciones."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-01-02-busqueda-informada-a-estrella",
+          "titulo": "Búsqueda informada y A* con heurísticas admisibles",
+          "minutosEstimados": 105,
+          "resumen": "Cuando tienes una pista sobre qué tan cerca estás de la meta, buscar a ciegas desperdicia trabajo. La **búsqueda informada** añade una **heurística** `h(n)`: una función que estima el costo restante desde el estado `n` hasta la meta. En un mapa, la distancia en línea recta es una heurística natural; en una cuadrícula de cuatro direcciones, la distancia Manhattan.\n\nUsar solo la heurística produce **búsqueda voraz** (greedy best-first search): siempre expande el nodo con menor `h(n)`. Es rápida cuando el camino es despejado, pero miope: puede rodear un obstáculo por una ruta mucho más larga porque ignora cuánto costó llegar hasta ahí. **A*** combina lo mejor de UCS y de la búsqueda voraz ordenando la frontera por `f(n) = g(n) + h(n)`, donde `g(n)` es el costo real acumulado y `h(n)` el costo estimado que falta.\n\nQue A* garantice la ruta óptima depende de dos propiedades de la heurística:\n\n- **Admisible:** nunca sobrestima el costo real hasta la meta (`h(n)` es menor o igual que el costo verdadero). Con una heurística admisible, A* en árbol garantiza optimalidad.\n- **Consistente (o monótona):** para cada transición de `n` a `n'` con costo `c`, cumple `h(n) <= c + h(n')`. Es la desigualdad triangular aplicada al grafo y garantiza que, en búsqueda en grafos con conjunto de cerrados, la primera vez que expandes un estado ya lo alcanzaste por su mejor costo.\n\n```python\nimport heapq\n\ndef a_star(start, is_goal, neighbors, heuristic):\n    frontier = [(heuristic(start), 0, start, [start])]\n    best_g = {start: 0}\n    while frontier:\n        f_val, g_val, state, path = heapq.heappop(frontier)\n        if is_goal(state):\n            return path, g_val\n        if g_val > best_g.get(state, float(\"inf\")):\n            continue\n        for nxt, step_cost in neighbors(state):\n            new_g = g_val + step_cost\n            if new_g < best_g.get(nxt, float(\"inf\")):\n                best_g[nxt] = new_g\n                priority = new_g + heuristic(nxt)\n                heapq.heappush(frontier, (priority, new_g, nxt, path + [nxt]))\n    return None\n```\n\n¿De dónde salen las buenas heurísticas? Casi siempre de **relajar el problema**: quitas una restricción (por ejemplo, permites atravesar paredes o mover fichas sin casilla vacía), resuelves el problema relajado de forma exacta y usas ese costo como `h(n)`. Además, si tienes varias heurísticas admisibles, el máximo entre ellas sigue siendo admisible y domina a cada una por separado, reduciendo los nodos expandidos.\n\nLos límites prácticos son dos: A* sigue guardando toda la frontera en memoria, así que en espacios gigantes conviene usar variantes como IDA* o A* ponderado cuando aceptas soluciones casi óptimas más rápido; y si la heurística sobrestima aunque sea un poco, pierdes la garantía de optimalidad.",
+          "ideasClave": [
+            "A* prioriza la frontera con f(n) = g(n) + h(n), equilibrando el costo real recorrido y la estimación hacia la meta.",
+            "Una heurística admisible nunca sobrestima el costo restante; una consistente satisface la desigualdad triangular y asegura optimalidad en grafos.",
+            "Las mejores heurísticas nacen de problemas relajados: al quitar restricciones el costo exacto nunca supera al original.",
+            "El máximo de varias heurísticas admisibles también es admisible y suele podar muchos más estados.",
+            "El cuello de botella de A* suele ser la memoria de la frontera, no solo el tiempo de cómputo."
+          ],
+          "practica": {
+            "enunciado": "Amplía tu cuadrícula del tema anterior o arma un rompecabezas 8-puzzle en Python puro. Implementa UCS, búsqueda voraz y A* con dos heurísticas admisibles: en el 8-puzzle, cantidad de fichas fuera de lugar y suma de distancias Manhattan (o en la cuadrícula, heurística nula, euclidiana y Manhattan escalada por el costo mínimo de paso). Mide nodos expandidos, tiempo y costo de solución sobre 10 instancias.\n\n**Criterios de logro**\n\n- El script resuelve las 10 instancias y muestra una tabla con costo de solución y nodos expandidos por algoritmo y heurística.\n- A* con ambas heurísticas admisibles obtiene el mismo costo óptimo que UCS, expandiendo notablemente menos nodos con la heurística dominante.\n- Incluyes una prueba con una heurística que sobrestima (por ejemplo, multiplicada por 3) y documentas en tres líneas qué ocurrió con la optimalidad y la velocidad.",
+            "pasos": [
+              "Modela el 8-puzzle (o reutiliza tu cuadrícula con pesos) junto con un generador de 10 instancias resolubles.",
+              "Implementa las dos heurísticas admisibles y una tercera sobrestimada para el experimento de control.",
+              "Programa búsqueda voraz y A* reutilizando la cola de prioridad de UCS y contando expansiones.",
+              "Ejecuta las pruebas, registra costo, nodos expandidos y milisegundos en una tabla clara.",
+              "Verifica que la heurística dominante expanda menos estados y explica por qué la versión sobrestimada puede perder optimalidad."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "UC Berkeley CS188: Introduction to Artificial Intelligence",
+              "url": "https://inst.eecs.berkeley.edu/~cs188/",
+              "provider": "UC Berkeley",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Lecture 3 (A* Search and Heuristics) y ejercicios de heurísticas en Project 1 (Search in Pac-Man).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Explica admisibilidad, consistencia y diseño de heurísticas relajadas con problemas progresivos en Pac-Man. Solo se enlaza."
+            },
+            {
+              "titulo": "Stanford CS221: Artificial Intelligence: Principles and Techniques",
+              "url": "https://cs221.stanford.edu/",
+              "provider": "Stanford University (Percy Liang)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Lecture Search II (A*, consistencia y relajación) y HW3 (Route).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Deriva A* como transformación de costos de UCS y muestra cómo construir heurísticas consistentes por relajación. Solo se enlaza."
+            },
+            {
+              "titulo": "Harvard CS50's Introduction to Artificial Intelligence with Python",
+              "url": "https://cs50.harvard.edu/ai/",
+              "provider": "Harvard University (Brian Yu y David J. Malan)",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 4.0", "sourceUrl": "https://cs50.harvard.edu/ai/license/" },
+              "roles": ["summary"],
+              "entryPoints": "Week 0 (Search: Greedy Best-First Search y A* Search, notas y código de laberintos).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Contrastación visual y directa entre búsqueda voraz y A* sobre laberintos en Python."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-01-03-satisfaccion-de-restricciones-csp",
+          "titulo": "Satisfacción de restricciones (CSP) y backtracking",
+          "minutosEstimados": 105,
+          "resumen": "En muchos problemas no importa el camino para llegar a la solución, sino encontrar una asignación válida: armar horarios sin choques, colorear un mapa, resolver un sudoku o asignar recursos en un clúster. Esos son **problemas de satisfacción de restricciones** (constraint satisfaction problems, CSP), definidos por tres piezas: un conjunto de **variables**, un **dominio** de valores posibles para cada una y **restricciones** que limitan qué combinaciones son legales.\n\nA diferencia de la búsqueda general donde el estado es una caja negra, un CSP expone la estructura interna del estado. Eso permite usar **búsqueda con retroceso** (backtracking search): asignas una variable por vez, compruebas de inmediato si viola alguna restricción y retrocedes en cuanto detectas un conflicto, en vez de esperar a completar todas las asignaciones.\n\nEl backtracking básico sigue siendo lento si lo dejas solo, pero tres mejoras lo multiplican por órdenes de magnitud:\n\n- **Filtrado y propagación de restricciones:** la verificación hacia adelante (forward checking) borra de los vecinos no asignados cualquier valor incompatible con la asignación actual. **Consistencia de arcos (AC-3)** va más allá: propaga eliminaciones en cadena entre pares de variables hasta que cada valor restante tenga al menos un soporte válido en sus vecinos.\n- **Orden de variables (MRV):** elige siempre primero la variable con menos valores legales restantes (minimum remaining values). Es el principio de «fallar rápido»: si una rama no tiene salida, conviene descubrirlo cuanto antes.\n- **Orden de valores (LCV):** prueba primero el valor que menos opciones descarta en las variables vecinas (least constraining value), dejando el mayor margen posible para el resto.\n\n```python\ndef backtrack(assignment, domains, neighbors, consistent):\n    if len(assignment) == len(domains):\n        return assignment\n    # MRV: elegir variable sin asignar con menor dominio\n    var = min((v for v in domains if v not in assignment), key=lambda v: len(domains[v]))\n    for val in domains[var]:\n        if consistent(var, val, assignment):\n            assignment[var] = val\n            result = backtrack(assignment, domains, neighbors, consistent)\n            if result is not None:\n                return result\n            del assignment[var]\n    return None\n```\n\nEl error más común al implementar propagación es mutar los dominios en el sitio sin restaurarlos al retroceder, corrompiendo el resto de la búsqueda. Y el límite fundamental es teórico: los CSP son NP-completos en el caso general. Cuando los grafos son enormes y densos, se complementan con búsqueda local (como min-conflicts) o solvers especializados de programación con restricciones y SAT.",
+          "ideasClave": [
+            "Un CSP modela un problema mediante variables, dominios y restricciones, buscando una asignación completa válida en vez de un camino.",
+            "Backtracking asigna una variable a la vez y poda ramas apenas aparece un conflicto local.",
+            "Forward checking y AC-3 propagan restricciones para reducir dominios antes de ramificar, detectando callejones sin salida temprano.",
+            "MRV («fallar rápido») ordena variables eligiendo la más restringida; LCV ordena valores eligiendo el menos restrictivo.",
+            "Los CSP son NP-completos en general: explotar la estructura del grafo de restricciones o usar solvers dedicados es clave a escala."
+          ],
+          "practica": {
+            "enunciado": "Construye en Python puro un solucionador de Sudoku 9 por 9 (o de horarios escolares con aulas, docentes y franjas) modelado explícitamente como CSP: variables, dominios y restricciones binarias. Implementa tres versiones progresivas: backtracking puro, backtracking con MRV más forward checking, y la misma versión con AC-3 antes y durante la búsqueda. Prueba el solver sobre al menos 5 tableros de distinta dificultad midiendo asignaciones probadas y tiempo.\n\n**Criterios de logro**\n\n- El script resuelve correctamente los 5 tableros y verifica con una función independiente que no haya filas, columnas ni bloques repetidos.\n- La tabla comparativa muestra una caída drástica en asignaciones probadas al pasar de backtracking puro a MRV más propagación.\n- Documentas en un párrafo qué tablero requirió retroceso incluso después de aplicar AC-3 inicial y por qué.",
+            "pasos": [
+              "Define las 81 variables del Sudoku, sus dominios iniciales del 1 al 9 y el grafo de vecinos por fila, columna y bloque.",
+              "Implementa backtracking básico contando cada asignación intentada y validando la solución final.",
+              "Añade selección MRV y forward checking restaurando los dominios correctamente al retroceder.",
+              "Implementa la cola de arcos de AC-3 e intégrala al solver.",
+              "Corre las tres versiones en 5 tableros (fácil a difícil), compara métricas y explica los resultados."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "UC Berkeley CS188: Introduction to Artificial Intelligence",
+              "url": "https://inst.eecs.berkeley.edu/~cs188/",
+              "provider": "UC Berkeley",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Lectures 4 y 5 (CSPs I y II: backtracking, filtrado, AC-3, MRV/LCV y estructura) junto con el CSP Demo.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Cubre la teoría completa de CSP, propagación de arcos y heurísticas de ordenamiento con demostraciones visuales. Solo se enlaza."
+            },
+            {
+              "titulo": "Harvard CS50's Introduction to Artificial Intelligence with Python",
+              "url": "https://cs50.harvard.edu/ai/",
+              "provider": "Harvard University (Brian Yu y David J. Malan)",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 4.0", "sourceUrl": "https://cs50.harvard.edu/ai/license/" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Week 3 (Optimization: Constraint Satisfaction y Backtracking Search) y Project 3 (Crossword).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Explica CSP y consistencia de arcos con el proyecto Crossword, donde implementas AC-3, MRV y backtracking en Python."
+            },
+            {
+              "titulo": "MIT 6.034: Artificial Intelligence (OpenCourseWare, Fall 2010 — histórico)",
+              "url": "https://ocw.mit.edu/courses/6-034-artificial-intelligence-fall-2010/",
+              "provider": "MIT OpenCourseWare (Patrick Henry Winston)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 4.0", "sourceUrl": "https://ocw.mit.edu/courses/6-034-artificial-intelligence-fall-2010/" },
+              "roles": ["depth"],
+              "entryPoints": "Lectures 7 y 8 (Constraints: Interpreting Line Drawings; Search, Domain Reduction).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Curso histórico de 2010; sus clases sobre reducción de dominios siguen siendo una referencia clásica para ganar intuición en CSP."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-01-04-busqueda-adversaria-minimax",
+          "titulo": "Búsqueda adversaria: minimax y poda alfa-beta",
+          "minutosEstimados": 105,
+          "resumen": "Hasta aquí tu agente actuaba solo en un mundo quieto. En un juego de dos jugadores de suma cero —como gato, conecta 4 o ajedrez— existe un oponente que intenta minimizar exactamente lo que tú intentas maximizar. La **búsqueda adversaria** (adversarial search) sustituye el camino óptimo por una estrategia que responde a cualquier jugada rival.\n\nEl algoritmo base es **minimax**: construye el árbol de juego alternando nodos MAX (tu turno, eligen el mayor valor) y nodos MIN (el turno rival, eligen el menor). En las hojas terminales evalúas el resultado (ganar, empatar, perder) y propagas esos valores hacia arriba asumiendo que tu oponente juega de forma óptima. El problema es el tamaño del árbol: con un factor de ramificación `b` y profundidad `d`, minimax visita `b` elevado a `d` nodos.\n\nLa **poda alfa-beta** (alpha-beta pruning) calcula exactamente el mismo valor que minimax pero descarta subárboles enteros sin explorarlos. Mantiene dos cotas a lo largo de la ruta: `alpha` es lo mejor que MAX ya tiene asegurado y `beta` es lo mejor que MIN ya tiene asegurado. En cuanto una rama muestra que puede entregarle a un jugador algo peor que una alternativa ya garantizada, no hace falta seguir mirando esa rama.\n\n```python\ndef alphabeta(state, depth, alpha, beta, maximizing, eval_fn, actions, apply_move):\n    if depth == 0 or state.is_terminal():\n        return eval_fn(state)\n    if maximizing:\n        value = float(\"-inf\")\n        for move in actions(state):\n            value = max(value, alphabeta(apply_move(state, move), depth - 1, alpha, beta, False, eval_fn, actions, apply_move))\n            alpha = max(alpha, value)\n            if value >= beta:  # poda beta: MIN evitará esta rama\n                break\n        return value\n    value = float(\"inf\")\n    for move in actions(state):\n        value = min(value, alphabeta(apply_move(state, move), depth - 1, alpha, beta, True, eval_fn, actions, apply_move))\n        beta = min(beta, value)\n        if value <= alpha:  # poda alfa: MAX evitará esta rama\n            break\n    return value\n```\n\nEn juegos reales como ajedrez nadie llega hasta el final del árbol. Se corta a una profundidad fija y se aplica una **función de evaluación** heurística sobre el tablero intermedio. Con buen ordenamiento de jugadas, alfa-beta casi duplica la profundidad alcanzable en el mismo tiempo, y cuando el entorno no es un adversario perfecto sino azar (dados o un oponente ruidoso), los nodos MIN se reemplazan por nodos de azar que promedian: eso es **expectimax**.\n\nDos errores típicos: usar una función de evaluación ruidosa que sufre el «efecto horizonte» (posponer una pérdida inevitable más allá de la profundidad de corte) y olvidar que la poda depende fuertemente del orden en que pruebas las jugadas. Cuando el factor de ramificación es enorme y diseñar una buena evaluación manual se vuelve inviable —como en Go—, hace falta otra idea: MCTS.",
+          "ideasClave": [
+            "Minimax modela juegos de suma cero alternando nodos MAX y MIN bajo el supuesto de juego óptimo del oponente.",
+            "La poda alfa-beta devuelve el mismo resultado exacto que minimax descartando ramas que ninguno de los jugadores elegiría.",
+            "El ordenamiento de jugadas determina cuánto poda alfa-beta: con buen orden casi duplica la profundidad de búsqueda.",
+            "En juegos profundos se corta la búsqueda y se estima la posición con una función de evaluación, lo que introduce el efecto horizonte.",
+            "Cuando el oponente actúa con azar o de forma subóptima, expectimax reemplaza el mínimo por el valor esperado."
+          ],
+          "practica": {
+            "enunciado": "Implementa en Python un agente que juegue Conecta 4 (tablero de 6 por 7) o Gato 4 por 4 con profundidad limitada. Programa minimax puro y minimax con poda alfa-beta, más una función de evaluación heurística propia que puntúe líneas abiertas de dos y tres fichas y control del centro. Haz jugar una partida completa entre tu agente y una línea base aleatoria, y mide nodos visitados por jugada con y sin poda, además de probar ordenar primero las columnas centrales.\n\n**Criterios de logro**\n\n- El script ejecuta partidas completas sin errores y tu agente vence de forma consistente al jugador aleatorio.\n- A igual profundidad, minimax y alfa-beta eligen jugadas con el mismo valor minimax, pero alfa-beta visita menos de la mitad de los nodos.\n- Ordenar primero las columnas centrales reduce todavía más los nodos visitados y explicas en tres líneas por qué ocurre.",
+            "pasos": [
+              "Codifica el estado del tablero, jugadas legales, detección de victoria/empate y función de evaluación heurística.",
+              "Implementa minimax a profundidad fija (por ejemplo 4 o 5) contando los nodos visitados por turno.",
+              "Implementa poda alfa-beta y verifica en 5 posiciones que devuelve exactamente el mismo valor que minimax.",
+              "Agrega ordenamiento de jugadas desde el centro hacia los bordes y vuelve a medir nodos y tiempo por turno.",
+              "Corre un mini torneo contra un agente aleatorio y documenta un ejemplo de efecto horizonte observado."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "UC Berkeley CS188: Introduction to Artificial Intelligence",
+              "url": "https://inst.eecs.berkeley.edu/~cs188/",
+              "provider": "UC Berkeley",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Lectures 6 y 7 (Game Trees I y II: minimax, poda alfa-beta y expectimax) y Project 2 (Multi-Agent Pac-Man).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Explica árboles de juego, alfa-beta y expectimax con un proyecto práctico donde programas agentes adversarios en Pac-Man. Solo se enlaza."
+            },
+            {
+              "titulo": "Stanford CS221: Artificial Intelligence: Principles and Techniques",
+              "url": "https://cs221.stanford.edu/",
+              "provider": "Stanford University (Percy Liang)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Lectures Games I y Games II, junto con HW5 (Pacman) sobre evaluación y poda en árboles de juego.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Formaliza juegos deterministas y estocásticos, expectimax, poda y aprendizaje de funciones de evaluación. Solo se enlaza."
+            },
+            {
+              "titulo": "Harvard CS50's Introduction to Artificial Intelligence with Python",
+              "url": "https://cs50.harvard.edu/ai/",
+              "provider": "Harvard University (Brian Yu y David J. Malan)",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 4.0", "sourceUrl": "https://cs50.harvard.edu/ai/license/" },
+              "roles": ["practice"],
+              "entryPoints": "Week 0 (Search: Minimax y Alpha-Beta Pruning) y Project 0 (Tic-Tac-Toe).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Proyecto guiado en Python para construir un jugador óptimo de Tic-Tac-Toe con minimax y verificarlo."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-01-05-mcts-juegos-modernos",
+          "titulo": "Monte Carlo Tree Search (MCTS) y juegos modernos",
+          "minutosEstimados": 120,
+          "resumen": "En ajedrez el factor de ramificación ronda 35 y las funciones de evaluación manuales funcionaron durante décadas. En Go hay cientos de jugadas legales por turno y evaluar una posición intermedia a mano es casi imposible. **Monte Carlo Tree Search (MCTS)** rompió ese techo con una idea distinta: en lugar de recorrer el árbol de forma simétrica hasta cierta profundidad, construye un árbol asimétrico dedicando el cómputo a las ramas más prometedoras mediante simulaciones.\n\nCada iteración de MCTS repite exactamente cuatro fases:\n\n1. **Selección:** bajas desde la raíz eligiendo en cada nodo el hijo que maximiza un criterio que equilibra explotación y exploración, normalmente **UCB1** (o UCT): valor medio estimado más una bonificación que crece cuando el padre se visitó mucho y el hijo poco.\n2. **Expansión:** al llegar a un nodo con acciones aún no probadas, añades uno o más hijos nuevos al árbol.\n3. **Simulación (rollout):** desde ese nodo nuevo juegas una partida rápida hasta el final (al azar o con una política ligera) para obtener un resultado.\n4. **Retropropagación:** actualizas visitas y victorias acumuladas desde el nodo expandido hasta la raíz.\n\n```python\nimport math\n\ndef ucb1(child, parent_visits, c=1.414):\n    if child.visits == 0:\n        return float(\"inf\")\n    exploit = child.wins / child.visits\n    explore = c * math.sqrt(math.log(parent_visits) / child.visits)\n    return exploit + explore\n```\n\nMCTS tiene tres virtudes que lo volvieron clave fuera de los tableros clásicos: es **anytime** (puedes pararlo en cualquier milisegundo y ya tiene una buena jugada), no exige función de evaluación escrita a mano y concentra simulaciones donde realmente importa. Su punto débil son las trampas tácticas estrechas: si ganar depende de una sola secuencia forzada, las simulaciones aleatorias pueden pasarla por alto durante miles de iteraciones.\n\nEl salto histórico llegó con **AlphaGo** y **AlphaZero** (DeepMind, 2016–2017): reemplazaron los rollouts aleatorios por dos cabezas de una red neuronal entrenada por autojuego. Una red de **política** prioriza qué jugadas explorar primero (PUCT) y una red de **valor** estima quién ganará desde una posición sin simular hasta el final. Esa misma familia —combinar búsqueda en árbol con modelos aprendidos— reaparece años después en planificación de agentes y búsqueda en tiempo de inferencia con LLMs.",
+          "ideasClave": [
+            "MCTS construye un árbol asimétrico mediante cuatro fases repetidas: selección, expansión, simulación y retropropagación.",
+            "UCB1/UCT equilibra explotar ramas con alta tasa de victoria y explorar ramas poco visitadas.",
+            "A diferencia de alfa-beta, MCTS es anytime y no necesita una función de evaluación manual para arrancar.",
+            "Sus simulaciones aleatorias pueden perder secuencias tácticas muy estrechas si el presupuesto de iteraciones es bajo.",
+            "AlphaZero unió MCTS con redes de política y valor entrenadas por autojuego, un patrón que hoy inspira búsqueda en tiempo de inferencia."
+          ],
+          "practica": {
+            "enunciado": "Implementa MCTS con UCB1 desde cero en Python sobre Conecta 4 (o el juego de tu práctica anterior) sin usar librerías de RL. Ejecuta un torneo de 20 partidas enfrentando tu agente MCTS con 200 y con 1000 simulaciones por turno contra el agente minimax de profundidad limitada del tema anterior y contra un jugador aleatorio. Registra tasa de victorias, tiempo medio por jugada y número de nodos creados en el árbol.\n\n**Criterios de logro**\n\n- El script completa las 20 partidas sin errores y muestra victorias, empates, derrotas y tiempo medio por jugada para cada configuración.\n- MCTS con 1000 simulaciones supera claramente al de 200 simulaciones y vence casi siempre al jugador aleatorio.\n- Escribes un párrafo comparando en qué tipo de posiciones brilló MCTS frente a minimax y qué ocurrió al cambiar la constante de exploración `c`.",
+            "pasos": [
+              "Define la clase de nodo del árbol guardando estado, jugada padre, hijos, visitas y puntuación acumulada.",
+              "Implementa la selección por UCB1, expansión de una acción no probada, rollout aleatorio y retropropagación cuidando el cambio de perspectiva entre turnos.",
+              "Conecta el bucle de MCTS con un presupuesto configurable de simulaciones por jugada.",
+              "Corre torneos de 20 partidas variando simulaciones (200 frente a 1000) y constante `c` (por ejemplo 0.5 frente a 1.4).",
+              "Compara resultados y tiempos contra tu minimax del tema anterior y redacta tus conclusiones."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Stanford CS234: Reinforcement Learning",
+              "url": "https://web.stanford.edu/class/cs234/",
+              "provider": "Stanford University (Emma Brunskill)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Materiales sobre bandits (UCB) y Monte Carlo Tree Search en la sección de materials del curso.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Conecta los algoritmos de exploración tipo UCB con MCTS y su papel dentro de la toma de decisiones secuencial. Solo se enlaza."
+            },
+            {
+              "titulo": "Curso de RL de David Silver (UCL / DeepMind)",
+              "url": "https://www.davidsilver.uk/teaching/",
+              "provider": "David Silver (DeepMind / UCL)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC 4.0" },
+              "roles": ["depth"],
+              "entryPoints": "Lecture 8 (Integrating Learning and Planning, que cubre MCTS) y Lecture 10 (Case Study: RL in Classic Games).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Explicación directa de MCTS y de cómo la búsqueda en árbol se integra con aprendizaje en juegos clásicos, por el investigador líder de AlphaGo."
+            },
+            {
+              "titulo": "Reinforcement Learning: An Introduction (Sutton y Barto, 2.ª edición)",
+              "url": "http://incompleteideas.net/book/the-book-2nd.html",
+              "provider": "Richard S. Sutton y Andrew G. Barto (MIT Press)",
+              "kind": "open-book",
+              "access": "paid",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Capítulo 8 (Planning and Learning with Tabular Methods), sección 8.11 (Monte Carlo Tree Search).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Sitúa MCTS como planificación en tiempo de decisión y tiende el puente hacia el módulo de aprendizaje por refuerzo; PDF en la página del autor. Solo se enlaza."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

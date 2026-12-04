@@ -1,0 +1,2081 @@
+{
+  "id": "ruta-ia-clasica-refuerzo",
+  "nombre": "IA clásica y aprendizaje por refuerzo",
+  "descripcion": "Las bases clásicas de la inteligencia artificial antes de los LLMs: búsqueda y juegos, conocimiento e incertidumbre, aprendizaje por refuerzo y RL profundo, incluido el post-training con refuerzo que usan los modelos actuales.",
+  "publico": "Personas que ya programan y quieren entender la IA clásica y el aprendizaje por refuerzo desde los cimientos.",
+  "requisitos": [
+    "Programar con soltura (Python para las prácticas)",
+    "Álgebra lineal y probabilidad básicas"
+  ],
+  "modulos": [
+    {
+      "id": "modulo-iacl-01-busqueda-y-juegos",
+      "nombre": "Búsqueda y juegos",
+      "descripcion": "Formulas problemas como espacios de estados y los resuelves con búsqueda no informada, A* y heurísticas admisibles, satisfacción de restricciones (CSP), minimax con poda alfa-beta y Monte Carlo Tree Search.",
+      "temas": [
+        {
+          "id": "tema-iacl-01-01-busqueda-no-informada",
+          "titulo": "Búsqueda no informada: BFS, DFS y costo uniforme",
+          "minutosEstimados": 90,
+          "resumen": "Antes de que existieran las redes neuronales, la inteligencia artificial resolvía problemas formulándolos como **espacios de estados** (state spaces): un estado inicial, acciones legales con su costo, una función de transición y una prueba de meta. Un mapa de carreteras, un rompecabezas de fichas o un plan de ensamblaje encajan en el mismo molde: encontrar un camino desde el inicio hasta una meta.\n\nLos algoritmos de **búsqueda no informada** (uninformed search) exploran ese grafo sin ninguna pista sobre qué tan cerca está la meta. Todos comparten el mismo esqueleto: mantener una **frontera** (frontier) de nodos pendientes y un conjunto de estados explorados para no quedar atrapado en ciclos. Lo único que cambia entre ellos es la estructura de datos que decide qué nodo sacar primero.\n\n- **DFS (búsqueda en profundidad)** usa una pila LIFO: se hunde por una rama hasta el fondo antes de retroceder. Gasta poca memoria, proporcional a la profundidad, pero puede perderse en ramas infinitas y no garantiza el camino más corto.\n- **BFS (búsqueda en amplitud)** usa una cola FIFO: explora nivel por nivel. Encuentra siempre la solución con menos pasos, pero su memoria explota de forma exponencial con el factor de ramificación.\n- **UCS (búsqueda de costo uniforme)** usa una cola de prioridad ordenada por costo acumulado `g(n)`. Es el equivalente del algoritmo de Dijkstra sobre búsqueda en grafos: garantiza la solución de costo mínimo siempre que los costos de las acciones sean no negativos.\n\n```python\nimport heapq\n\ndef ucs(start, is_goal, neighbors):\n    frontier = [(0, start, [start])]\n    best_cost = {start: 0}\n    while frontier:\n        cost, state, path = heapq.heappop(frontier)\n        if is_goal(state):\n            return path, cost\n        if cost > best_cost.get(state, float(\"inf\")):\n            continue\n        for nxt, step_cost in neighbors(state):\n            new_cost = cost + step_cost\n            if new_cost < best_cost.get(nxt, float(\"inf\")):\n                best_cost[nxt] = new_cost\n                heapq.heappush(frontier, (new_cost, nxt, path + [nxt]))\n    return None\n```\n\nUn error frecuente al programar UCS es comprobar la meta cuando generas el vecino en lugar de cuando lo sacas de la cola: así puedes devolver una ruta subóptima que llegó primero por un arco caro. Otro fallo clásico es olvidar el conjunto de visitados y convertir un grafo pequeño en un árbol infinito.\n\nLa limitación estructural de estos métodos es obvia: sin información sobre la meta, exploran a ciegas en todas direcciones. En cuanto el grafo crece, el tiempo y la memoria dejan de alcanzar; ahí entra la búsqueda informada del tema siguiente.",
+          "ideasClave": [
+            "Formular un problema como espacio de estados (inicio, acciones, transiciones, costos y meta) permite aplicar los mismos algoritmos a dominios muy distintos.",
+            "DFS, BFS y UCS comparten el mismo ciclo de búsqueda; solo cambia la estructura de la frontera: pila, cola o cola de prioridad.",
+            "BFS garantiza el menor número de pasos con costos unitarios, pero su memoria crece de forma exponencial con la profundidad.",
+            "UCS garantiza la solución de costo mínimo con costos no negativos, siempre que la prueba de meta ocurra al expandir el nodo.",
+            "La búsqueda en grafos evita ciclos guardando estados explorados, pero sin pistas hacia la meta explora demasiado espacio."
+          ],
+          "practica": {
+            "enunciado": "Implementa en un script de Python (sin librerías externas) un grafo de cuadrícula de 15 por 15 con muros y celdas de distinto costo (terreno normal 1, pantano 5). Programa DFS, BFS y UCS compartiendo una estructura común y resuelve el mismo recorrido con los tres algoritmos. Imprime la ruta sobre la cuadrícula, el costo total, los pasos y la cantidad de nodos expandidos.\n\n**Criterios de logro**\n\n- El script corre de principio a fin y muestra una tabla comparativa con pasos, costo total y nodos expandidos para DFS, BFS y UCS.\n- BFS devuelve la ruta con menos pasos y UCS la de menor costo total (distintas cuando cruzar el pantano acorta pasos).\n- Ningún algoritmo entra en bucle en presencia de ciclos y explicas en un párrafo por qué UCS expande distinto que BFS.",
+            "pasos": [
+              "Define la cuadrícula de 15 por 15 en código con muros, zonas de pantano y coordenadas de inicio y meta.",
+              "Escribe la función de vecinos que devuelva cada casilla válida junto con el costo de entrar en ella.",
+              "Implementa DFS con pila, BFS con deque y UCS con heapq contando cuántos nodos expande cada uno.",
+              "Ejecuta los tres sobre el mismo mapa, dibuja la ruta en consola y compara pasos, costo y nodos expandidos.",
+              "Redacta una nota breve sobre cuándo elegirías cada algoritmo y qué falló si olvidaste registrar visitados."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "UC Berkeley CS188: Introduction to Artificial Intelligence",
+              "url": "https://inst.eecs.berkeley.edu/~cs188/",
+              "provider": "UC Berkeley",
+              "kind": "course-video",
+              "access": "free",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "summary",
+                "practice"
+              ],
+              "entryPoints": "Lecture 2 (Uninformed Search) y Project 1 (Search in Pac-Man: implementación de DFS, BFS y UCS).",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "Presenta espacios de estados y búsqueda no informada con el proyecto clásico de Pac-Man autoevaluable. Solo se enlaza."
+            },
+            {
+              "titulo": "Stanford CS221: Artificial Intelligence: Principles and Techniques",
+              "url": "https://cs221.stanford.edu/",
+              "provider": "Stanford University (Percy Liang)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Lectures Search I y Search II, y HW3 (Route) sobre modelado de grafos de estados y búsqueda de costo uniforme.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "Formaliza búsqueda sobre grafos y programación dinámica hacia rutas reales, con diapositivas y código en GitHub. Solo se enlaza."
+            },
+            {
+              "titulo": "Harvard CS50's Introduction to Artificial Intelligence with Python",
+              "url": "https://cs50.harvard.edu/ai/",
+              "provider": "Harvard University (Brian Yu y David J. Malan)",
+              "kind": "interactive",
+              "access": "free",
+              "license": {
+                "spdx": "CC BY-NC-SA 4.0",
+                "sourceUrl": "https://cs50.harvard.edu/ai/license/"
+              },
+              "roles": [
+                "summary",
+                "practice"
+              ],
+              "entryPoints": "Week 0 (Search: DFS y BFS, notas y código fuente) y Project 0 (Degrees).",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "Explicación directa de frontera, DFS y BFS en Python con un proyecto guiado sobre grafos de relaciones."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-01-02-busqueda-informada-a-estrella",
+          "titulo": "Búsqueda informada y A* con heurísticas admisibles",
+          "minutosEstimados": 105,
+          "resumen": "Cuando tienes una pista sobre qué tan cerca estás de la meta, buscar a ciegas desperdicia trabajo. La **búsqueda informada** añade una **heurística** `h(n)`: una función que estima el costo restante desde el estado `n` hasta la meta. En un mapa, la distancia en línea recta es una heurística natural; en una cuadrícula de cuatro direcciones, la distancia Manhattan.\n\nUsar solo la heurística produce **búsqueda voraz** (greedy best-first search): siempre expande el nodo con menor `h(n)`. Es rápida cuando el camino es despejado, pero miope: puede rodear un obstáculo por una ruta mucho más larga porque ignora cuánto costó llegar hasta ahí. **A*** combina lo mejor de UCS y de la búsqueda voraz ordenando la frontera por `f(n) = g(n) + h(n)`, donde `g(n)` es el costo real acumulado y `h(n)` el costo estimado que falta.\n\nQue A* garantice la ruta óptima depende de dos propiedades de la heurística:\n\n- **Admisible:** nunca sobrestima el costo real hasta la meta (`h(n)` es menor o igual que el costo verdadero). Con una heurística admisible, A* en árbol garantiza optimalidad.\n- **Consistente (o monótona):** para cada transición de `n` a `n'` con costo `c`, cumple `h(n) <= c + h(n')`. Es la desigualdad triangular aplicada al grafo y garantiza que, en búsqueda en grafos con conjunto de cerrados, la primera vez que expandes un estado ya lo alcanzaste por su mejor costo.\n\n```python\nimport heapq\n\ndef a_star(start, is_goal, neighbors, heuristic):\n    frontier = [(heuristic(start), 0, start, [start])]\n    best_g = {start: 0}\n    while frontier:\n        f_val, g_val, state, path = heapq.heappop(frontier)\n        if is_goal(state):\n            return path, g_val\n        if g_val > best_g.get(state, float(\"inf\")):\n            continue\n        for nxt, step_cost in neighbors(state):\n            new_g = g_val + step_cost\n            if new_g < best_g.get(nxt, float(\"inf\")):\n                best_g[nxt] = new_g\n                priority = new_g + heuristic(nxt)\n                heapq.heappush(frontier, (priority, new_g, nxt, path + [nxt]))\n    return None\n```\n\n¿De dónde salen las buenas heurísticas? Casi siempre de **relajar el problema**: quitas una restricción (por ejemplo, permites atravesar paredes o mover fichas sin casilla vacía), resuelves el problema relajado de forma exacta y usas ese costo como `h(n)`. Además, si tienes varias heurísticas admisibles, el máximo entre ellas sigue siendo admisible y domina a cada una por separado, reduciendo los nodos expandidos.\n\nLos límites prácticos son dos: A* sigue guardando toda la frontera en memoria, así que en espacios gigantes conviene usar variantes como IDA* o A* ponderado cuando aceptas soluciones casi óptimas más rápido; y si la heurística sobrestima aunque sea un poco, pierdes la garantía de optimalidad.",
+          "ideasClave": [
+            "A* prioriza la frontera con f(n) = g(n) + h(n), equilibrando el costo real recorrido y la estimación hacia la meta.",
+            "Una heurística admisible nunca sobrestima el costo restante; una consistente satisface la desigualdad triangular y asegura optimalidad en grafos.",
+            "Las mejores heurísticas nacen de problemas relajados: al quitar restricciones el costo exacto nunca supera al original.",
+            "El máximo de varias heurísticas admisibles también es admisible y suele podar muchos más estados.",
+            "El cuello de botella de A* suele ser la memoria de la frontera, no solo el tiempo de cómputo."
+          ],
+          "practica": {
+            "enunciado": "Amplía tu cuadrícula del tema anterior o arma un rompecabezas 8-puzzle en Python puro. Implementa UCS, búsqueda voraz y A* con dos heurísticas admisibles: en el 8-puzzle, cantidad de fichas fuera de lugar y suma de distancias Manhattan (o en la cuadrícula, heurística nula, euclidiana y Manhattan escalada por el costo mínimo de paso). Mide nodos expandidos, tiempo y costo de solución sobre 10 instancias.\n\n**Criterios de logro**\n\n- El script resuelve las 10 instancias y muestra una tabla con costo de solución y nodos expandidos por algoritmo y heurística.\n- A* con ambas heurísticas admisibles obtiene el mismo costo óptimo que UCS, expandiendo notablemente menos nodos con la heurística dominante.\n- Incluyes una prueba con una heurística que sobrestima (por ejemplo, multiplicada por 3) y documentas en tres líneas qué ocurrió con la optimalidad y la velocidad.",
+            "pasos": [
+              "Modela el 8-puzzle (o reutiliza tu cuadrícula con pesos) junto con un generador de 10 instancias resolubles.",
+              "Implementa las dos heurísticas admisibles y una tercera sobrestimada para el experimento de control.",
+              "Programa búsqueda voraz y A* reutilizando la cola de prioridad de UCS y contando expansiones.",
+              "Ejecuta las pruebas, registra costo, nodos expandidos y milisegundos en una tabla clara.",
+              "Verifica que la heurística dominante expanda menos estados y explica por qué la versión sobrestimada puede perder optimalidad."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "UC Berkeley CS188: Introduction to Artificial Intelligence",
+              "url": "https://inst.eecs.berkeley.edu/~cs188/",
+              "provider": "UC Berkeley",
+              "kind": "course-video",
+              "access": "free",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "summary",
+                "practice"
+              ],
+              "entryPoints": "Lecture 3 (A* Search and Heuristics) y ejercicios de heurísticas en Project 1 (Search in Pac-Man).",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "Explica admisibilidad, consistencia y diseño de heurísticas relajadas con problemas progresivos en Pac-Man. Solo se enlaza."
+            },
+            {
+              "titulo": "Stanford CS221: Artificial Intelligence: Principles and Techniques",
+              "url": "https://cs221.stanford.edu/",
+              "provider": "Stanford University (Percy Liang)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Lecture Search II (A*, consistencia y relajación) y HW3 (Route).",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "Deriva A* como transformación de costos de UCS y muestra cómo construir heurísticas consistentes por relajación. Solo se enlaza."
+            },
+            {
+              "titulo": "Harvard CS50's Introduction to Artificial Intelligence with Python",
+              "url": "https://cs50.harvard.edu/ai/",
+              "provider": "Harvard University (Brian Yu y David J. Malan)",
+              "kind": "interactive",
+              "access": "free",
+              "license": {
+                "spdx": "CC BY-NC-SA 4.0",
+                "sourceUrl": "https://cs50.harvard.edu/ai/license/"
+              },
+              "roles": [
+                "summary"
+              ],
+              "entryPoints": "Week 0 (Search: Greedy Best-First Search y A* Search, notas y código de laberintos).",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "Contrastación visual y directa entre búsqueda voraz y A* sobre laberintos en Python."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-01-03-satisfaccion-de-restricciones-csp",
+          "titulo": "Satisfacción de restricciones (CSP) y backtracking",
+          "minutosEstimados": 105,
+          "resumen": "En muchos problemas no importa el camino para llegar a la solución, sino encontrar una asignación válida: armar horarios sin choques, colorear un mapa, resolver un sudoku o asignar recursos en un clúster. Esos son **problemas de satisfacción de restricciones** (constraint satisfaction problems, CSP), definidos por tres piezas: un conjunto de **variables**, un **dominio** de valores posibles para cada una y **restricciones** que limitan qué combinaciones son legales.\n\nA diferencia de la búsqueda general donde el estado es una caja negra, un CSP expone la estructura interna del estado. Eso permite usar **búsqueda con retroceso** (backtracking search): asignas una variable por vez, compruebas de inmediato si viola alguna restricción y retrocedes en cuanto detectas un conflicto, en vez de esperar a completar todas las asignaciones.\n\nEl backtracking básico sigue siendo lento si lo dejas solo, pero tres mejoras lo multiplican por órdenes de magnitud:\n\n- **Filtrado y propagación de restricciones:** la verificación hacia adelante (forward checking) borra de los vecinos no asignados cualquier valor incompatible con la asignación actual. **Consistencia de arcos (AC-3)** va más allá: propaga eliminaciones en cadena entre pares de variables hasta que cada valor restante tenga al menos un soporte válido en sus vecinos.\n- **Orden de variables (MRV):** elige siempre primero la variable con menos valores legales restantes (minimum remaining values). Es el principio de «fallar rápido»: si una rama no tiene salida, conviene descubrirlo cuanto antes.\n- **Orden de valores (LCV):** prueba primero el valor que menos opciones descarta en las variables vecinas (least constraining value), dejando el mayor margen posible para el resto.\n\n```python\ndef backtrack(assignment, domains, neighbors, consistent):\n    if len(assignment) == len(domains):\n        return assignment\n    # MRV: elegir variable sin asignar con menor dominio\n    var = min((v for v in domains if v not in assignment), key=lambda v: len(domains[v]))\n    for val in domains[var]:\n        if consistent(var, val, assignment):\n            assignment[var] = val\n            result = backtrack(assignment, domains, neighbors, consistent)\n            if result is not None:\n                return result\n            del assignment[var]\n    return None\n```\n\nEl error más común al implementar propagación es mutar los dominios en el sitio sin restaurarlos al retroceder, corrompiendo el resto de la búsqueda. Y el límite fundamental es teórico: los CSP son NP-completos en el caso general. Cuando los grafos son enormes y densos, se complementan con búsqueda local (como min-conflicts) o solvers especializados de programación con restricciones y SAT.",
+          "ideasClave": [
+            "Un CSP modela un problema mediante variables, dominios y restricciones, buscando una asignación completa válida en vez de un camino.",
+            "Backtracking asigna una variable a la vez y poda ramas apenas aparece un conflicto local.",
+            "Forward checking y AC-3 propagan restricciones para reducir dominios antes de ramificar, detectando callejones sin salida temprano.",
+            "MRV («fallar rápido») ordena variables eligiendo la más restringida; LCV ordena valores eligiendo el menos restrictivo.",
+            "Los CSP son NP-completos en general: explotar la estructura del grafo de restricciones o usar solvers dedicados es clave a escala."
+          ],
+          "practica": {
+            "enunciado": "Construye en Python puro un solucionador de Sudoku 9 por 9 (o de horarios escolares con aulas, docentes y franjas) modelado explícitamente como CSP: variables, dominios y restricciones binarias. Implementa tres versiones progresivas: backtracking puro, backtracking con MRV más forward checking, y la misma versión con AC-3 antes y durante la búsqueda. Prueba el solver sobre al menos 5 tableros de distinta dificultad midiendo asignaciones probadas y tiempo.\n\n**Criterios de logro**\n\n- El script resuelve correctamente los 5 tableros y verifica con una función independiente que no haya filas, columnas ni bloques repetidos.\n- La tabla comparativa muestra una caída drástica en asignaciones probadas al pasar de backtracking puro a MRV más propagación.\n- Documentas en un párrafo qué tablero requirió retroceso incluso después de aplicar AC-3 inicial y por qué.",
+            "pasos": [
+              "Define las 81 variables del Sudoku, sus dominios iniciales del 1 al 9 y el grafo de vecinos por fila, columna y bloque.",
+              "Implementa backtracking básico contando cada asignación intentada y validando la solución final.",
+              "Añade selección MRV y forward checking restaurando los dominios correctamente al retroceder.",
+              "Implementa la cola de arcos de AC-3 e intégrala al solver.",
+              "Corre las tres versiones en 5 tableros (fácil a difícil), compara métricas y explica los resultados."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "UC Berkeley CS188: Introduction to Artificial Intelligence",
+              "url": "https://inst.eecs.berkeley.edu/~cs188/",
+              "provider": "UC Berkeley",
+              "kind": "course-video",
+              "access": "free",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "summary",
+                "depth"
+              ],
+              "entryPoints": "Lectures 4 y 5 (CSPs I y II: backtracking, filtrado, AC-3, MRV/LCV y estructura) junto con el CSP Demo.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "Cubre la teoría completa de CSP, propagación de arcos y heurísticas de ordenamiento con demostraciones visuales. Solo se enlaza."
+            },
+            {
+              "titulo": "Harvard CS50's Introduction to Artificial Intelligence with Python",
+              "url": "https://cs50.harvard.edu/ai/",
+              "provider": "Harvard University (Brian Yu y David J. Malan)",
+              "kind": "interactive",
+              "access": "free",
+              "license": {
+                "spdx": "CC BY-NC-SA 4.0",
+                "sourceUrl": "https://cs50.harvard.edu/ai/license/"
+              },
+              "roles": [
+                "summary",
+                "practice"
+              ],
+              "entryPoints": "Week 3 (Optimization: Constraint Satisfaction y Backtracking Search) y Project 3 (Crossword).",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "Explica CSP y consistencia de arcos con el proyecto Crossword, donde implementas AC-3, MRV y backtracking en Python."
+            },
+            {
+              "titulo": "MIT 6.034: Artificial Intelligence (OpenCourseWare, Fall 2010 — histórico)",
+              "url": "https://ocw.mit.edu/courses/6-034-artificial-intelligence-fall-2010/",
+              "provider": "MIT OpenCourseWare (Patrick Henry Winston)",
+              "kind": "course-video",
+              "access": "free",
+              "license": {
+                "spdx": "CC BY-NC-SA 4.0",
+                "sourceUrl": "https://ocw.mit.edu/courses/6-034-artificial-intelligence-fall-2010/"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Lectures 7 y 8 (Constraints: Interpreting Line Drawings; Search, Domain Reduction).",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "Curso histórico de 2010; sus clases sobre reducción de dominios siguen siendo una referencia clásica para ganar intuición en CSP."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-01-04-busqueda-adversaria-minimax",
+          "titulo": "Búsqueda adversaria: minimax y poda alfa-beta",
+          "minutosEstimados": 105,
+          "resumen": "Hasta aquí tu agente actuaba solo en un mundo quieto. En un juego de dos jugadores de suma cero —como gato, conecta 4 o ajedrez— existe un oponente que intenta minimizar exactamente lo que tú intentas maximizar. La **búsqueda adversaria** (adversarial search) sustituye el camino óptimo por una estrategia que responde a cualquier jugada rival.\n\nEl algoritmo base es **minimax**: construye el árbol de juego alternando nodos MAX (tu turno, eligen el mayor valor) y nodos MIN (el turno rival, eligen el menor). En las hojas terminales evalúas el resultado (ganar, empatar, perder) y propagas esos valores hacia arriba asumiendo que tu oponente juega de forma óptima. El problema es el tamaño del árbol: con un factor de ramificación `b` y profundidad `d`, minimax visita `b` elevado a `d` nodos.\n\nLa **poda alfa-beta** (alpha-beta pruning) calcula exactamente el mismo valor que minimax pero descarta subárboles enteros sin explorarlos. Mantiene dos cotas a lo largo de la ruta: `alpha` es lo mejor que MAX ya tiene asegurado y `beta` es lo mejor que MIN ya tiene asegurado. En cuanto una rama muestra que puede entregarle a un jugador algo peor que una alternativa ya garantizada, no hace falta seguir mirando esa rama.\n\n```python\ndef alphabeta(state, depth, alpha, beta, maximizing, eval_fn, actions, apply_move):\n    if depth == 0 or state.is_terminal():\n        return eval_fn(state)\n    if maximizing:\n        value = float(\"-inf\")\n        for move in actions(state):\n            value = max(value, alphabeta(apply_move(state, move), depth - 1, alpha, beta, False, eval_fn, actions, apply_move))\n            alpha = max(alpha, value)\n            if value >= beta:  # poda beta: MIN evitará esta rama\n                break\n        return value\n    value = float(\"inf\")\n    for move in actions(state):\n        value = min(value, alphabeta(apply_move(state, move), depth - 1, alpha, beta, True, eval_fn, actions, apply_move))\n        beta = min(beta, value)\n        if value <= alpha:  # poda alfa: MAX evitará esta rama\n            break\n    return value\n```\n\nEn juegos reales como ajedrez nadie llega hasta el final del árbol. Se corta a una profundidad fija y se aplica una **función de evaluación** heurística sobre el tablero intermedio. Con buen ordenamiento de jugadas, alfa-beta casi duplica la profundidad alcanzable en el mismo tiempo, y cuando el entorno no es un adversario perfecto sino azar (dados o un oponente ruidoso), los nodos MIN se reemplazan por nodos de azar que promedian: eso es **expectimax**.\n\nDos errores típicos: usar una función de evaluación ruidosa que sufre el «efecto horizonte» (posponer una pérdida inevitable más allá de la profundidad de corte) y olvidar que la poda depende fuertemente del orden en que pruebas las jugadas. Cuando el factor de ramificación es enorme y diseñar una buena evaluación manual se vuelve inviable —como en Go—, hace falta otra idea: MCTS.",
+          "ideasClave": [
+            "Minimax modela juegos de suma cero alternando nodos MAX y MIN bajo el supuesto de juego óptimo del oponente.",
+            "La poda alfa-beta devuelve el mismo resultado exacto que minimax descartando ramas que ninguno de los jugadores elegiría.",
+            "El ordenamiento de jugadas determina cuánto poda alfa-beta: con buen orden casi duplica la profundidad de búsqueda.",
+            "En juegos profundos se corta la búsqueda y se estima la posición con una función de evaluación, lo que introduce el efecto horizonte.",
+            "Cuando el oponente actúa con azar o de forma subóptima, expectimax reemplaza el mínimo por el valor esperado."
+          ],
+          "practica": {
+            "enunciado": "Implementa en Python un agente que juegue Conecta 4 (tablero de 6 por 7) o Gato 4 por 4 con profundidad limitada. Programa minimax puro y minimax con poda alfa-beta, más una función de evaluación heurística propia que puntúe líneas abiertas de dos y tres fichas y control del centro. Haz jugar una partida completa entre tu agente y una línea base aleatoria, y mide nodos visitados por jugada con y sin poda, además de probar ordenar primero las columnas centrales.\n\n**Criterios de logro**\n\n- El script ejecuta partidas completas sin errores y tu agente vence de forma consistente al jugador aleatorio.\n- A igual profundidad, minimax y alfa-beta eligen jugadas con el mismo valor minimax, pero alfa-beta visita menos de la mitad de los nodos.\n- Ordenar primero las columnas centrales reduce todavía más los nodos visitados y explicas en tres líneas por qué ocurre.",
+            "pasos": [
+              "Codifica el estado del tablero, jugadas legales, detección de victoria/empate y función de evaluación heurística.",
+              "Implementa minimax a profundidad fija (por ejemplo 4 o 5) contando los nodos visitados por turno.",
+              "Implementa poda alfa-beta y verifica en 5 posiciones que devuelve exactamente el mismo valor que minimax.",
+              "Agrega ordenamiento de jugadas desde el centro hacia los bordes y vuelve a medir nodos y tiempo por turno.",
+              "Corre un mini torneo contra un agente aleatorio y documenta un ejemplo de efecto horizonte observado."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "UC Berkeley CS188: Introduction to Artificial Intelligence",
+              "url": "https://inst.eecs.berkeley.edu/~cs188/",
+              "provider": "UC Berkeley",
+              "kind": "course-video",
+              "access": "free",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "summary",
+                "practice"
+              ],
+              "entryPoints": "Lectures 6 y 7 (Game Trees I y II: minimax, poda alfa-beta y expectimax) y Project 2 (Multi-Agent Pac-Man).",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "Explica árboles de juego, alfa-beta y expectimax con un proyecto práctico donde programas agentes adversarios en Pac-Man. Solo se enlaza."
+            },
+            {
+              "titulo": "Stanford CS221: Artificial Intelligence: Principles and Techniques",
+              "url": "https://cs221.stanford.edu/",
+              "provider": "Stanford University (Percy Liang)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Lectures Games I y Games II, junto con HW5 (Pacman) sobre evaluación y poda en árboles de juego.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "Formaliza juegos deterministas y estocásticos, expectimax, poda y aprendizaje de funciones de evaluación. Solo se enlaza."
+            },
+            {
+              "titulo": "Harvard CS50's Introduction to Artificial Intelligence with Python",
+              "url": "https://cs50.harvard.edu/ai/",
+              "provider": "Harvard University (Brian Yu y David J. Malan)",
+              "kind": "interactive",
+              "access": "free",
+              "license": {
+                "spdx": "CC BY-NC-SA 4.0",
+                "sourceUrl": "https://cs50.harvard.edu/ai/license/"
+              },
+              "roles": [
+                "practice"
+              ],
+              "entryPoints": "Week 0 (Search: Minimax y Alpha-Beta Pruning) y Project 0 (Tic-Tac-Toe).",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "Proyecto guiado en Python para construir un jugador óptimo de Tic-Tac-Toe con minimax y verificarlo."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-01-05-mcts-juegos-modernos",
+          "titulo": "Monte Carlo Tree Search (MCTS) y juegos modernos",
+          "minutosEstimados": 120,
+          "resumen": "En ajedrez el factor de ramificación ronda 35 y las funciones de evaluación manuales funcionaron durante décadas. En Go hay cientos de jugadas legales por turno y evaluar una posición intermedia a mano es casi imposible. **Monte Carlo Tree Search (MCTS)** rompió ese techo con una idea distinta: en lugar de recorrer el árbol de forma simétrica hasta cierta profundidad, construye un árbol asimétrico dedicando el cómputo a las ramas más prometedoras mediante simulaciones.\n\nCada iteración de MCTS repite exactamente cuatro fases:\n\n1. **Selección:** bajas desde la raíz eligiendo en cada nodo el hijo que maximiza un criterio que equilibra explotación y exploración, normalmente **UCB1** (o UCT): valor medio estimado más una bonificación que crece cuando el padre se visitó mucho y el hijo poco.\n2. **Expansión:** al llegar a un nodo con acciones aún no probadas, añades uno o más hijos nuevos al árbol.\n3. **Simulación (rollout):** desde ese nodo nuevo juegas una partida rápida hasta el final (al azar o con una política ligera) para obtener un resultado.\n4. **Retropropagación:** actualizas visitas y victorias acumuladas desde el nodo expandido hasta la raíz.\n\n```python\nimport math\n\ndef ucb1(child, parent_visits, c=1.414):\n    if child.visits == 0:\n        return float(\"inf\")\n    exploit = child.wins / child.visits\n    explore = c * math.sqrt(math.log(parent_visits) / child.visits)\n    return exploit + explore\n```\n\nMCTS tiene tres virtudes que lo volvieron clave fuera de los tableros clásicos: es **anytime** (puedes pararlo en cualquier milisegundo y ya tiene una buena jugada), no exige función de evaluación escrita a mano y concentra simulaciones donde realmente importa. Su punto débil son las trampas tácticas estrechas: si ganar depende de una sola secuencia forzada, las simulaciones aleatorias pueden pasarla por alto durante miles de iteraciones.\n\nEl salto histórico llegó con **AlphaGo** y **AlphaZero** (DeepMind, 2016–2017): reemplazaron los rollouts aleatorios por dos cabezas de una red neuronal entrenada por autojuego. Una red de **política** prioriza qué jugadas explorar primero (PUCT) y una red de **valor** estima quién ganará desde una posición sin simular hasta el final. Esa misma familia —combinar búsqueda en árbol con modelos aprendidos— reaparece años después en planificación de agentes y búsqueda en tiempo de inferencia con LLMs.",
+          "ideasClave": [
+            "MCTS construye un árbol asimétrico mediante cuatro fases repetidas: selección, expansión, simulación y retropropagación.",
+            "UCB1/UCT equilibra explotar ramas con alta tasa de victoria y explorar ramas poco visitadas.",
+            "A diferencia de alfa-beta, MCTS es anytime y no necesita una función de evaluación manual para arrancar.",
+            "Sus simulaciones aleatorias pueden perder secuencias tácticas muy estrechas si el presupuesto de iteraciones es bajo.",
+            "AlphaZero unió MCTS con redes de política y valor entrenadas por autojuego, un patrón que hoy inspira búsqueda en tiempo de inferencia."
+          ],
+          "practica": {
+            "enunciado": "Implementa MCTS con UCB1 desde cero en Python sobre Conecta 4 (o el juego de tu práctica anterior) sin usar librerías de RL. Ejecuta un torneo de 20 partidas enfrentando tu agente MCTS con 200 y con 1000 simulaciones por turno contra el agente minimax de profundidad limitada del tema anterior y contra un jugador aleatorio. Registra tasa de victorias, tiempo medio por jugada y número de nodos creados en el árbol.\n\n**Criterios de logro**\n\n- El script completa las 20 partidas sin errores y muestra victorias, empates, derrotas y tiempo medio por jugada para cada configuración.\n- MCTS con 1000 simulaciones supera claramente al de 200 simulaciones y vence casi siempre al jugador aleatorio.\n- Escribes un párrafo comparando en qué tipo de posiciones brilló MCTS frente a minimax y qué ocurrió al cambiar la constante de exploración `c`.",
+            "pasos": [
+              "Define la clase de nodo del árbol guardando estado, jugada padre, hijos, visitas y puntuación acumulada.",
+              "Implementa la selección por UCB1, expansión de una acción no probada, rollout aleatorio y retropropagación cuidando el cambio de perspectiva entre turnos.",
+              "Conecta el bucle de MCTS con un presupuesto configurable de simulaciones por jugada.",
+              "Corre torneos de 20 partidas variando simulaciones (200 frente a 1000) y constante `c` (por ejemplo 0.5 frente a 1.4).",
+              "Compara resultados y tiempos contra tu minimax del tema anterior y redacta tus conclusiones."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Stanford CS234: Reinforcement Learning",
+              "url": "https://web.stanford.edu/class/cs234/",
+              "provider": "Stanford University (Emma Brunskill)",
+              "kind": "course-video",
+              "access": "free",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "summary",
+                "depth"
+              ],
+              "entryPoints": "Materiales sobre bandits (UCB) y Monte Carlo Tree Search en la sección de materials del curso.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "Conecta los algoritmos de exploración tipo UCB con MCTS y su papel dentro de la toma de decisiones secuencial. Solo se enlaza."
+            },
+            {
+              "titulo": "Curso de RL de David Silver (UCL / DeepMind)",
+              "url": "https://www.davidsilver.uk/teaching/",
+              "provider": "David Silver (DeepMind / UCL)",
+              "kind": "course-video",
+              "access": "free",
+              "license": {
+                "spdx": "CC BY-NC 4.0"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Lecture 8 (Integrating Learning and Planning, que cubre MCTS) y Lecture 10 (Case Study: RL in Classic Games).",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "Explicación directa de MCTS y de cómo la búsqueda en árbol se integra con aprendizaje en juegos clásicos, por el investigador líder de AlphaGo."
+            },
+            {
+              "titulo": "Reinforcement Learning: An Introduction (Sutton y Barto, 2.ª edición)",
+              "url": "http://incompleteideas.net/book/the-book-2nd.html",
+              "provider": "Richard S. Sutton y Andrew G. Barto (MIT Press)",
+              "kind": "open-book",
+              "access": "paid",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Capítulo 8 (Planning and Learning with Tabular Methods), sección 8.11 (Monte Carlo Tree Search).",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "Sitúa MCTS como planificación en tiempo de decisión y tiende el puente hacia el módulo de aprendizaje por refuerzo; PDF en la página del autor. Solo se enlaza."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "modulo-iacl-02-conocimiento-e-incertidumbre",
+      "nombre": "Conocimiento e incertidumbre",
+      "descripcion": "Representas conocimiento con lógica, razonas con incertidumbre mediante redes bayesianas y modelos de Markov (HMM), eliges acciones por utilidad esperada y conectas estas bases clásicas con los agentes basados en LLMs.",
+      "temas": [
+        {
+          "id": "tema-iacl-02-01-conocimiento-y-logica",
+          "titulo": "Representación del conocimiento y lógica proposicional y de primer orden",
+          "minutosEstimados": 105,
+          "resumen": "Un agente basado en conocimiento no solo busca caminos: guarda hechos explícitos sobre el mundo en una **base de conocimiento** (knowledge base, KB) y deduce hechos nuevos aplicando reglas de **inferencia**. La relación central es la **implicación lógica** (entailment): decimos que la KB implica una consulta `alpha` si en todo mundo posible donde la KB es verdadera, `alpha` también lo es.\n\nEl primer peldaño es la **lógica proposicional**. Sus átomos son proposiciones verdaderas o falsas (`llueve`, `piso_mojado`) combinadas con conectivos (`no`, `y`, `o`, `implica`). ¿Cómo decide un programa si `KB` implica `alpha`? Hay tres vías clásicas:\n\n- **Verificación de modelos (model checking):** recorre todas las asignaciones de verdad posibles; es simple de implementar, pero cuesta 2 elevado a `n` con `n` variables.\n- **Resolución por refutación:** convierte la KB y la negación de la consulta a **forma normal conjuntiva (CNF)** y busca derivar la cláusula vacía (contradicción). Es la base de los solvers SAT modernos (como DPLL y CDCL), capaces de resolver millones de cláusulas en segundos.\n- **Encadenamiento hacia adelante y atrás:** cuando las reglas son **cláusulas de Horn** (del tipo `A y B implican C`), la inferencia corre en tiempo lineal y se parece mucho a un motor de reglas de negocio o a una consulta en Prolog.\n\n```python\ndef entails_model_check(kb_fn, query_fn, symbols, model=None):\n    model = {} if model is None else model\n    if not symbols:\n        # Si el modelo satisface la KB, debe satisfacer la consulta\n        return (not kb_fn(model)) or query_fn(model)\n    first, rest = symbols[0], symbols[1:]\n    return (\n        entails_model_check(kb_fn, query_fn, rest, {**model, first: True})\n        and entails_model_check(kb_fn, query_fn, rest, {**model, first: False})\n    )\n```\n\nLa lógica proposicional se queda corta en cuanto quieres hablar de objetos y relaciones generales: en lugar de escribir una regla por cada empleado o cada casilla del tablero, necesitas **lógica de primer orden** (first-order logic, FOL). FOL añade predicados (`EsAdmin(x)`), funciones y cuantificadores (`para todo`, `existe`), multiplicando la expresividad a costa de hacer la inferencia mucho más difícil (en general, semidecidible).\n\nDos límites explican por qué la IA simbólica pura no bastó para el mundo real: la **fragilidad ante el ruido** (una sola contradicción en lógica clásica permite deducir cualquier cosa) y el **cuello de botella de adquisición del conocimiento** (escribir a mano miles de reglas con excepciones es carísimo). Sin embargo, hoy la lógica vive muy activa en verificación de software, control de permisos y motores de reglas que validan las salidas de los LLMs. El siguiente paso para manejar excepciones y ruido es cambiar verdad binaria por probabilidad.",
+          "ideasClave": [
+            "La implicación lógica (entailment) exige que la consulta sea verdadera en todo modelo donde la base de conocimiento es verdadera.",
+            "En lógica proposicional, model checking es exponencial; resolución sobre CNF y cláusulas de Horn permiten inferencia mucho más eficiente.",
+            "La lógica de primer orden introduce objetos, predicados y cuantificadores para expresar reglas generales sin enumerar cada caso.",
+            "Una contradicción en lógica clásica destruye la base de conocimiento y las excepciones del mundo real son difíciles de codificar como reglas absolutas.",
+            "El razonamiento simbólico sigue vigente en solvers SAT/SMT, motores de políticas y verificadores formales."
+          ],
+          "practica": {
+            "enunciado": "Construye en Python puro un motor mínimo de inferencia proposicional con dos algoritmos: verificación de modelos por tabla de verdad y encadenamiento hacia adelante sobre cláusulas de Horn. Úsalo para resolver dos acertijos lógicos (estilo caballeros y bribones de CS50 AI) y un sistema pequeño de diagnóstico o permisos de acceso con al menos 8 reglas encadenadas. El script debe imprimir qué afirmaciones se deducen con certeza y cuáles quedan indeterminadas.\n\n**Criterios de logro**\n\n- El script corre sin librerías externas y resuelve ambos acertijos distinguiendo hechos implicados, refutados e indeterminados.\n- Verificas con un caso de prueba que agregar dos hechos contradictorios hace que el motor de model checking considere cualquier consulta implicada.\n- Explicas en un párrafo qué ventaja tuvo el encadenamiento sobre model checking al escalar a 12 o más símbolos.",
+            "pasos": [
+              "Define una representación simple de fórmulas proposicionales evaluables sobre un diccionario de asignaciones.",
+              "Implementa la función recursiva de model checking y pruébala con reglas básicas como modus ponens.",
+              "Codifica dos acertijos lógicos en la base de conocimiento y consulta cada símbolo y su negación.",
+              "Implementa encadenamiento hacia adelante para reglas de Horn sobre un caso de permisos o diagnóstico con 8 reglas.",
+              "Ejecuta la prueba de contradicción, compara tiempos con 12 símbolos y escribe tus conclusiones."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Harvard CS50's Introduction to Artificial Intelligence with Python",
+              "url": "https://cs50.harvard.edu/ai/",
+              "provider": "Harvard University (Brian Yu y David J. Malan)",
+              "kind": "interactive",
+              "access": "free",
+              "license": {
+                "spdx": "CC BY-NC-SA 4.0",
+                "sourceUrl": "https://cs50.harvard.edu/ai/license/"
+              },
+              "roles": [
+                "summary",
+                "practice"
+              ],
+              "entryPoints": "Week 1 (Knowledge: Propositional Logic, Model Checking, Resolution, First Order Logic) y Project 1 (Knights y Minesweeper).",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "Introduce representación del conocimiento, model checking y resolución en Python con dos proyectos prácticos clásicos."
+            },
+            {
+              "titulo": "Stanford CS221: Artificial Intelligence: Principles and Techniques",
+              "url": "https://cs221.stanford.edu/",
+              "provider": "Stanford University (Percy Liang)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Lectures Logic I y Logic II, junto con HW7 (Logic) sobre sintaxis, semántica, modus ponens y resolución en FOL.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "Tratamiento formal de lógica proposicional y de primer orden con diapositivas y código en GitHub. Solo se enlaza."
+            },
+            {
+              "titulo": "MIT 6.034: Artificial Intelligence (OpenCourseWare, Fall 2010 — histórico)",
+              "url": "https://ocw.mit.edu/courses/6-034-artificial-intelligence-fall-2010/",
+              "provider": "MIT OpenCourseWare (Patrick Henry Winston)",
+              "kind": "course-video",
+              "access": "free",
+              "license": {
+                "spdx": "CC BY-NC-SA 4.0",
+                "sourceUrl": "https://ocw.mit.edu/courses/6-034-artificial-intelligence-fall-2010/"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Lectures 2 y 3 (Reasoning: Goal Trees and Problem Solving; Rule-Based Expert Systems).",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "Curso histórico de 2010; muestra con claridad cómo funcionaban los sistemas expertos basados en reglas y árboles de metas."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-02-02-redes-bayesianas-e-inferencia",
+          "titulo": "Probabilidad e inferencia en redes bayesianas",
+          "minutosEstimados": 120,
+          "resumen": "El mundo real rara vez ofrece certezas: los sensores tienen ruido, las pruebas médicas dan falsos positivos y las observaciones llegan incompletas. Para razonar sin romperse ante la ambigüedad, la IA clásica sustituye verdadero o falso por **probabilidades** y usa la **regla de Bayes** para actualizar creencias a la luz de nueva evidencia.\n\nEl obstáculo inmediato es la escala. Representar la distribución conjunta completa de `n` variables binarias exige una tabla de 2 elevado a `n` entradas: con 30 variables ya supera los mil millones de números. Las **redes bayesianas** (Bayesian networks) resuelven esa explosión aprovechando la **independencia condicional**: en un grafo acíclico dirigido (DAG), cada nodo representa una variable aleatoria y las flechas capturan dependencias directas. Gracias a esa estructura, la probabilidad conjunta se factoriza como el producto de tablas locales pequeñas: la probabilidad de cada variable dados únicamente sus padres.\n\nCon el grafo armado puedes responder consultas de **inferencia probabilística**: dada cierta evidencia observada (por ejemplo, «sonó la alarma y llamó un vecino»), ¿cuál es la probabilidad posterior de una causa oculta («hubo un robo»)?\n\n- **Inferencia exacta:** la enumeración suma sobre todas las variables ocultas; **eliminación de variables** (variable elimination) factoriza y agrupa esos productos para evitar repetir cálculos. Aun así, en grafos muy interconectados la inferencia exacta es NP-difícil.\n- **Inferencia aproximada por muestreo:** cuando el grafo crece, estimas las probabilidades simulando miles de mundos. El muestreo por rechazo descarta las muestras que no coinciden con la evidencia; **ponderación de verosimilitud** (likelihood weighting) fija la evidencia y pondera cada muestra por su probabilidad; y **muestreo de Gibbs (MCMC)** camina por el espacio re-muestreando una variable por vez dada su vecindad.\n\nUn detalle sutil que confunde a cualquiera la primera vez es el efecto **explicar por otra causa** (explaining away) en estructuras tipo colisionador (`A -> C <- B`). Aunque `A` y `B` sean independientes en principio, en cuanto observas su efecto común `C`, dejan de serlo: si sabes que el césped está mojado y descubres que llovió, baja la probabilidad de que se haya encendido el aspersor. Saber leer esas dependencias en el grafo (**d-separación**) evita errores graves tanto en diagnóstico probabilístico como en inferencia causal.",
+          "ideasClave": [
+            "Una red bayesiana factoriza una distribución conjunta enorme en tablas condicionales locales usando un grafo acíclico dirigido.",
+            "Cada variable es condicionalmente independiente de sus no descendientes dados sus padres en el grafo.",
+            "La eliminación de variables acelera la inferencia exacta evitando sumar repetidamente los mismos factores.",
+            "Cuando la inferencia exacta es intratable, métodos de muestreo como ponderación de verosimilitud y Gibbs (MCMC) aproximan las posteriores.",
+            "Observar un efecto común (colisionador) conecta causas antes independientes: es el fenómeno de explaining away."
+          ],
+          "practica": {
+            "enunciado": "Implementa en Python (sin librerías de modelos gráficos) una red bayesiana clásica de 5 nodos (por ejemplo, Robo, Terremoto, Alarma, LlamadaJuan y LlamadaMaria) con sus tablas de probabilidad condicional. Programa inferencia exacta por enumeración y compárala contra dos métodos aproximados: muestreo por rechazo y ponderación de verosimilitud con 1000, 10000 y 50000 muestras. Evalúa al menos 3 consultas, incluyendo una con evidencia poco probable y una que demuestre explaining away.\n\n**Criterios de logro**\n\n- El script imprime para las 3 consultas la probabilidad exacta y las estimaciones aproximadas junto con su error absoluto.\n- En la consulta con evidencia rara, el muestreo por rechazo descarta casi todas las muestras y muestra mucha más varianza que la ponderación de verosimilitud.\n- Demuestras numéricamente explaining away (por ejemplo, cómo baja la probabilidad de Robo al saber que hubo Terremoto dado que sonó Alarma).",
+            "pasos": [
+              "Codifica el grafo y las tablas condicionales de los 5 nodos verificando que las probabilidades sumen 1.",
+              "Implementa la función de probabilidad conjunta y la inferencia exacta por enumeración con normalización.",
+              "Programa muestreo por rechazo contando cuántas muestras fueron aceptadas frente al total generado.",
+              "Programa ponderación de verosimilitud fijando los nodos de evidencia y acumulando pesos.",
+              "Corre las 3 consultas con tres tamaños de muestra, compara errores contra el valor exacto y explica explaining away."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "UC Berkeley CS188: Introduction to Artificial Intelligence",
+              "url": "https://inst.eecs.berkeley.edu/~cs188/",
+              "provider": "UC Berkeley",
+              "kind": "course-video",
+              "access": "free",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "summary",
+                "practice"
+              ],
+              "entryPoints": "Lectures 12 a 16 (Probability; Bayes Nets: Representation, Independence, Inference y Sampling) y Project 4 (Ghostbusters).",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "Recorrido completo por redes bayesianas, d-separación, eliminación de variables y muestreo con práctica en Ghostbusters. Solo se enlaza."
+            },
+            {
+              "titulo": "Stanford CS221: Artificial Intelligence: Principles and Techniques",
+              "url": "https://cs221.stanford.edu/",
+              "provider": "Stanford University (Percy Liang)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Lectures Bayesian Networks I, II y III, y HW6 (Bayesian) sobre inferencia exacta y por muestreo.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "Presenta redes bayesianas, inferencia probabilística y aprendizaje de parámetros con diapositivas y ejercicios de código. Solo se enlaza."
+            },
+            {
+              "titulo": "Harvard CS50's Introduction to Artificial Intelligence with Python",
+              "url": "https://cs50.harvard.edu/ai/",
+              "provider": "Harvard University (Brian Yu y David J. Malan)",
+              "kind": "interactive",
+              "access": "free",
+              "license": {
+                "spdx": "CC BY-NC-SA 4.0",
+                "sourceUrl": "https://cs50.harvard.edu/ai/license/"
+              },
+              "roles": [
+                "practice"
+              ],
+              "entryPoints": "Week 2 (Uncertainty: Bayes' Rule, Bayesian Networks y Sampling) y Project 2 (Heredity).",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "Proyecto concreto en Python (Heredity) donde calculas probabilidades conjuntas y posteriores en una red bayesiana genética."
+            },
+            {
+              "titulo": "Seeing Theory (Viendo la Teoría)",
+              "url": "https://seeing-theory.brown.edu/es.html",
+              "provider": "Brown University",
+              "kind": "interactive",
+              "access": "free",
+              "license": {
+                "spdx": "Apache 2.0",
+                "sourceUrl": "https://github.com/seeingtheory/Seeing-Theory/blob/master/LICENSE"
+              },
+              "roles": [
+                "summary"
+              ],
+              "entryPoints": "Capítulo 2 (Probabilidad Compuesta: Probabilidad Condicional) y Capítulo 5 (Inferencia Bayesiana: Teorema de Bayes, A Priori y A Posteriori).",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "es",
+              "descripcion": "Visualizaciones interactivas en español para afianzar probabilidad condicional y actualización bayesiana antes de grafos grandes."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-02-03-modelos-de-markov-y-hmm",
+          "titulo": "Modelos de Markov y modelos ocultos de Markov (HMM)",
+          "minutosEstimados": 105,
+          "resumen": "Las redes bayesianas del tema anterior modelan una foto fija. Muchos problemas reales evolucionan en el tiempo: rastrear un robot con sensores ruidosos, reconocer voz, etiquetar texto o seguir el estado de una máquina industrial. Los **modelos de Markov** añaden la dimensión temporal asumiendo una simplificación poderosa: el futuro depende solo del presente y no de toda la historia pasada (**propiedad de Markov** de primer orden).\n\nEn una **cadena de Markov**, el estado es visible y una **matriz de transición** dice con qué probabilidad pasas de un estado a otro en cada paso. Al multiplicar repetidamente tu distribución inicial por esa matriz, muchas cadenas convergen a una **distribución estacionaria** (el principio matemático detrás de PageRank).\n\nEn la práctica, casi nunca observas el estado real directamente: solo ves pistas ruidosas. Un **modelo oculto de Markov** (Hidden Markov Model, HMM) separa la película en dos capas: una secuencia de **estados ocultos** `X_t` que evolucionan con un modelo de transición `P(X_t | X_{t-1})`, y una secuencia de **observaciones** `E_t` generadas por un modelo de emisión `P(E_t | X_t)`. Un robot no ve sus coordenadas exactas; lee distancias con error. Un médico no ve directamente el estado interno de un paciente; observa síntomas.\n\nSobre un HMM se resuelven tres tareas clásicas con programación dinámica:\n\n- **Filtrado (algoritmo forward):** calcula tu creencia actual `P(X_t | e_1..e_t)` alternando dos pasos: proyectar la creencia un paso hacia adelante usando la transición (la incertidumbre crece) y ponderar por la verosimilitud de la nueva observación (la evidencia afila la creencia).\n- **Decodificación (algoritmo de Viterbi):** encuentra la secuencia completa de estados ocultos más probable que explica todas las observaciones.\n- **Suavizado:** revisa estados pasados usando evidencia que llegó después.\n\n```python\ndef forward_step(belief, trans, emit, obs):\n    # 1. Paso de transición: predecir el nuevo estado oculto\n    predicted = {\n        s_next: sum(belief[s] * trans[s][s_next] for s in belief)\n        for s_next in belief\n    }\n    # 2. Paso de observación: ponderar por emisión y normalizar\n    updated = {s: predicted[s] * emit[s][obs] for s in predicted}\n    total = sum(updated.values())\n    return {s: v / total for s, v in updated.items()}\n```\n\nDos detalles de ingeniería importan mucho al implementarlo: multiplicar muchas probabilidades pequeñas provoca subdesbordamiento numérico (underflow), así que en Viterbi y en secuencias largas se trabaja con **log-probabilidades**; y cuando el espacio de estados es gigante o continuo, el filtrado exacto se sustituye por **filtrado de partículas** (particle filtering), que mantiene una nube de hipótesis simuladas y re-muestrea las que mejor explican cada sensor. Este paso —estados que evolucionan con transiciones probabilísticas— deja la mesa servida para añadir acciones y recompensas en los MDPs del módulo siguiente.",
+          "ideasClave": [
+            "Una cadena de Markov modela secuencias donde el siguiente estado depende solo del actual, definido por una matriz de transición.",
+            "Un HMM separa estados ocultos (que evolucionan por transición) de observaciones ruidosas (generadas por emisión).",
+            "El filtrado (algoritmo forward) actualiza la creencia en línea alternando predicción por transición y corrección por observación.",
+            "Viterbi halla la trayectoria oculta más probable y en secuencias largas exige sumar log-probabilidades para evitar underflow.",
+            "Cuando hay demasiados estados o variables continuas, el filtrado de partículas aproxima la distribución con muestras re-ponderadas."
+          ],
+          "practica": {
+            "enunciado": "Implementa en Python un HMM para rastrear un objeto oculto en un pasillo de 10 casillas. En cada paso el objeto avanza, retrocede o se queda quieto con probabilidades conocidas, y un sensor ruidoso reporta la casilla real con 0.7 o una vecina con 0.15 cada una. Simula 25 pasos, aplica el algoritmo forward para la creencia en línea y Viterbi en log-probabilidades para reconstruir la ruta más probable.\n\n**Criterios de logro**\n\n- El script muestra por paso la posición real, la lectura del sensor, el estado más probable de forward y la ruta de Viterbi.\n- La creencia de forward suma 1.0 en cada paso y se concentra cerca de la posición real.\n- Viterbi acierta más que el sensor crudo y explicas en tres líneas por qué usar log-probabilidades evita underflow.",
+            "pasos": [
+              "Define los 10 estados, la matriz de transición en los bordes e interior, y la matriz de emisión del sensor.",
+              "Genera una trayectoria oculta sintética de 25 pasos junto con sus lecturas ruidosas usando semilla fija.",
+              "Implementa el algoritmo forward paso a paso guardando el historial de creencias.",
+              "Implementa el algoritmo de Viterbi sumando log-probabilidades y reconstruyendo la ruta con punteros hacia atrás.",
+              "Compara el acierto del sensor crudo, de forward y de Viterbi, y grafica o imprime la evolución de la creencia."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "UC Berkeley CS188: Introduction to Artificial Intelligence",
+              "url": "https://inst.eecs.berkeley.edu/~cs188/",
+              "provider": "UC Berkeley",
+              "kind": "course-video",
+              "access": "free",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "summary",
+                "practice"
+              ],
+              "entryPoints": "Lectures 18 y 19 (HMMs y Particle Filtering) y Project 4 (Ghostbusters: rastrear fantasmas invisibles con sensores ruidosos).",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "Explica el algoritmo forward y el filtrado de partículas con un proyecto clásico donde rastreas fantasmas ocultos en Pac-Man. Solo se enlaza."
+            },
+            {
+              "titulo": "Harvard CS50's Introduction to Artificial Intelligence with Python",
+              "url": "https://cs50.harvard.edu/ai/",
+              "provider": "Harvard University (Brian Yu y David J. Malan)",
+              "kind": "interactive",
+              "access": "free",
+              "license": {
+                "spdx": "CC BY-NC-SA 4.0",
+                "sourceUrl": "https://cs50.harvard.edu/ai/license/"
+              },
+              "roles": [
+                "summary",
+                "practice"
+              ],
+              "entryPoints": "Week 2 (Uncertainty: Markov Models y Hidden Markov Models) y Project 2 (PageRank).",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "Introduce cadenas de Markov y HMMs en Python, con el proyecto PageRank para ver convergencia a la distribución estacionaria."
+            },
+            {
+              "titulo": "Stanford CS221: Artificial Intelligence: Principles and Techniques",
+              "url": "https://cs221.stanford.edu/",
+              "provider": "Stanford University (Percy Liang)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Lectures Bayesian Networks II y III (HMMs, algoritmo forward-backward y filtrado de partículas).",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "Conecta los HMMs con grafos de factores, inferencia temporal exacta y filtrado de partículas. Solo se enlaza."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-02-04-decisiones-bajo-incertidumbre",
+          "titulo": "Toma de decisiones bajo incertidumbre y utilidad esperada",
+          "minutosEstimados": 90,
+          "resumen": "Estimar probabilidades no basta: un agente tiene que **actuar**, y distintas equivocaciones cuestan cosas muy distintas. No pesa lo mismo marcar un correo legítimo como spam que dejar pasar un fraude, ni llevar paraguas cuando no llueve que empaparte en camino a una entrevista. La **teoría de la decisión** une probabilidad con preferencias mediante una **función de utilidad** `U(s)` que asigna un número a cada resultado posible.\n\nEl principio rector es **maximizar la utilidad esperada** (maximum expected utility, MEU): para cada acción candidata `a`, ponderas la utilidad de cada desenlace por su probabilidad condicionada a la evidencia actual y eliges la acción cuyo promedio ponderado sea mayor. Este criterio tiene una base axiomática sólida: si tus preferencias son coherentes (transitivas y consistentes frente a loterías), existe una función de utilidad cuya esperanza ordena tus decisiones.\n\nUn matiz clave que suelen olvidar los ingenieros: **utilidad y dinero no son lo mismo**. La mayoría de las personas y sistemas tienen aversión al riesgo: perder cien mil dólares duele mucho más de lo que alegra ganar cien mil extra, lo que corresponde a una curva de utilidad cóncava. Por eso los seguros existen y por eso optimizar solo el valor monetario promedio puede llevar a decisiones catastróficas en el peor caso.\n\nLas **redes de decisión** (o diagramas de influencia) extienden las redes bayesianas agregando dos tipos de nodos: nodos de **decisión** (rectángulos bajo tu control) y nodos de **utilidad** (rombos que dependen del estado y de la acción). Evaluar una red de decisión consiste en fijar cada acción posible, hacer inferencia probabilística sobre los estados inciertos y elegir la de mayor utilidad esperada.\n\nDe aquí nace un concepto sorprendentemente práctico: el **valor de la información perfecta (VPI)**. Antes de pagar por un estudio, una prueba médica o una llamada extra a una herramienta costosa, preguntas cuánto sube tu máxima utilidad esperada si conocieras esa variable antes de decidir. Dos propiedades universales del VPI guían el diseño de sistemas inteligentes: la información nunca tiene valor negativo (en el peor caso la ignoras y actúas igual) y solo vale algo si puede cambiar la acción que elegirías. Si tu decisión ya es la misma pase lo que pase con el dato nuevo, pagar por observarlo es desperdiciar recursos.\n\nEste tema trata decisiones de un solo paso; en cuanto las decisiones se encadenan y la acción de hoy cambia los estados de mañana, la red de decisión se convierte en un MDP, el corazón del módulo 3.",
+          "ideasClave": [
+            "La teoría de la decisión combina creencias (probabilidades) y preferencias (utilidades) para elegir acciones bajo incertidumbre.",
+            "Maximizar la utilidad esperada (MEU) pondera cada desenlace por su probabilidad dada la evidencia disponible.",
+            "La utilidad no equivale al valor monetario lineal: su curvatura modela aversión o propensión al riesgo.",
+            "Las redes de decisión extienden redes bayesianas con nodos de acción y utilidad para calcular políticas óptimas de un paso.",
+            "El valor de la información perfecta (VPI) es siempre mayor o igual a cero y solo es positivo si el dato puede cambiar tu decisión."
+          ],
+          "practica": {
+            "enunciado": "Modela en Python una red de decisión de al menos 4 nodos (por ejemplo, perforar un terreno con prueba sísmica opcional, o desplegar un modelo tras una prueba A/B costosa). Calcula la utilidad esperada de cada acción sin observación adicional, con observación y el valor de la información perfecta (VPI). Luego aplica una utilidad cóncava (raíz cuadrada o logaritmo) para modelar aversión al riesgo y observa si cambia la acción óptima.\n\n**Criterios de logro**\n\n- El script imprime la utilidad esperada de cada acción, la acción óptima sin prueba, la acción óptima condicional y el VPI numérico.\n- Compruebas con un caso de prueba que VPI es mayor o igual a 0 y cae a 0 cuando una acción domina siempre.\n- Explicas en un párrafo qué cambió con aversión al riesgo y cuál es el precio máximo razonable por la prueba.",
+            "pasos": [
+              "Define el escenario: estados ocultos con sus probabilidades previas, acciones posibles, matriz de utilidades y señal informativa.",
+              "Calcula la acción óptima y la utilidad esperada máxima sin información adicional.",
+              "Implementa la actualización bayesiana dada cada posible lectura de la prueba y calcula la utilidad esperada posterior.",
+              "Calcula el VPI como la diferencia entre utilidad esperada con información y sin ella, y verifica el caso donde VPI vale 0.",
+              "Repite el cálculo con una transformación cóncava de utilidad (aversión al riesgo) y escribe tu análisis."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "UC Berkeley CS188: Introduction to Artificial Intelligence",
+              "url": "https://inst.eecs.berkeley.edu/~cs188/",
+              "provider": "UC Berkeley",
+              "kind": "course-video",
+              "access": "free",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "summary",
+                "depth"
+              ],
+              "entryPoints": "Lecture 17 (Decision Networks and VPI) y Discussion 8 (VPI and HMMs) en el sitio del curso.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "Explica utilidad esperada máxima, redes de decisión y valor de la información perfecta con ejemplos numéricos claros. Solo se enlaza."
+            },
+            {
+              "titulo": "Seeing Theory (Viendo la Teoría)",
+              "url": "https://seeing-theory.brown.edu/es.html",
+              "provider": "Brown University",
+              "kind": "interactive",
+              "access": "free",
+              "license": {
+                "spdx": "Apache 2.0",
+                "sourceUrl": "https://github.com/seeingtheory/Seeing-Theory/blob/master/LICENSE"
+              },
+              "roles": [
+                "summary"
+              ],
+              "entryPoints": "Capítulo 1 (Probabilidad Básica: Valor Esperado y Varianza) y Capítulo 5 (Inferencia Bayesiana).",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "es",
+              "descripcion": "Recurso interactivo en español para consolidar intuición sobre valor esperado, dispersión del riesgo y actualización bayesiana."
+            },
+            {
+              "titulo": "MIT 6.034: Artificial Intelligence (OpenCourseWare, Fall 2010 — histórico)",
+              "url": "https://ocw.mit.edu/courses/6-034-artificial-intelligence-fall-2010/",
+              "provider": "MIT OpenCourseWare (Patrick Henry Winston)",
+              "kind": "course-video",
+              "access": "free",
+              "license": {
+                "spdx": "CC BY-NC-SA 4.0",
+                "sourceUrl": "https://ocw.mit.edu/courses/6-034-artificial-intelligence-fall-2010/"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Lectures 21 y 22 (Probabilistic Inference I y II).",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "Curso histórico de 2010; sirve como contrapunto conceptual de la inferencia probabilística clásica antes de pasar a MDPs."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-02-05-puente-ia-clasica-agentes-llm",
+          "titulo": "El puente entre la IA clásica y los agentes con LLMs",
+          "minutosEstimados": 90,
+          "resumen": "Si vienes de trabajar con LLMs puede parecer que la IA clásica —búsqueda, CSP, lógica, incertidumbre— quedó obsoleta. Ocurre exactamente lo contrario: **los agentes modernos con LLMs están redescubriendo y combinando casi todas las piezas de la IA clásica**, solo que sustituyendo reglas rígidas por un modelo probabilístico de lenguaje que propone acciones y heurísticas en lenguaje natural.\n\nMira las correspondencias directas entre lo que aprendiste en estos dos módulos y los sistemas con LLMs a fines de 2026:\n\n- **Ciclo percepción-razonamiento-acción (ReAct):** es la arquitectura clásica de agente reactivo/deliberativo, donde el LLM elige herramientas (acciones), lee sus salidas (observaciones) y actualiza su contexto (estado interno).\n- **Búsqueda en árboles sobre pensamientos (Tree of Thoughts y búsqueda en tiempo de inferencia):** en vez de aceptar la primera cadena de texto generada, el sistema ramifica varios pasos candidatos, puntúa cada rama con un verificador o modelo de valor (heurística) y aplica BFS, beam search o MCTS para elegir la mejor trayectoria.\n- **Sistemas neuro-simbólicos y verificación externa:** los LLMs son brillantes traduciendo lenguaje ambiguo a propuestas, pero malos manteniendo consistencia lógica estricta o resolviendo restricciones combinatorias. Delegar el cálculo exacto a un intérprete de Python, un motor SQL, un solver CSP/SAT o una suite de pruebas aprovecha lo mejor de ambos mundos.\n- **Incertidumbre, costo y valor de la información:** decidir cuándo consultar una base de datos, pedir aclaración al usuario o hacer una búsqueda web costosa antes de responder es una instancia directa de VPI bajo presupuesto de latencia y tokens.\n\n```python\ndef hybrid_agent_step(state, propose_candidates, verify_tool, score_fn):\n    # El LLM propone candidatos; herramientas deterministas verifican y puntúan\n    candidates = propose_candidates(state, k=3)\n    valid = []\n    for cand in candidates:\n        ok, feedback = verify_tool(cand)\n        if ok:\n            valid.append((score_fn(cand, feedback), cand))\n    return max(valid, key=lambda item: item[0])[1] if valid else None\n```\n\nEl error más frecuente hoy en ingeniería de agentes es pedirle al LLM puro que haga tareas de satisfacción de restricciones, aritmética exacta o verificación de permisos mediante prompts largos, cuando una función determinista o un solver clásico lo garantiza en milisegundos y sin alucinaciones. La arquitectura robusta no elige entre IA clásica o aprendizaje profundo: usa el modelo neuronal para lidiar con la ambigüedad y las herramientas simbólicas y de búsqueda para garantizar corrección y planificación.\n\nCon las bases clásicas cerradas —estados, búsqueda, restricciones, lógica, incertidumbre y utilidad— estás listo para dar el salto al módulo 3: cómo un agente aprende a decidir secuencialmente por experiencia mediante aprendizaje por refuerzo.",
+          "ideasClave": [
+            "Los agentes con LLMs no reemplazan la IA clásica: combinan modelos neuronales con búsqueda, planificación, herramientas y verificación simbólica.",
+            "Patrones como Tree of Thoughts y el escalado en tiempo de inferencia aplican búsqueda heurística y MCTS sobre pasos generados por un LLM.",
+            "En sistemas neuro-simbólicos, el LLM traduce problemas ambiguos y los solvers o intérpretes deterministas garantizan corrección exacta.",
+            "Decidir si invocar una herramienta costosa o preguntar al usuario antes de actuar replica el principio de valor de la información (VPI).",
+            "Forzar a un LLM a resolver restricciones exactas solo con prompts es un antipatrón cuando un verificador o solver clásico lo hace mejor y más barato."
+          ],
+          "practica": {
+            "enunciado": "Programa en Python un mini agente neuro-simbólico local (simula el generador con una función estocástica o conecta un LLM gratuito si tienes clave) para planificar una agenda de 4 tareas con ventanas horarias y dependencias estrictas. Construye un bucle de búsqueda de profundidad limitada donde el generador propone planes candidatos y un verificador determinista valida restricciones y devuelve retroalimentación concreta al fallo.\n\n**Criterios de logro**\n\n- El script corre localmente sin llaves obligatorias y devuelve un plan que cumple el 100% de las restricciones.\n- Comparas la tasa de éxito en 30 corridas de un intento único frente al bucle con verificador y al menos 3 ramas.\n- Mapeas en media página qué parte corresponde a espacio de estados, heurística, CSP y valor de la información (VPI).",
+            "pasos": [
+              "Define un problema acotado de agenda (4 tareas, duraciones, ventanas horarias y dependencias) y su verificador determinista.",
+              "Crea un generador de propuestas candidato (simulado con ruido controlado o vía LLM) que a veces viole restricciones.",
+              "Implementa la línea base de un solo intento y mide en 30 corridas qué porcentaje de planes son válidos.",
+              "Implementa el bucle de búsqueda con retroalimentación del verificador (hasta 3 niveles o ramas) y vuelve a medir la tasa de éxito.",
+              "Escribe media página conectando tu implementación con búsqueda heurística, CSP, verificación simbólica y VPI."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Chip Huyen: artículo «Agents»",
+              "url": "https://huyenchip.com/2025/01/07/agents.html",
+              "provider": "Chip Huyen",
+              "kind": "docs",
+              "access": "free",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "summary"
+              ],
+              "entryPoints": "Secciones de tools, planning y modos de fallo de agentes, donde planificación clásica y uso de herramientas se unen a LLMs.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "Síntesis clara de arquitectura de agentes modernos (entorno, herramientas, planificación y evaluación) que conecta directo con la IA clásica. Solo se enlaza."
+            },
+            {
+              "titulo": "UC Berkeley: LLM Agents MOOC (CS294/194-196)",
+              "url": "https://llmagents-learning.org/sp25",
+              "provider": "UC Berkeley (Dawn Song)",
+              "kind": "course-video",
+              "access": "free-account",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Módulos de reasoning (inference-time scaling) y de planificación/uso de herramientas en la edición vigente.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "Explora búsqueda en tiempo de inferencia, verificación de código y planificación en agentes de frontera. Solo se enlaza."
+            },
+            {
+              "titulo": "Prompt Engineering Guide (DAIR.AI)",
+              "url": "https://www.promptingguide.ai/",
+              "provider": "DAIR.AI (Elvis Saravia)",
+              "kind": "docs",
+              "access": "free",
+              "license": {
+                "spdx": "MIT",
+                "sourceUrl": "https://github.com/dair-ai/prompt-engineering-guide/blob/main/LICENSE.md"
+              },
+              "roles": [
+                "summary",
+                "practice"
+              ],
+              "entryPoints": "Sección Techniques: Tree of Thoughts (ToT) y ReAct, más la sección de agentes.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "Documenta con ejemplos concretos cómo Tree of Thoughts y ReAct adaptan búsqueda en árboles y bucles percepción-acción a LLMs."
+            },
+            {
+              "titulo": "MIT 6.034: Artificial Intelligence (OpenCourseWare, Fall 2010 — histórico)",
+              "url": "https://ocw.mit.edu/courses/6-034-artificial-intelligence-fall-2010/",
+              "provider": "MIT OpenCourseWare (Patrick Henry Winston)",
+              "kind": "course-video",
+              "access": "free",
+              "license": {
+                "spdx": "CC BY-NC-SA 4.0",
+                "sourceUrl": "https://ocw.mit.edu/courses/6-034-artificial-intelligence-fall-2010/"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Lecture 19 (Architectures: GPS, SOAR, Subsumption, Society of Mind).",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "Antecedente histórico de 2010 que muestra cómo las arquitecturas clásicas de agentes ya debatían metas, memoria y modularidad."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "modulo-iacl-03-aprendizaje-por-refuerzo",
+      "nombre": "Aprendizaje por refuerzo",
+      "descripcion": "Del «agente que prueba y recibe recompensas» a Q-learning: formulas el problema como un MDP, estimas valores con Bellman y aprendes políticas óptimas sin conocer el modelo, con la maquinaria clásica de Sutton y Barto que sostiene todo el RL moderno.",
+      "temas": [
+        {
+          "id": "tema-iacl-03-01-que-es-el-refuerzo",
+          "titulo": "¿Qué es el aprendizaje por refuerzo?",
+          "minutosEstimados": 90,
+          "resumen": "El aprendizaje por refuerzo (reinforcement learning, RL) es el tercer gran paradigma del aprendizaje automático y el más parecido a cómo aprenden los animales: nadie le da al agente la respuesta correcta. El agente **actúa**, recibe una **recompensa** y ajusta su comportamiento para conseguir más recompensa acumulada a largo plazo. Piensa en enseñar trucos a un perro con premios, o en un bot de un juego que descubre solo cómo ganar.\n\nLos ingredientes son siempre los mismos: un **agente** que decide, un **entorno** que responde a cada acción con un nuevo estado y una recompensa, y un objetivo: aprender una **política**, una estrategia que dice qué acción tomar en cada situación para maximizar la recompensa total, no la del siguiente paso.\n\nLa tensión que no existe en el aprendizaje supervisado es **explorar o explotar**. Si el agente siempre repite su mejor acción conocida, nunca descubre alternativas mejores; si siempre prueba cosas nuevas, nunca capitaliza lo aprendido. Todo algoritmo de RL vive en ese equilibrio, empezando por el más simple: *epsilon-greedy*, que casi siempre elige lo mejor conocido y de vez en cuando prueba algo al azar.\n\nEl caso mínimo se estudia aparte: los **bandits multi-armados** (las máquinas tragamonedas de un casino). Solo hay una decisión repetida, sin estados. Es el modelo detrás de los tests A/B adaptativos y de los sistemas de recomendación, y el trampolín natural antes de los problemas secuenciales.\n\nDónde se usa el RL de verdad: juegos (AlphaGo, Atari), robótica, control de sistemas, precios dinámicos y, desde 2022, el **post-training de los LLMs**, donde el modelo de lenguaje es el agente que aprende de preferencias humanas o de recompensas calculadas por programas.\n\nLo difícil, por adelantado: la señal es escasa y retardada (la recompensa llega al final de la partida, no en cada jugada), los datos se generan probando (caro y a veces peligroso) y el agente puede aprender trucos del entorno que no querías. El resto del módulo construye, pieza por pieza, la maquinaria clásica para resolver esto.",
+          "ideasClave": [
+            "En RL el agente aprende actuando: prueba, recibe recompensa y ajusta su política; nadie le da la respuesta correcta.",
+            "El objetivo es maximizar la recompensa total a largo plazo, no la del siguiente paso.",
+            "Explorar o explotar es la tensión central: sin exploración no descubres mejores acciones; sin explotación no cosechas lo aprendido.",
+            "Los bandits multi-armados son el caso sin estados y la puerta de entrada natural al RL.",
+            "La recompensa es escasa y retardada: esa dificultad define todo el campo."
+          ],
+          "practica": {
+            "enunciado": "Un bandit en tu terminal. Implementa en Python, sin librerías de RL, un bandit multi-armado de 10 palancas: elige 10 valores verdaderos ocultos muestreando una normal estándar, y la recompensa de cada jugada es una muestra normal con la media de la palanca y varianza 1. Compara durante 1000 jugadas repetidas en 100 experimentos las estrategias epsilon-greedy con epsilon 0, 0.01 y 0.1 contra la selección aleatoria pura. Grafica la recompensa media por jugada y el porcentaje de veces que se eligió la palanca óptima.\n\n**Criterios de logro**\n\n- El notebook corre de principio a fin y grafica recompensa media contra jugada para cada epsilon.\n- Con epsilon 0 la curva se estanca por debajo del óptimo; con epsilon 0.1 elige la mejor palanca casi siempre al final.\n- Puedes explicar en un párrafo por qué epsilon 0.01 converge más lento que 0.1.",
+            "pasos": [
+              "Elige los 10 valores verdaderos ocultos con una normal estándar y semilla fija.",
+              "Escribe la función de jugada: muestrea la recompensa de la palanca y devuelve el número.",
+              "Implementa epsilon-greedy con estimación por promedio incremental para cada palanca.",
+              "Corre 1000 jugadas por 100 experimentos para epsilon 0, 0.01, 0.1 y selección aleatoria.",
+              "Grafica recompensa media por jugada y porcentaje de elección óptima, y escribe tu conclusión."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Spinning Up in Deep RL",
+              "url": "https://spinningup.openai.com/en/latest/",
+              "provider": "OpenAI",
+              "kind": "docs",
+              "access": "free",
+              "license": {
+                "spdx": "MIT",
+                "sourceUrl": "https://github.com/openai/spinningup/blob/master/LICENSE"
+              },
+              "roles": [
+                "summary"
+              ],
+              "entryPoints": "Part 1: Key Concepts (incluye «Kinds of RL Algorithms»).",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "La introducción escrita más citada para pasar de la intuición al código de RL; aquí sirve de mapa conceptual del área."
+            },
+            {
+              "titulo": "Reinforcement Learning: An Introduction (Sutton y Barto, 2.ª edición)",
+              "url": "http://incompleteideas.net/book/the-book-2nd.html",
+              "provider": "Richard S. Sutton y Andrew G. Barto (MIT Press)",
+              "kind": "open-book",
+              "access": "paid",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Capítulo 1 (Introduction) y capítulo 2 (Multi-armed Bandits).",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "El libro canónico del área; los autores comparten el PDF completo en su página (la edición impresa es de pago). Solo se enlaza."
+            },
+            {
+              "titulo": "Curso de RL de David Silver (UCL / DeepMind)",
+              "url": "https://www.davidsilver.uk/teaching/",
+              "provider": "David Silver (DeepMind / UCL)",
+              "kind": "course-video",
+              "access": "free",
+              "license": {
+                "spdx": "CC BY-NC 4.0"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Lecture 1: Introduction to Reinforcement Learning.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "El curso clásico que formó a una generación de investigadores de RL; 10 clases con slides y videos."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-03-02-mdp",
+          "titulo": "Procesos de decisión de Markov",
+          "minutosEstimados": 105,
+          "resumen": "Un proceso de decisión de Markov (MDP) es el formalismo que convierte «un agente que aprende de recompensas» en un problema que se puede resolver. Casi todo en RL —de Q-learning a RLHF— se formula primero como un MDP.\n\nLa idea: el mundo se describe con **estados**; en cada paso el agente toma una **acción**; el entorno responde con una **recompensa** y un **estado nuevo**, que puede ser aleatorio (las probabilidades de transición). La hipótesis de Markov es lo que lo hace manejable: el estado actual resume todo lo necesario para decidir, sin el historial completo. Un juego de ajedrez cumple de sobra: el tablero dice todo. Un robot en un pasillo no: su estado real incluye velocidad y sensores, y decidir qué entra en el estado es una decisión de diseño central.\n\nLa pieza que cambia la perspectiva es el **factor de descuento** gamma, un número entre 0 y 1: la recompensa que llega dentro de n pasos vale gamma a la n. Con gamma cercano a 0 el agente es miope; cercano a 1 es paciente y mira lejos. Además de evitar sumas infinitas en tareas que nunca terminan, gamma modela cuánto le importa el futuro.\n\nUn matiz que sorprende a los recién llegados: **recompensa y retorno no son lo mismo**. La recompensa es el ingreso inmediato de un paso; el retorno es la suma descontada de todas las recompensas futuras. El agente maximiza el retorno esperado, y por eso una acción con recompensa inmediata baja puede ser la correcta si prepara retornos altos: mover el caballo para dar jaque mate no come piezas hoy.\n\nEl alcance del formalismo es la razón de su fama: el mismo molde sirve para un laberinto, para un reactor químico o para entrenar un chatbot con RLHF. Si puedes definir estados, acciones, transiciones y recompensas de tu problema, lo tienes medio resuelto; la otra mitad —que suele ser la más difícil— es que las recompensas midan lo que de verdad quieres, porque el agente optimizará exactamente eso y nada más.",
+          "ideasClave": [
+            "Un MDP formaliza el problema con estados, acciones, recompensas y probabilidades de transición.",
+            "Hipótesis de Markov: el estado actual resume todo lo necesario para decidir; qué entra en el estado es diseño de ingeniería.",
+            "Gamma convierte recompensas futuras en valor presente y define la paciencia del agente.",
+            "Recompensa es el ingreso inmediato; retorno es el total descontado del futuro: el agente maximiza el retorno esperado.",
+            "Recompensas mal diseñadas producen comportamientos no deseados: el agente optimiza lo que mediste, no lo que quisiste."
+          ],
+          "practica": {
+            "enunciado": "Elige un problema real de decisión secuencial (un juego, un robot aspiradora, la reposición de inventario, un semáforo) y formalízalo como MDP por escrito en un documento. Define el conjunto de estados (qué información incluye cada uno), las acciones, las probabilidades de transición si hay azar, las recompensas por paso y el gamma que elegirías, con su justificación. Cierra discutiendo qué violaciones de la hipótesis de Markov podría tener tu diseño y cómo las mitigarías enriqueciendo el estado.\n\n**Criterios de logro**\n\n- El documento define estados, acciones, transiciones y recompensas sin ambigüedades: dos personas que lo leen implementarían lo mismo.\n- La justificación de gamma usa el horizonte real del problema, no una frase genérica.\n- Identificas al menos una violación posible de la hipótesis de Markov y propones cómo ampliar el estado.",
+            "pasos": [
+              "Elige el problema y escribe en tres líneas qué significa «ganar» en él.",
+              "Enumera estados y acciones y dibuja el diagrama de transiciones de un caso pequeño.",
+              "Asigna recompensas por paso y explica qué comportamiento incentiva cada una.",
+              "Elige gamma y justifícalo con el horizonte del problema.",
+              "Cierra con las posibles violaciones de Markov y cómo las mitigarías."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Curso de RL de David Silver (UCL / DeepMind)",
+              "url": "https://www.davidsilver.uk/teaching/",
+              "provider": "David Silver (DeepMind / UCL)",
+              "kind": "course-video",
+              "access": "free",
+              "license": {
+                "spdx": "CC BY-NC 4.0"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Lecture 2: Markov Decision Processes.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "La clase 2 del curso clásico es la introducción estándar a MDPs, valores y Bellman."
+            },
+            {
+              "titulo": "Stanford CS234: Reinforcement Learning",
+              "url": "https://web.stanford.edu/class/cs234/",
+              "provider": "Stanford University (Emma Brunskill)",
+              "kind": "course-video",
+              "access": "free",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "summary",
+                "depth"
+              ],
+              "entryPoints": "Clases de MDPs: videos y slides en la sección de materials del curso.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "El curso de RL conceptualmente más completo de Stanford; su tratamiento de MDPs es la referencia del tema."
+            },
+            {
+              "titulo": "Reinforcement Learning: An Introduction (Sutton y Barto, 2.ª edición)",
+              "url": "http://incompleteideas.net/book/the-book-2nd.html",
+              "provider": "Richard S. Sutton y Andrew G. Barto (MIT Press)",
+              "kind": "open-book",
+              "access": "paid",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Capítulo 3 (Finite Markov Decision Processes).",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "El capítulo 3 es la definición formal de referencia de los MDPs; PDF completo en la página del autor. Solo se enlaza."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-03-03-valor-y-bellman",
+          "titulo": "Funciones de valor y la ecuación de Bellman",
+          "minutosEstimados": 105,
+          "resumen": "Con el MDP definido, la pregunta central del RL tiene respuesta matemática: **¿cuánto vale estar en un estado?** El valor de un estado, v de s, es el retorno esperado —la suma descontada de recompensas— empezando ahí y siguiendo una política. Su prima hermana, el valor q de una pareja estado-acción, vale lo mismo pero empezando precisamente con la acción a. Casi todo algoritmo de RL es, a fin de cuentas, una forma de estimar estos números: quien conoce los valores sabe jugar.\n\nLos valores cumplen una recurrencia: la **ecuación de Bellman**. Dice que el valor de un estado es la recompensa inmediata esperada más el valor descontado del estado siguiente. Es una ecuación por estado, pero enlazada a los valores de otros estados: para saber cuánto vale estar aquí necesitas saber cuánto vale estar allá. Es la versión matemática de «esta jugada vale lo que come hoy más lo que deja preparado».\n\nBellman no es una sola ecuación sino una familia. La versión de **expectativa** pregunta cuánto vale seguir una política dada. La de **optimalidad** pregunta cuánto vale seguir la mejor política posible, y se distingue porque toma el máximo sobre las acciones en vez de promediarlas. Que exista una política óptima que iguala o supera a todas las demás —y que la ecuación la caracterice— es el teorema que sostiene el campo: «jugar bien» queda bien definido y es alcanzable.\n\nPor qué te importa en la práctica: la ecuación de Bellman es el **objetivo de aprendizaje** de casi todos los algoritmos. Estimar v o q equivale a hacer que los dos lados de la ecuación coincidan con la experiencia del agente; el error entre ambos lados (el error de TD, que verás en el tema de diferencias temporales) es literalmente la función de pérdida que se minimiza. Cuando en el módulo siguiente entrenes DQN o pienses RLHF, por detrás hay una ecuación de Bellman aproximada.\n\nLo que Bellman no da: un método eficiente para hallar los valores cuando el espacio de estados es gigante o el modelo es desconocido. Eso lo atacan la programación dinámica (tema siguiente) y los métodos sin modelo.",
+          "ideasClave": [
+            "v de s es el retorno esperado desde ese estado siguiendo una política; q de s y a lo es empezando con la acción a.",
+            "La ecuación de Bellman enlaza el valor de cada estado con el valor descontado del siguiente: recursividad, no tablas aisladas.",
+            "La versión de optimalidad toma el máximo sobre las acciones: caracteriza la mejor política posible.",
+            "El error de Bellman es la función de pérdida que minimizan casi todos los algoritmos de RL.",
+            "Que exista una política óptima bien definida es lo que convierte «jugar bien» en matemática, no en opinión."
+          ],
+          "practica": {
+            "enunciado": "Resuelve a mano y con código un MDP minúsculo. Toma una línea de 4 casillas: la casilla 4 es terminal y da recompensa +1, cada movimiento hacia la derecha avanza una casilla con probabilidad 0.8 o se queda en el sitio con probabilidad 0.2, las demás recompensas son 0 y gamma vale 0.9. Escribe las ecuaciones de Bellman de expectativa para la política «siempre avanza a la derecha» y resuélvelas con iteración numérica en Python, sin librerías de RL. Repite con la ecuación de optimalidad para hallar el valor óptimo de cada casilla.\n\n**Criterios de logro**\n\n- El notebook imprime los valores bajo la política y los óptimos, con las ecuaciones escritas en el texto.\n- Los valores bajo la política decrecen de la casilla 3 a la 1, y cada valor óptimo es mayor o igual que el de la política.\n- La iteración converge (los valores se estabilizan al repetir el barrido) y puedes explicar por qué.",
+            "pasos": [
+              "Dibuja el MDP: estados, la única acción, transiciones con azar y recompensa terminal.",
+              "Escribe la ecuación de Bellman de cada casilla para la política «avanzar».",
+              "Programa el barrido iterativo de la ecuación de expectativa hasta convergencia.",
+              "Repite con el máximo de la ecuación de optimalidad y compara las dos columnas de valores.",
+              "Escribe tres líneas sobre qué cambiaría si gamma fuera 0.5."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Curso de RL de David Silver (UCL / DeepMind)",
+              "url": "https://www.davidsilver.uk/teaching/",
+              "provider": "David Silver (DeepMind / UCL)",
+              "kind": "course-video",
+              "access": "free",
+              "license": {
+                "spdx": "CC BY-NC 4.0"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Lecture 2: secciones de value functions y de Bellman expectation / optimality equations.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "La derivación visual más clara de las funciones de valor y de las dos versiones de la ecuación de Bellman."
+            },
+            {
+              "titulo": "Reinforcement Learning: An Introduction (Sutton y Barto, 2.ª edición)",
+              "url": "http://incompleteideas.net/book/the-book-2nd.html",
+              "provider": "Richard S. Sutton y Andrew G. Barto (MIT Press)",
+              "kind": "open-book",
+              "access": "paid",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Capítulo 3 (value functions y Bellman) y capítulo 4 (optimality y aproximación).",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "El tratamiento de referencia de valores, ecuaciones de Bellman y optimalidad; PDF completo en la página del autor. Solo se enlaza."
+            },
+            {
+              "titulo": "Stanford CS234: Reinforcement Learning",
+              "url": "https://web.stanford.edu/class/cs234/",
+              "provider": "Stanford University (Emma Brunskill)",
+              "kind": "course-video",
+              "access": "free",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "summary",
+                "depth"
+              ],
+              "entryPoints": "Clases de MDPs y de planeamiento: videos y slides en la sección de materials.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "La versión universitaria en curso del tema, con los mismos resultados presentados a nivel de curso de grado."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-03-04-programacion-dinamica",
+          "titulo": "Programación dinámica: planeamiento con el modelo",
+          "minutosEstimados": 90,
+          "resumen": "Si conoces el modelo completo del MDP —probabilidades de transición y recompensas— puedes resolverlo sin probar nada, pura matemática sobre papel. Eso es la **programación dinámica** (DP): los algoritmos de planeamiento que Bellman inventó en los años 50 y que siguen siendo la base conceptual de todo lo demás, incluso de lo que aprende sin modelo.\n\nSon dos problemas y dos herramientas. **Evaluación de política**: dada una política, calcula sus valores aplicando la ecuación de Bellman de expectativa como regla de actualización; barres todos los estados, reemplazas cada valor por recompensa más descuento por valor del sucesor, y repites hasta que nada cambie. **Mejora de política**: con esos valores, en cada estado cambias la acción por la que maximiza q; el teorema de mejora garantiza que la política nueva no puede ser peor. Encadenadas —evaluar y mejorar, evaluar y mejorar— dan **iteración de política**. La alternativa, **iteración de valor**, fusiona ambos: en cada barrido aplica directamente la ecuación de optimalidad y el máximo va esculpiendo la política ganadora. Ambas convergen a lo óptimo; en la práctica, iteración de valor funciona incluso truncando la evaluación a un solo barrido por mejora.\n\nEl detalle importante: DP mejora un estado usando la estimación actual del siguiente, antes de que nada haya convergido. Ese hábito se llama **bootstrapping** y lo vas a reencontrar como el motor de TD en el tema siguiente.\n\nLos límites importan porque son la razón de que exista el resto del curso: necesitas el modelo completo (en robótica o en juegos complejos no lo tienes), cada barrido recorre todo el espacio de estados (imposible con más estados que átomos: la maldición de la dimensionalidad) y solo maneja estados discretos. Aun así, la DP sigue usándose en dos frentes: resolver problemas pequeños de planeamiento directamente y generar valores exactos de referencia para verificar, en un entorno de juguete, que tus algoritmos sin modelo aprenden lo correcto —exactamente lo que hace la práctica de este tema.",
+          "ideasClave": [
+            "Con el modelo completo, la DP resuelve el MDP sin probar nada: evaluar política y mejorar política, en ciclo.",
+            "Iteración de política evalúa y luego mejora; iteración de valor aplica la ecuación de optimalidad en cada barrido.",
+            "DP hace bootstrapping: mejora un estado usando la estimación del siguiente; la misma idea reaparece en TD.",
+            "Sus límites —modelo completo y barrido sobre todos los estados— motivan los métodos sin modelo.",
+            "En la práctica sirve para planeamiento pequeño y como valores exactos de referencia en entornos de juguete."
+          ],
+          "practica": {
+            "enunciado": "Implementa iteración de valor e iteración de política sobre un Gridworld de 4 por 4, el clásico de Sutton y Barto: la esquina superior izquierda y la inferior derecha son terminales con recompensa 0, cada movimiento cuesta -1 y no se puede salir del tablero. Imprime la función de valor óptima como tabla y la política óptima como flechas. Compara los valores de las dos implementaciones y verifica que coinciden.\n\n**Criterios de logro**\n\n- El notebook corre sin librerías de RL y muestra la tabla de valores y la política en flechas tras converger.\n- Los valores reflejan la distancia con signo a la terminal más cercana: más cerca de la terminal, menos negativo.\n- Ambas implementaciones convergen a la misma política, y puedes explicar qué cambia si gamma sube a 1.",
+            "pasos": [
+              "Modela el entorno: estados, cuatro acciones, transiciones deterministas y recompensas.",
+              "Implementa el barrido de iteración de valor con la ecuación de optimalidad y una tolerancia de parada.",
+              "Implementa iteración de política: evaluación con barridos y mejora con el máximo de q.",
+              "Verifica que ambas convergen a la misma política y a los mismos valores.",
+              "Escribe tres líneas sobre dónde fallaría DP si el tablero tuviera millones de casillas."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Reinforcement Learning: An Introduction (Sutton y Barto, 2.ª edición)",
+              "url": "http://incompleteideas.net/book/the-book-2nd.html",
+              "provider": "Richard S. Sutton y Andrew G. Barto (MIT Press)",
+              "kind": "open-book",
+              "access": "paid",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Capítulo 4 (Dynamic Programming), incluido el Gridworld de 4 por 4 del ejemplo 4.1.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "El capítulo de referencia de DP, con el Gridworld exacto que usa la práctica; PDF en la página del autor. Solo se enlaza."
+            },
+            {
+              "titulo": "Curso de RL de David Silver (UCL / DeepMind)",
+              "url": "https://www.davidsilver.uk/teaching/",
+              "provider": "David Silver (DeepMind / UCL)",
+              "kind": "course-video",
+              "access": "free",
+              "license": {
+                "spdx": "CC BY-NC 4.0"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Lecture 3: Planning by Dynamic Programming.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "La explicación clásica de iteración de política y de valor, con ejemplos numéricos paso a paso."
+            },
+            {
+              "titulo": "UC Berkeley CS188: Introduction to Artificial Intelligence",
+              "url": "https://inst.eecs.berkeley.edu/~cs188/",
+              "provider": "UC Berkeley",
+              "kind": "course-video",
+              "access": "free",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "practice"
+              ],
+              "entryPoints": "Project 3 (MDPs y RL): value iteration y Q-learning en Pac-Man; slides de MDPs del semestre vigente.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "Los proyectos Pac-Man son el clásico mundial de práctica de IA; el proyecto de MDPs/RL autoevalúa tu iteración de valor contra la suya."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-03-05-monte-carlo-y-td",
+          "titulo": "Monte Carlo y diferencias temporales",
+          "minutosEstimados": 120,
+          "resumen": "Sin modelo no hay programación dinámica: no conoces las probabilidades de transición, así que solo queda **aprender de la experiencia**. Hay dos maneras clásicas de convertir episodios de experiencia en valores, y su contraste enseña casi todo el resto del campo.\n\n**Monte Carlo (MC)** espera a que el episodio termine y usa el retorno completo como objetivo: el valor de un estado es el promedio de los retornos observados tras visitarlo. La idea es honesta y simple —un promedio de muestras reales— pero cara: si un episodio dura horas (una partida de Go, un año de operaciones de un negocio), no aprendes nada hasta el final. MC tampoco funciona en tareas continuas sin final, y sus objetivos son ruidosos porque el retorno acumula el azar de toda la trayectoria.\n\n**Diferencias temporales (TD)** es la idea que hace único al RL: aprende **en línea**, tras cada paso, sin esperar el final. El truco es el bootstrapping que viste en DP: en lugar del retorno real usa una estimación, recompensa inmediata más gamma por el valor estimado del estado siguiente. La diferencia entre ese objetivo y tu estimación actual es el **error de TD**, y actualizar el valor hacia él es el mecanismo con el que aprende todo el RL moderno, de Q-learning al RLHF de los LLMs. TD converge al mismo lugar que MC con menos cómputo por episodio y maneja tareas infinitas.\n\nLa comparación clínica: MC usa objetivos reales completos pero tardíos y ruidosos; TD usa objetivos rápidos pero sesgados por la propia estimación en curso. Ninguno gana siempre: MC brilla en episodios cortos donde el bootstrapping sesga, TD en tareas largas o continuas. La familia intermedia —TD con n pasos y el parámetro lambda del algoritmo TD-lambda, que promedia todos los horizontes— unifica ambas en un solo dial.\n\nPara retener: el aprendizaje por diferencias temporales es una conjetura que se corrige con otra conjetura —y que aun así converge. Ese es el truco intelectual más original del campo.",
+          "ideasClave": [
+            "Sin modelo, los valores se aprenden de la experiencia: Monte Carlo promedia retornos completos de episodios terminados.",
+            "TD aprende en línea, paso a paso, con recompensa más gamma por la estimación del siguiente estado (bootstrapping).",
+            "El error de TD es el motor de aprendizaje de todo el RL moderno, de Q-learning a RLHF.",
+            "MC usa objetivos reales pero tardíos y ruidosos; TD usa objetivos rápidos pero sesgados.",
+            "Los horizontes intermedios (n pasos, TD-lambda) unen MC y TD en una sola familia."
+          ],
+          "practica": {
+            "enunciado": "Implementa el paseo aleatorio de cinco estados de Sutton y Barto: la cadena A, B, C, D, E empieza siempre en C y cada paso va con igual probabilidad a la izquierda o a la derecha; salir por la izquierda da recompensa 0 y por la derecha, 1. Calcula el valor verdadero de cada estado (por probabilidad exacta o con 10000 episodios de Monte Carlo) y compáralo con dos estudiantes que implementarás: TD(0) y Monte Carlo de primeras visitas. Grafica el error cuadrático medio de cada método contra el número de episodios.\n\n**Criterios de logro**\n\n- El notebook corre solo y muestra los valores verdaderos, los de TD(0) y los de MC tras entrenar.\n- La curva de error de TD baja más rápido en los primeros episodios que la de MC, y puedes explicar por qué.\n- Los valores aprendidos se ordenan de forma creciente de A a E y C queda cerca de 0.5.",
+            "pasos": [
+              "Programa la cadena y la generación de episodios con la política aleatoria 50/50.",
+              "Calcula los valores verdaderos por probabilidad exacta o con un promedio de Monte Carlo a 10000 episodios.",
+              "Implementa TD(0): v de s más alpha por el error de TD de cada paso.",
+              "Implementa Monte Carlo de primeras visitas con la misma alpha.",
+              "Corre la comparación con varias alphas y grafica el error RMS por episodio."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Reinforcement Learning: An Introduction (Sutton y Barto, 2.ª edición)",
+              "url": "http://incompleteideas.net/book/the-book-2nd.html",
+              "provider": "Richard S. Sutton y Andrew G. Barto (MIT Press)",
+              "kind": "open-book",
+              "access": "paid",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Capítulos 5 y 6 (Monte Carlo Methods y Temporal-Difference Learning), con el paseo aleatorio del ejemplo 6.2.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "La fuente del experimento clásico que usa la práctica; PDF completo en la página del autor. Solo se enlaza."
+            },
+            {
+              "titulo": "Curso de RL de David Silver (UCL / DeepMind)",
+              "url": "https://www.davidsilver.uk/teaching/",
+              "provider": "David Silver (DeepMind / UCL)",
+              "kind": "course-video",
+              "access": "free",
+              "license": {
+                "spdx": "CC BY-NC 4.0"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Lecture 4: Model-Free Prediction (MC contra TD y TD-lambda).",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "La comparación MC contra TD más citada del campo, con la intuición de lambda como dial entre extremos."
+            },
+            {
+              "titulo": "Stanford CS234: Reinforcement Learning",
+              "url": "https://web.stanford.edu/class/cs234/",
+              "provider": "Stanford University (Emma Brunskill)",
+              "kind": "course-video",
+              "access": "free",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "summary",
+                "depth"
+              ],
+              "entryPoints": "Clases de model-free prediction: videos y slides en la sección de materials.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "El tratamiento universitario en curso del aprendizaje de valores sin modelo."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-03-06-q-learning-sarsa",
+          "titulo": "Q-learning y SARSA: control sin modelo",
+          "minutosEstimados": 120,
+          "resumen": "Estimar valores está bien; el objetivo real es **control**: encontrar la política que más recompensa cosecha, sin conocer el modelo. SARSA y Q-learning —los dos algoritmos tabulares que abren esa puerta— son el punto donde el RL clásico toca los métodos que escalaron hasta Atari y los LLMs.\n\nLa receta común: aprende los valores q de cada pareja estado-acción en vez de los v. ¿Por qué? Porque con q a la vista la política buena es gratis: en cada estado elige la acción de mayor q, sin modelo que anticipe sucesores. La política que explora es epsilon-greedy sobre la q actual: casi siempre la mejor acción conocida, con probabilidad epsilon de probar al azar para no quedarse ciego.\n\n**SARSA** es on-policy: actualiza q hacia recompensa más gamma por la q del siguiente estado **con la acción que la política epsilon-greedy realmente tomará**. Incluye la exploración en el cálculo y aprende el valor de la política que está jugando, con su riesgo incluido: la q de SARSA sabe que andar cerca del abismo con azar es peligroso y se aleja del borde.\n\n**Q-learning** es off-policy: actualiza hacia recompensa más gamma por el **máximo** de q sobre las acciones del siguiente estado, sin importar qué acción se tomó después. Aprende los valores óptimos aunque los datos los genere cualquier política de exploración. Esa separación —comportamiento y objetivo pueden ser políticas distintas— es la que décadas después hace posible aprender de datos viejos (RL offline) y de demostraciones. Su precio: el máximo sobreestima cuando los objetivos son ruidosos (sesgo de maximización), inestabilidad que el módulo siguiente ataca con double DQN.\n\nEl laboratorio clásico es Cliff Walking, el acantilado de Sutton y Barto. SARSA converge al camino seguro que rodea el abismo; Q-learning converge al camino óptimo pegado al borde, porque su q aprende el valor óptimo aunque la política que explora a veces caiga. Con la exploración decreciente ambos terminan pareciéndose: la exploración no es un detalle técnico, cambia lo que aprendes.\n\nCon esto el RL tabular queda completo: MDPs, valores, Bellman, DP, MC, TD y control. El módulo siguiente rompe su límite obvio —tablas que no escalan— con redes neuronales.",
+          "ideasClave": [
+            "Aprender q en vez de v hace la política gratis: elegir la acción de mayor q no necesita modelo.",
+            "SARSA es on-policy: aprende el valor de la política que explora, riesgos incluidos.",
+            "Q-learning es off-policy: aprende los valores óptimos con datos de cualquier política; esa separación abre el RL moderno.",
+            "El máximo de Q-learning sobreestima con objetivos ruidosos; epsilon-greedy es el compromiso estándar entre explorar y explotar.",
+            "En Cliff Walking SARSA aprende el camino seguro y Q-learning el óptimo: la exploración cambia lo que aprendes."
+          ],
+          "practica": {
+            "enunciado": "Implementa desde cero el entorno Cliff Walking (cuadrícula de 4 filas por 12 columnas: salida abajo a la izquierda, meta abajo a la derecha, acantilado entre ambas con recompensa -100 y fin de episodio, cada paso cuesta -1) y entrena dos agentes tabulares: SARSA y Q-learning, ambos con política epsilon-greedy y epsilon decreciente. Entrena 500 episodios cada uno, grafica la recompensa por episodio suavizada y dibuja el camino que aprendió cada política sobre la cuadrícula. Repite con epsilon fijo alto y escribe qué cambió.\n\n**Criterios de logro**\n\n- El notebook corre de principio a fin y muestra las dos curvas de recompensa y los dos caminos dibujados.\n- SARSA aprende el camino seguro por arriba y Q-learning el camino óptimo pegado al acantilado.\n- Con epsilon fijo alto el desempeño jugado de Q-learning degrada aunque su q siga reflejando el óptimo, y lo explicas en dos líneas.",
+            "pasos": [
+              "Codifica el entorno como una tabla: estados, cuatro acciones, recompensa y fin de episodio en el acantilado.",
+              "Implementa la actualización de SARSA, que necesita la acción siguiente ya elegida.",
+              "Implementa la de Q-learning con el máximo sobre las acciones del siguiente estado.",
+              "Entrena 500 episodios con epsilon decreciente y guarda la recompensa por episodio.",
+              "Dibuja los caminos aprendidos, repite con epsilon fijo y escribe tu conclusión."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Reinforcement Learning: An Introduction (Sutton y Barto, 2.ª edición)",
+              "url": "http://incompleteideas.net/book/the-book-2nd.html",
+              "provider": "Richard S. Sutton y Andrew G. Barto (MIT Press)",
+              "kind": "open-book",
+              "access": "paid",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Capítulo 6, secciones de SARSA y de Q-learning; el ejemplo de Cliff Walking del mismo capítulo.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "Los algoritmos originales y el experimento del acantilado que usa la práctica; PDF en la página del autor. Solo se enlaza."
+            },
+            {
+              "titulo": "Curso de RL de David Silver (UCL / DeepMind)",
+              "url": "https://www.davidsilver.uk/teaching/",
+              "provider": "David Silver (DeepMind / UCL)",
+              "kind": "course-video",
+              "access": "free",
+              "license": {
+                "spdx": "CC BY-NC 4.0"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Lecture 5: Model-Free Control (SARSA y Q-learning).",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "La exposición clásica del control sin modelo, con la derivación de GLIE y los dos algoritmos cara a cara."
+            },
+            {
+              "titulo": "Hugging Face Deep RL Course",
+              "url": "https://huggingface.co/learn/deep-rl-course/unit0/introduction",
+              "provider": "Hugging Face",
+              "kind": "interactive",
+              "access": "free-account",
+              "license": {
+                "spdx": "Apache 2.0",
+                "sourceUrl": "https://github.com/huggingface/deep-rl-class"
+              },
+              "roles": [
+                "practice"
+              ],
+              "entryPoints": "Units 1 y 2: Q-learning tabular con FrozenLake, en notebooks de Colab.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "La introducción práctica más accesible al RL para programadores; estas unidades ejecutan Q-learning tabular en Colab."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "modulo-iacl-04-rl-profundo-y-post-training",
+      "nombre": "RL profundo y post-training con refuerzo",
+      "descripcion": "Escala el RL de las tablas a redes neuronales (DQN, policy gradient, PPO) y llega hasta cómo se entrena el post-training de los LLMs actuales: RLHF, DPO y recompensas verificables para el razonamiento.",
+      "temas": [
+        {
+          "id": "tema-iacl-04-01-rl-profundo-dqn",
+          "titulo": "RL profundo: aproximar el valor con redes (DQN)",
+          "minutosEstimados": 120,
+          "resumen": "Todo lo del módulo anterior usa tablas: una entrada por estado o pareja estado-acción. Funciona para cuadrículas y laberintos, y se ríe de los problemas reales: una partida de Go tiene más posiciones posibles que átomos hay en el universo y un juego de Atari recibe píxeles, estados imposibles de tabular. La solución de 2013 a 2015 —**deep RL**— es sustituir la tabla por una red neuronal que **aproxima** la función de valor: en vez de buscar la entrada q de s y a, calculas q a partir de las características del estado.\n\nEl hito es **DQN** (Deep Q Networks, DeepMind), el primer sistema que aprendió a jugar decenas de juegos de Atari directamente desde píxeles con un solo algoritmo, superando el desempeño humano en más de la mitad. La receta: una red convolucional que recibe los últimos cuadros del juego y produce la q de cada acción, entrenada para acercarse al objetivo de Q-learning que ya conoces: recompensa más gamma por el máximo de q del siguiente estado.\n\nLo valioso para ti no es el Atari sino lo que DQN descubrió al fusionar Q-learning con redes: esa unión es inestable por naturaleza (la **tríada mortal**: aproximación de funciones, bootstrapping y RL off-policy juntos), y DQN la doma con dos trucos que siguen en uso en casi todo RL profundo. El **replay buffer** guarda experiencias y entrena con lotes mezclados al azar, rompiendo la correlación temporal de los datos y reciclando cada experiencia muchas veces. La **red objetivo** (target network) es una copia congelada de la red que genera los objetivos y solo se actualiza cada cierto tiempo, para que la meta no se mueva debajo de tus pies mientras la persigues.\n\nCon esas piezas el deep RL por valor se completa rápido: double DQN corrige la sobreestimación del máximo (una red elige la acción y otra la valora), dueling DQN separa el valor del estado del de cada acción, y en acciones continuas la familia DDPG, TD3 y SAC hace el equivalente con actores y críticos.\n\nLa moraleja conceptual: el deep RL no sustituye la teoría clásica, la monta sobre redes. Bellman, TD y Q-learning siguen siendo exactamente los mismos; lo nuevo es el conflicto entre aproximación y bootstrapping, y las dos o tres técnicas de estabilización que todo practitioner necesita reconocer al verlas.",
+          "ideasClave": [
+            "Deep RL sustituye la tabla por una red que aproxima v o q: el mismo RL clásico montado sobre redes.",
+            "DQN jugó decenas de juegos de Atari desde píxeles con un solo algoritmo (publicaciones de 2013 y 2015).",
+            "La tríada mortal —aproximación, bootstrapping y off-policy juntos— explica la inestabilidad del deep RL por valor.",
+            "El replay buffer rompe la correlación de los datos y la target network estabiliza los objetivos: ambos siguen en uso hoy.",
+            "Las variantes (double, dueling, DDPG, TD3, SAC) son parches conocidos sobre el mismo esqueleto de Q-learning."
+          ],
+          "practica": {
+            "enunciado": "Entrena un agente DQN con Stable Baselines3 en CartPole (Colab basta, sin GPU) y estúdialo como científico, no solo como usuario. Primero entrena el modelo base, evalúalo y grafica la curva de recompensa por episodio. Después ejecuta tres variaciones y compara: sin replay buffer, con actualización de target network cada paso y con gamma bajo (0.5). Documenta en celdas de texto qué degradó cada cambio y por qué lo esperabas a partir de la tríada mortal.\n\n**Criterios de logro**\n\n- El notebook corre en Colab de principio a fin y el agente base alcanza recompensa media de 450 o más sobre 500 en la evaluación.\n- Las tres variaciones muestran degradación o inestabilidad clara respecto al base, con sus curvas comparadas.\n- El texto del notebook conecta cada degradación con replay buffer, target network o descuento, y no solo con «se entrenó peor».",
+            "pasos": [
+              "Instala en Colab gymnasium y stable-baselines3 y crea el entorno CartPole.",
+              "Entrena DQN base unas 100000 steps con evaluación periódica y guarda la curva.",
+              "Repite con la variante sin replay buffer.",
+              "Repite con target network actualizada cada paso y con gamma 0.5.",
+              "Evalúa los cuatro con la media de 20 episodios y escribe tu análisis."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Hugging Face Deep RL Course",
+              "url": "https://huggingface.co/learn/deep-rl-course/unit0/introduction",
+              "provider": "Hugging Face",
+              "kind": "interactive",
+              "access": "free-account",
+              "license": {
+                "spdx": "Apache 2.0",
+                "sourceUrl": "https://github.com/huggingface/deep-rl-class"
+              },
+              "roles": [
+                "practice",
+                "summary"
+              ],
+              "entryPoints": "Unidades de DQN: Deep Q-Learning con Stable Baselines3, en notebooks de Colab.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "El laboratorio guiado de DQN: entrena agentes de píxeles con código listo para correr gratis."
+            },
+            {
+              "titulo": "UC Berkeley CS285: Deep Reinforcement Learning",
+              "url": "https://rail.eecs.berkeley.edu/deeprlcourse/",
+              "provider": "UC Berkeley (Sergey Levine)",
+              "kind": "course-video",
+              "access": "free",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Clases de Q-learning con aproximación de funciones y métodos de valor.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "El curso de deep RL de referencia mundial; explica por qué la combinación de redes con Q-learning es inestable y cómo se doma."
+            },
+            {
+              "titulo": "Spinning Up in Deep RL",
+              "url": "https://spinningup.openai.com/en/latest/",
+              "provider": "OpenAI",
+              "kind": "docs",
+              "access": "free",
+              "license": {
+                "spdx": "MIT",
+                "sourceUrl": "https://github.com/openai/spinningup/blob/master/LICENSE"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Part 1: «Kinds of RL Algorithms» (familias value-based y policy-based) y la sección de Algorithms.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "El mapa de la taxonomía de algoritmos de deep RL y las implementaciones de referencia de cada familia."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-04-02-policy-gradient",
+          "titulo": "Policy gradient: optimizar la política directamente",
+          "minutosEstimados": 120,
+          "resumen": "Q-learning aprende valores y la política sale de segunda mano (elige el máximo). Los **métodos de policy gradient** atacan al revés: parametrizan directamente la política —una red que recibe el estado y devuelve la acción o su distribución— y la ajustan con descenso de gradiente para que produzca más recompensa. Es el machine learning de siempre: una red, una pérdida, un optimizador. La única dificultad conceptual es que la recompensa no es diferenciable respecto a las acciones.\n\nLa salida es el truco más elegante del campo: el **teorema de policy gradient**. Su consecuencia práctica es asombrosamente simple: para subir las probabilidades de las acciones buenas, usa como «pérdida» el logaritmo de la probabilidad de la acción tomada, multiplicado por el retorno que vino después, y haz descenso de gradiente normal. Donde el retorno fue alto empujas las probabilidades hacia arriba; donde fue bajo, hacia abajo. Es la versión matemática de reforzar lo que funcionó —de ahí el nombre del algoritmo básico, REINFORCE.\n\nREINFORCE funciona y es la puerta conceptual a todo lo demás, pero es ruidoso y lento: el retorno completo acumula muchísima varianza que no dice nada sobre la calidad de la acción (una partida ganada puede tener malas jugadas y viceversa). El remedio estándar es la **baseline**: restar del retorno el valor medio esperado, de modo que se refuerza lo que salió mejor de lo normal y se castiga lo que salió peor. Con v de s como baseline, esa diferencia recibe nombre propio —la función de **ventaja** (advantage)— y es la cantidad central del RL profundo: cuánto mejor de lo habitual resultó esa acción.\n\nLos límites marcan el territorio: los métodos de gradiente de política son on-policy (necesitan datos frescos de la política actual, caros de generar), tienen alta varianza, y un paso demasiado grande puede destruir una política buena sin forma de recuperarse, porque no hay una métrica obvia del tamaño del paso en el espacio de políticas. Ese último problema lo resuelven la familia actor-critic y PPO —el tema siguiente— con críticos que reducen varianza y restricciones al tamaño del cambio.\n\nPor qué te importa aunque nunca entrenes un agente de juegos: la pérdida de policy gradient sobre preferencias humanas es, a grandes rasgos, la que se usa para afinar LLMs en RLHF y en GRPO. Entender REINFORCE es entender la mitad del post-training moderno.",
+          "ideasClave": [
+            "Policy gradient optimiza la política directamente: una red que produce acciones, entrenada con descenso de gradiente.",
+            "El teorema de policy gradient da una pérdida práctica: log de la probabilidad de la acción por el retorno que la siguió.",
+            "REINFORCE refuerza lo que funcionó; su varianza alta es su gran defecto y la baseline su remedio estándar.",
+            "La ventaja (retorno menos baseline) es la cantidad central: refuerza lo mejor de lo habitual y castiga lo peor.",
+            "La pérdida de policy gradient sobre preferencias o recompensas verificables está detrás de RLHF y GRPO en los LLMs."
+          ],
+          "practica": {
+            "enunciado": "Implementa REINFORCE desde cero con PyTorch sobre CartPole (Colab, sin GPU): una red pequeña con dos salidas (las probabilidades de empujar a la izquierda o a la derecha), episodios completos y una pérdida igual al negativo de la suma del log de la probabilidad de cada acción por el retorno descontado desde ese paso. Entrena hasta que la recompensa media supere 450 sobre 500. Después corre dos variaciones y compara curvas: sin baseline (retorno crudo) y con un promedio móvil de retornos como baseline.\n\n**Criterios de logro**\n\n- El notebook corre de principio a fin y alcanza recompensa media superior a 450 en evaluación de 20 episodios.\n- La variante con baseline converge más rápido o con menos picos que la sin baseline, y las curvas lo muestran.\n- Explicas en un párrafo por qué la pérdida usa el log de la probabilidad y qué papel juega el signo del retorno.",
+            "pasos": [
+              "Escribe la recolección: corre un episodio y guarda log probabilidades, acciones y recompensas.",
+              "Calcula los retornos descontados de cada paso recorriendo el episodio desde el final.",
+              "Define la pérdida del log probabilidad por retorno y optimiza un paso por episodio.",
+              "Entrena con y sin baseline (promedio móvil de retornos) bajo las mismas semillas.",
+              "Grafica la recompensa por episodio para ambas y escribe tu análisis."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Spinning Up in Deep RL",
+              "url": "https://spinningup.openai.com/en/latest/",
+              "provider": "OpenAI",
+              "kind": "docs",
+              "access": "free",
+              "license": {
+                "spdx": "MIT",
+                "sourceUrl": "https://github.com/openai/spinningup/blob/master/LICENSE"
+              },
+              "roles": [
+                "summary",
+                "depth"
+              ],
+              "entryPoints": "Part 3: Intro to Policy Optimization (derivación del gradiente y VPG con código).",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "La derivación de policy gradient más pedagógica disponible, con implementación de VPG línea a línea."
+            },
+            {
+              "titulo": "UC Berkeley CS285: Deep Reinforcement Learning",
+              "url": "https://rail.eecs.berkeley.edu/deeprlcourse/",
+              "provider": "UC Berkeley (Sergey Levine)",
+              "kind": "course-video",
+              "access": "free",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Clases de policy gradients.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "La versión universitaria del tema: derivación formal, varianza, baselines y por qué on-policy es caro."
+            },
+            {
+              "titulo": "Reinforcement Learning: An Introduction (Sutton y Barto, 2.ª edición)",
+              "url": "http://incompleteideas.net/book/the-book-2nd.html",
+              "provider": "Richard S. Sutton y Andrew G. Barto (MIT Press)",
+              "kind": "open-book",
+              "access": "paid",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Capítulo 13 (Policy Gradient Methods).",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "El capítulo canónico de policy gradient y REINFORCE; PDF completo en la página del autor. Solo se enlaza."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-04-03-actor-critic-ppo",
+          "titulo": "Actor-critic y PPO",
+          "minutosEstimados": 120,
+          "resumen": "REINFORCE aprende, pero su varianza lo hace inusable en problemas grandes. La familia **actor-critic** es la ingeniería que lo vuelve práctico, y su descendiente **PPO** es el algoritmo más usado del RL profundo: el mismo que entrena parte del post-training de los LLMs actuales.\n\nLa idea del actor-critic son dos redes que colaboran. El **actor** es la política que decide acciones. El **crítico** es una red de valor que estima v de s y le sirve al actor de baseline: en vez de reforzar acciones con el retorno crudo, las refuerza con la **ventaja** estimada, que tiene muchísima menos varianza. El crítico se entrena con la maquinaria TD que ya conoces; el actor, con policy gradient sobre la ventaja. Reparten el trabajo: el actor explora acciones, el crítico convierte la experiencia en señal estable.\n\nLa segunda deuda de REINFORCE es más sutil: un paso de descenso de gradiente demasiado grande puede tirar a la basura una política buena, y en el espacio de políticas no hay «tasa de aprendizaje obvia», porque no sabes qué significa mover los parámetros 0.1 en términos de comportamiento. TRPO lo formalizó con una restricción matemática: no alejarse más que una cota de la política vieja. **PPO** (2017) logró el mismo efecto con ingeniería mucho más simple: **clipping** de la razón entre probabilidades nueva y vieja; la pérdida corta el beneficio de alejarse demasiado, así que actualizaciones pequeñas y repetidas empujan sin destruir. Esa robustez, junto con funcionar en entornos de píxeles, robótica y LLMs con el mismo código, es lo que volvió a PPO el default.\n\nLa caja de herramientas práctica es pequeña y estable: Stable Baselines3 y similares traen PPO listo para entrenar en minutos; el ajuste típico mueve gamma, la tasa de aprendizaje, el coeficiente de entropía (que paga por seguir explorando) y el tamaño del lote. Los errores típicos: apagar pronto la exploración (coeficiente de entropía en cero), evaluar con una sola semilla y ajustar hiperparámetros contra la recompensa de entrenamiento en lugar de la de evaluación.\n\nGuárdate el mapa completo: value-based (DQN), policy-based puro (REINFORCE) y actor-critic (A2C, TRPO, PPO, SAC). Casi todo el RL profundo que verás en la práctica vive en esas tres familias, y PPO es la que cruza la frontera al mundo de los LLMs, donde el actor es el propio modelo de lenguaje y el crítico se llama value model.",
+          "ideasClave": [
+            "Actor-critic reparte el trabajo: el actor decide acciones y el crítico estima valores para reducir la varianza.",
+            "La ventaja estimada (retorno menos valor del crítico) reemplaza al retorno crudo como señal de refuerzo.",
+            "PPO limita el tamaño del cambio de política con clipping de la razón de probabilidades: TRPO hecho ingeniería simple.",
+            "El coeficiente de entropía paga por explorar: apagarlo pronto mata el aprendizaje.",
+            "PPO es el default del RL profundo y el algoritmo de la RLHF clásica: en LLMs el actor es el propio modelo."
+          ],
+          "practica": {
+            "enunciado": "Entrena PPO con Stable Baselines3 en CartPole (Colab, sin GPU) y compáralo con el DQN del tema anterior sobre el mismo entorno. Entrena el PPO base, evalúalo y grafica su curva; después ejecuta dos variaciones: coeficiente de entropía en cero desde el inicio, y gamma 0.99 contra gamma 0.9. Evalúa todos con la media de 20 episodios y escribe un análisis de media página: qué familia aprendió más rápido, cuál terminó más estable y qué papel jugaron la entropía y el descuento.\n\n**Criterios de logro**\n\n- El notebook corre de principio a fin y el PPO base alcanza recompensa media de 450 o más en la evaluación.\n- Las curvas de PPO y DQN se comparan sobre los mismos ejes, con su tiempo de entrenamiento anotado.\n- La variante sin entropía muestra estancamiento o colapso respecto al base, y el texto lo conecta con la exploración.",
+            "pasos": [
+              "Entrena PPO base 100000 steps con evaluación periódica y guarda la curva.",
+              "Repite con coeficiente de entropía 0 y con gamma 0.9.",
+              "Evalúa los tres y el DQN anterior con 20 episodios cada uno.",
+              "Grafica las curvas juntas y anota el tiempo de entrenamiento de cada método.",
+              "Escribe el análisis de media página."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Hugging Face Deep RL Course",
+              "url": "https://huggingface.co/learn/deep-rl-course/unit0/introduction",
+              "provider": "Hugging Face",
+              "kind": "interactive",
+              "access": "free-account",
+              "license": {
+                "spdx": "Apache 2.0",
+                "sourceUrl": "https://github.com/huggingface/deep-rl-class"
+              },
+              "roles": [
+                "practice"
+              ],
+              "entryPoints": "Unidades de PPO: entrenar agentes con Stable Baselines3 y publicarlos en el Hub.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "El laboratorio guiado de PPO: entrenar, evaluar y competir en entornos con código gratuito."
+            },
+            {
+              "titulo": "Spinning Up in Deep RL",
+              "url": "https://spinningup.openai.com/en/latest/",
+              "provider": "OpenAI",
+              "kind": "docs",
+              "access": "free",
+              "license": {
+                "spdx": "MIT",
+                "sourceUrl": "https://github.com/openai/spinningup/blob/master/LICENSE"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Part 3 (actor-critic y advantage) y la sección de Algorithms: VPG, TRPO y PPO.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "La derivación del actor-critic con ventaja y la comparación VPG, TRPO y PPO con implementaciones de referencia."
+            },
+            {
+              "titulo": "UC Berkeley CS285: Deep Reinforcement Learning",
+              "url": "https://rail.eecs.berkeley.edu/deeprlcourse/",
+              "provider": "UC Berkeley (Sergey Levine)",
+              "kind": "course-video",
+              "access": "free",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Clases de actor-critic y de advanced policy gradients.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "El tratamiento a fondo de baselines, variance reduction y la genealogía TRPO hacia PPO."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-04-04-imitacion-y-rl-offline",
+          "titulo": "Aprender de datos sin probar: imitación y RL offline",
+          "minutosEstimados": 90,
+          "resumen": "Probar y equivocarse en el mundo real cuesta: un robot que rompe cosas, un coche que choca, una política de precios que pierde millones. Por eso mucho RL práctico no arranca con prueba y error sino con **datos ya recolectados**. Hay dos formalismos: aprender a imitar demostraciones de un experto (imitation learning) y aprender una política mejor que la del experto usando solo su dataset (RL offline).\n\n**Behavioral cloning** es el caso mínimo: supervisión pura. Recolectas estados y acciones de un experto y entrenas una red que predice la acción a partir del estado, con la pérdida clásica de clasificación o regresión. Es simple y sorprende lo bien que arranca, con dos fallas estructurales. La primera es la **distribución shift**: el agente imita bien dentro de los estados que el experto visitó; cuando comete su primer error y cae en un estado que nunca vio, improvisa, el error se acumula y la política se sale por la tangente. La respuesta clásica es DAgger, que intercala correcciones del experto sobre los estados del aprendiz; la versión moderna —la que se usa con LLMs— es el **SFT**: ajuste supervisado sobre demostraciones de alta calidad.\n\nEl **RL offline** se propone más: sin interactuar jamás con el entorno, aprender una política que supere a la que generó los datos. La dificultad central es el **error de extrapolación**: fuera de la cobertura del dataset, la q estimada es inventada, y los métodos de valor —que maximizan q— persiguen precisamente esos estados inventados. La familia CQL, IQL y compañía lo combate penalizando la sobreestimación fuera de distribución o restringiendo la política nueva a ser cercana a los datos.\n\nLa conexión que hace valioso este tema en tu ruta: **el post-training de los LLMs actuales replica estas dos ideas en fases**. Primero SFT —behavioral cloning sobre conversaciones de calidad—; después RL con preferencias o recompensas verificables sobre un dataset fijo. Si entiendes por qué el cloning solo alcanza el nivel del experto y por qué el RL puede superarlo (pero necesita una señal de recompensa confiable), entiendes el plan de entrenamiento de un chatbot moderno.",
+          "ideasClave": [
+            "Behavioral cloning es supervisión pura sobre demostraciones: barato, pero alcanza el nivel del experto y no más.",
+            "La distribución shift hace que el error del imitador se acumule fuera de los estados visitados por el experto.",
+            "RL offline aprende de un dataset fijo sin interactuar; su enemigo es la q inventada fuera de la cobertura de los datos.",
+            "El post-training moderno replica el esquema: primero SFT (imitación), después RL con preferencias o recompensas.",
+            "Imitación no necesita recompensa; RL offline necesita señal de valor confiable: qué usar depende de qué datos tienes."
+          ],
+          "practica": {
+            "enunciado": "Estudia la imitación en miniatura: entrena un agente PPO experto en CartPole (puedes usar tu práctica anterior), guarda 20000 pasos de sus trayectorias y entrena un clon por behavioral cloning: una red que predice la acción desde el estado con pérdida de clasificación. Evalúa experto y clon con 20 episodios cada uno. Después mide la distribución shift: compara con histogramas qué estados visita el clon que no visitaba el experto (por ejemplo, posición y velocidad del carro) y repite el entrenamiento del clon con la mitad de los datos para ver el efecto de la cobertura.\n\n**Criterios de logro**\n\n- El notebook corre de principio a fin; el clon supera recompensa media de 400 sobre 500 y el experto queda por encima.\n- Los histogramas muestran la cobertura de estados de experto y clon, con el porcentaje de estados nuevos del clon calculado.\n- El texto explica en un párrafo por qué el clon nunca supera al experto y qué pasaría si el entorno castigara más sus errores.",
+            "pasos": [
+              "Entrena o carga el PPO experto y evalúalo.",
+              "Recolecta trayectorias del experto y guarda pares estado-acción.",
+              "Entrena el clon con clasificación supervisada y evalúalo.",
+              "Compara la cobertura de estados con histogramas y calcula los estados fuera de distribución.",
+              "Repite con la mitad de los datos y escribe tu análisis."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "UC Berkeley CS285: Deep Reinforcement Learning",
+              "url": "https://rail.eecs.berkeley.edu/deeprlcourse/",
+              "provider": "UC Berkeley (Sergey Levine)",
+              "kind": "course-video",
+              "access": "free",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "summary",
+                "depth"
+              ],
+              "entryPoints": "Clases de behavioral cloning / imitation learning y de offline RL.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "El curso que abre con imitación y dedica clases enteras al RL offline; la referencia del tema."
+            },
+            {
+              "titulo": "Stanford CS234: Reinforcement Learning",
+              "url": "https://web.stanford.edu/class/cs234/",
+              "provider": "Stanford University (Emma Brunskill)",
+              "kind": "course-video",
+              "access": "free",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "summary",
+                "depth"
+              ],
+              "entryPoints": "Clases de imitation learning y de offline RL: videos y slides en la sección de materials.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "El contrapunto de Stanford: cuándo la imitación basta, cuándo hace falta RL y cómo evaluar políticas aprendidas offline."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-04-05-rlhf",
+          "titulo": "RLHF: alinear un modelo con preferencias humanas",
+          "minutosEstimados": 120,
+          "resumen": "¿Cómo se convierte un modelo de lenguaje que solo predice texto en un asistente útil y alineado? La respuesta industrial desde 2022 es el **aprendizaje por refuerzo con retroalimentación humana** (RLHF): el puente entre el RL que ya entiendes y los LLMs. La idea nació en 2017 para entrenar juegos con preferencias humanas cuando la recompensa era difícil de escribir; su aplicación masiva llegó con InstructGPT (2022) y es, con variaciones, la del post-training de los asistentes actuales.\n\nEl pipeline tiene tres fases. **Primera, SFT**: behavioral cloning sobre demostraciones de alta calidad —conversaciones escritas por anotadores o curadas— que enseñan el formato de asistente. **Segunda, modelo de recompensa**: a los humanos no les alcanza la vida para puntuar millones de respuestas, así que se les pide comparar pares (¿cuál respuesta es mejor?) y con esas preferencias se entrena un modelo que puntúa cualquier respuesta: la función de recompensa aprendida. **Tercera, RL**: el modelo de lenguaje es ahora el agente —su acción es generar la respuesta completa— y se optimiza con PPO para maximizar la recompensa del modelo de premio.\n\nLa pieza que sostiene todo es la **penalización KL** respecto al modelo SFT: sin ella, el RL explota la recompensa aprendida (**reward hacking**: encuentra textos que el modelo de recompensa puntúa alto pero que son malos o absurdos), porque ninguna función aprendida cubre bien todo el espacio de respuestas. La KL frena al agente para que no se aleje de lo que el SFT ya sabe. Es el mismo principio de tus temas anteriores —aproximar con bootstrapping es inestable— reapareciendo a escala industrial.\n\nLos límites se conocen bien: el modelo de recompensa aprende lo que los anotadores prefirieron, con sus sesgos y sus errores; optimizarlo demasiado produce un modelo que suena seguro y agradable sin merecerlo (adulación, sycophancy); y la calidad de todo el pipeline depende de etiquetas humanas caras y lentas de conseguir. Por eso la industria complementó la receta con DPO (tema siguiente), que elimina el modelo de recompensa explícito, y con recompensas verificables (tema de cierre), que eliminan al humano cuando la tarea admite verificación automática.\n\nPara verlo en acción sin entrenar nada: la charla de Karpathy recorre el pipeline con ejemplos, y los cursos de Stanford lo formalizan con las ecuaciones.",
+          "ideasClave": [
+            "RLHF convierte preferencias humanas en una función de recompensa aprendida y optimiza el LLM contra ella.",
+            "El pipeline clásico: SFT sobre demostraciones, modelo de recompensa sobre comparaciones y RL (PPO) al final.",
+            "La penalización KL respecto al modelo SFT es la que evita el reward hacking.",
+            "Optimizar de más una recompensa aprendida produce adulación y confianza excesiva, no mejores respuestas.",
+            "La calidad del resultado depende de la calidad de las etiquetas humanas: ese es su cuello de botella."
+          ],
+          "practica": {
+            "enunciado": "Arma el RLHF en miniatura: en un notebook de Colab, genera un dataset sintético de preferencias (pares de respuestas cortas a instrucciones simples; define que «buena» es la que cumple la instrucción y es breve, y haz una función que etiquete cada par), entrena un modelo de recompensa pequeño con la librería TRL de Hugging Face sobre esas preferencias y evalúalo: debe puntuar más alto las respuestas buenas que las malas en pares nuevos. Después escribe un informe de una página: qué aprendió tu modelo de recompensa, qué preferencias del «humano» sintético está reproduciendo y qué reward hacking podría aparecer si lo optimizaras con PPO sin penalización KL.\n\n**Criterios de logro**\n\n- El notebook corre en Colab y el modelo de recompensa ordena correctamente la mayoría de los pares nuevos de prueba.\n- El informe identifica al menos dos sesgos de la función de recompensa sintética y un ejemplo concreto de reward hacking posible.\n- El texto conecta cada fase con su equivalente del RL clásico (SFT con imitación, comparaciones con reward model, PPO con policy gradient).",
+            "pasos": [
+              "Escribe 20 instrucciones simples y para cada una una respuesta buena y una mala.",
+              "Arma el dataset de pares con su etiqueta de preferencia.",
+              "Entrena un reward model pequeño con TRL (RewardTrainer) en Colab.",
+              "Evalúa el ordenamiento en 10 pares nuevos que no usaste para entrenar.",
+              "Escribe el informe de una página."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Andrej Karpathy: charlas sobre LLMs",
+              "url": "https://karpathy.ai/",
+              "provider": "Andrej Karpathy",
+              "kind": "course-video",
+              "access": "free",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "summary"
+              ],
+              "entryPoints": "Charla «Deep Dive into LLMs like ChatGPT» (2025): secciones de SFT y de RLHF.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "El recorrido más accesible del pipeline completo de post-training, con ejemplos concretos de cada fase."
+            },
+            {
+              "titulo": "Stanford CS224N: NLP with Deep Learning",
+              "url": "https://web.stanford.edu/class/cs224n/",
+              "provider": "Stanford University",
+              "kind": "course-video",
+              "access": "free",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Clases de post-training y RLHF: videos y slides en la página del curso.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "La versión universitaria del post-training (SFT, RLHF, DPO) con las formalizaciones completas."
+            },
+            {
+              "titulo": "Speech and Language Processing (3.ª edición, borrador abierto)",
+              "url": "https://web.stanford.edu/~jurafsky/slp3/",
+              "provider": "Dan Jurafsky y James H. Martin",
+              "kind": "open-book",
+              "access": "free",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Capítulos de RLHF y de Transformers del borrador (índice en la portada).",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "El libro de referencia de NLP/LLMs; su borrador abierto cubre RLHF con el rigor de siempre. Solo se enlaza."
+            },
+            {
+              "titulo": "UC Berkeley CS285: Deep Reinforcement Learning",
+              "url": "https://rail.eecs.berkeley.edu/deeprlcourse/",
+              "provider": "UC Berkeley (Sergey Levine)",
+              "kind": "course-video",
+              "access": "free",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Clase de RLHF / LLM RL.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "El RLHF contado desde el lado del RL: reward modeling y PPO sobre LLMs con la terminología de este módulo."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-04-06-dpo",
+          "titulo": "DPO y el ajuste directo de preferencias",
+          "minutosEstimados": 105,
+          "resumen": "El pipeline RLHF funciona, pero es una máquina de tres motores —SFT, modelo de recompensa, PPO— difícil de entrenar, ajustar y estabilizar. **DPO** (Direct Preference Optimization, 2023) es la simplificación que se volvió la alternativa estándar: ajusta el modelo directamente con las preferencias, sin modelo de recompensa explícito ni rondas de RL. Es hoy el método de preferencias más común en el fine-tuning abierto, junto con sus variantes (IPO, KTO, ORPO).\n\nLa idea tiene una estructura matemática hermosa. DPO parte de una observación: el objetivo de RLHF con la penalización KL tiene **solución analítica** — la política óptima es proporcional al modelo SFT multiplicado por la exponencial de la recompensa. Despejando la recompensa en función de la política y sustituyendo en el objetivo de preferencias, el RL desaparece y queda una **pérdida de clasificación directa**: para cada par preferido-rechazado, subir la probabilidad relativa de la respuesta preferida frente a la rechazada, medida respecto a un modelo de referencia (el SFT congelado).\n\nEsa medida «relativa al modelo de referencia» es el corazón y también el lugar donde se rompe si no lo entiendes. La pérdida compara el ratio de probabilidades de la política actual entre la respuesta preferida y la rechazada, con una temperatura (beta) que regula cuánto se permite alejarse del modelo de referencia: beta alta significa conservador, cambios chicos; beta baja permite ajustes agresivos y corre más riesgo de degradar la fluidez. Y aparece el análogo del reward hacking: DPO también puede **bajar la probabilidad de ambas respuestas** si eso sube el ratio entre ellas, un modo de fallo documentado que las variantes atacan.\n\nLos trucos que lo hacen funcionar en la práctica son de datos: pares bien balanceados, preferencias consistentes y respuestas rechazadas plausibles. Si el rechazado es obviamente malo, el modelo aprende a detectar «maldad obvia» y no estilo ni calidad. El costo de cómputo baja muchísimo respecto a PPO-RLHF —no hay modelo de recompensa que mantener ni generación en línea durante el entrenamiento— y por eso DPO es lo que corre en GPUs de consumo para afinar modelos pequeños.\n\nPara retener: RLHF y DPO optimizan lo mismo —preferencias bajo una restricción KL— por caminos distintos, uno directo y otro por gradiente de política. Cuándo usar cada cosa: preferencias y sin infraestructura de RL, DPO; tareas con recompensa verificable programática, RLVR (tema siguiente).",
+          "ideasClave": [
+            "DPO entrena el modelo directamente con preferencias: sin modelo de recompensa ni RL explícito.",
+            "La clave matemática: el objetivo RLHF con KL tiene solución analítica; al sustituirla queda una pérdida de clasificación.",
+            "Beta regula cuánto se aleja el modelo del SFT congelado: conservadurismo contra agresividad del ajuste.",
+            "DPO puede bajar la probabilidad de ambas respuestas si sube el ratio; los datos bien hechos son el remedio principal.",
+            "Es el método de preferencias más común en fine-tuning abierto porque corre en hardware de consumo."
+          ],
+          "practica": {
+            "enunciado": "Entrena DPO en Colab con la librería TRL: toma un modelo pequeño abierto que quepa en la GPU gratuita de Colab y un dataset público de preferencias (los ejemplos de la documentación de TRL o del curso smol de Hugging Face sirven), y ejecuta el DPOTrainer con sus valores por defecto. Antes y después de entrenar, compara las respuestas del modelo a 5 instrucciones de prueba y calcula a mano el ratio que DPO optimiza: el log de las probabilidades de la respuesta preferida y de la rechazada, bajo el modelo y bajo el modelo de referencia. Escribe un informe corto: qué cambió el entrenamiento, qué no, y qué papel jugó beta.\n\n**Criterios de logro**\n\n- El notebook corre en Colab gratuito y el entrenamiento DPO termina sin error con los steps configurados.\n- El notebook imprime, para al menos 3 pares, el ratio preferido/rechazado antes y después del entrenamiento: debe subir el ratio tras entrenar.\n- El informe explica beta con tus palabras y menciona un riesgo de DPO visto en el tema.",
+            "pasos": [
+              "Elige el modelo pequeño y el dataset de preferencias de los ejemplos de TRL.",
+              "Carga el modelo y su referencia y ejecuta DPOTrainer con valores por defecto.",
+              "Guarda el modelo entrenado y registra 5 respuestas de antes y después.",
+              "Calcula a mano el ratio optimizado por DPO en 3 pares.",
+              "Escribe el informe corto."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Hugging Face a smol course",
+              "url": "https://huggingface.co/learn/smol-course/en/unit0/1",
+              "provider": "Hugging Face",
+              "kind": "interactive",
+              "access": "free-account",
+              "license": {
+                "spdx": "Apache 2.0",
+                "sourceUrl": "https://github.com/huggingface/smol-course/blob/main/LICENSE"
+              },
+              "roles": [
+                "practice"
+              ],
+              "entryPoints": "Unidad de preference alignment: entrenar DPO con TRL sobre un modelo pequeño.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "El laboratorio práctico de DPO con TRL, pensado para modelos pequeños y GPUs accesibles."
+            },
+            {
+              "titulo": "Stanford CS224N: NLP with Deep Learning",
+              "url": "https://web.stanford.edu/class/cs224n/",
+              "provider": "Stanford University",
+              "kind": "course-video",
+              "access": "free",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Clase de post-training: SFT, RLHF y DPO.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "DPO presentado con su derivación completa y comparado contra RLHF clásico en el curso de Stanford."
+            },
+            {
+              "titulo": "Speech and Language Processing (3.ª edición, borrador abierto)",
+              "url": "https://web.stanford.edu/~jurafsky/slp3/",
+              "provider": "Dan Jurafsky y James H. Martin",
+              "kind": "open-book",
+              "access": "free",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Capítulos de RLHF del borrador abierto, con la sección de métodos directos de preferencias (índice en la portada).",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "El tratamiento escrito de referencia del post-training y sus métodos de preferencias. Solo se enlaza."
+            }
+          ]
+        },
+        {
+          "id": "tema-iacl-04-07-rlvr-razonamiento",
+          "titulo": "Recompensas verificables y modelos de razonamiento",
+          "minutosEstimados": 120,
+          "resumen": "La frontera a fines de 2026: los modelos «de razonamiento» (la familia o de OpenAI, DeepSeek-R1 y los modos de pensamiento extendido de los asistentes actuales) no se entrenan con preferencias humanas sino con **recompensas verificables** (RLVR). La idea es sencilla y potente: para matemáticas, código y ciencia, no necesitas un humano comparando respuestas; la recompensa la calcula un programa. ¿La respuesta numérica correcta? +1. ¿El código pasa los tests? +1. Con una recompensa que no se puede engañar porque se verifica, el RL clásico del módulo 3 escala directo a los LLMs.\n\nEl algoritmo estrella es **GRPO** (Group Relative Policy Optimization, propuesto por DeepSeek en 2024): un actor-critic simplificado que elimina la red de valor. Por cada problema genera un grupo de respuestas del propio modelo, calcula la recompensa de cada una, y usa como ventaja de cada respuesta su recompensa normalizada dentro del grupo (cuánto mejor que el promedio del grupo). Con la ventaja en la mano aplica la misma pérdida de policy gradient con KL que conoces. Es PPO hecho más barato cuando la recompensa se puede calcular a miles de muestras.\n\nLa otra mitad del secreto es la **escala de inferencia** (inference-time scaling): el modelo aprende, por RL, a producir cadenas de pensamiento largas donde explora caminos, se autocorrige y retrocede. Más cómputo en la respuesta —más tokens de pensamiento— produce mejores resultados: una dimensión nueva de escala que se suma al tamaño del modelo y del dataset. Best-of-N —generar n respuestas y escoger la de mejor recompensa— es la versión mínima de la idea.\n\nLos límites definen el alcance: RLVR solo funciona donde la recompensa se verifica de forma confiable (matemáticas, código, tareas con respuesta comprobable); para escritura, consejos o empatía no hay verificador programático y ahí siguen mandando las preferencias. Y la autocorrección tiene techo: el modelo solo mejora dentro de lo que ya sabe generar. Además, verificadores mal hechos —por ejemplo, recompensar la longitud de la cadena de pensamiento— reintroducen el hacking que RLVR prometía eliminar: la calidad del verificador es la calidad del entrenamiento.\n\nPara quien quiera construir: el repo «Reasoning from Scratch» de Raschka implementa GRPO paso a paso, el curso de Hugging Face tiene capítulo de modelos de razonamiento, y CS336 cubre el post-training (SFT, RLHF/RLVR) en sus clases.",
+          "ideasClave": [
+            "RLVR entrena con recompensas que un programa verifica (respuesta correcta, tests que pasan): sin humanos en el loop.",
+            "GRPO simplifica PPO: la ventaja de cada respuesta es su recompensa normalizada dentro de un grupo generado por el modelo.",
+            "El RL enseña cadenas de pensamiento largas: más cómputo de inferencia mejora los resultados (inference-time scaling).",
+            "RLVR solo funciona donde la verificación programática es confiable; el resto sigue en el mundo de las preferencias.",
+            "Verificadores mal diseñados reintroducen reward hacking: la calidad del verificador es la calidad del entrenamiento."
+          ],
+          "practica": {
+            "enunciado": "Aísla la escala de inferencia en un experimento medible: en Colab carga un modelo pequeño abierto de instrucciones (el que quepa en la GPU gratuita; los ejemplos de la documentación de transformers sirven de guía), toma 10 problemas de matemáticas fáciles con respuesta numérica exacta y para cada uno genera 8 soluciones con muestreo. Escribe un verificador que extraiga la respuesta numérica y la compare con la correcta. Mide la precisión con N igual a 1, con best-of-8 y con voto mayoritario sobre las 8. Grafica las tres barras y escribe un informe: qué gana cada estrategia, qué costo tiene y qué pasaría si el verificador aceptara respuestas mal formateadas.\n\n**Criterios de logro**\n\n- El notebook corre en Colab y reporta la precisión de las tres estrategias sobre los 10 problemas.\n- Best-of-8 y voto mayoritario igualan o superan a N igual a 1, y la gráfica lo muestra.\n- El informe discute qué pasa con un verificador débil y conecta el experimento con la idea de recompensa verificable.",
+            "pasos": [
+              "Elige 10 problemas con respuesta numérica exacta y guarda sus soluciones.",
+              "Carga el modelo en Colab y arma la generación de 8 soluciones por problema con muestreo.",
+              "Escribe el verificador: extrae el número final y compara con la solución.",
+              "Calcula la precisión de N igual a 1, best-of-8 y voto mayoritario.",
+              "Grafica, reporta los costos y escribe el informe."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Reasoning from Scratch (repo de Sebastian Raschka)",
+              "url": "https://github.com/rasbt/reasoning-from-scratch",
+              "provider": "Sebastian Raschka",
+              "kind": "docs",
+              "access": "free",
+              "license": {
+                "spdx": "Apache 2.0",
+                "sourceUrl": "https://github.com/rasbt/reasoning-from-scratch/blob/main/LICENSE"
+              },
+              "roles": [
+                "practice",
+                "depth"
+              ],
+              "entryPoints": "Capítulos de inference-time scaling y de GRPO (código por capítulos; hay muestra gratuita del capítulo de scaling en la página del autor).",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "La implementación abierta paso a paso de GRPO y de la escala de inferencia; el libro de acompañamiento es de pago."
+            },
+            {
+              "titulo": "Hugging Face LLM Course",
+              "url": "https://huggingface.co/learn/llm-course",
+              "provider": "Hugging Face",
+              "kind": "interactive",
+              "access": "free",
+              "license": {
+                "spdx": "Apache 2.0",
+                "sourceUrl": "https://github.com/huggingface/llm-course/blob/main/LICENSE"
+              },
+              "roles": [
+                "summary",
+                "practice"
+              ],
+              "entryPoints": "Capítulos 10 a 12: fine-tuning de LLMs, curación de datasets y modelos de razonamiento.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "El curso del ecosistema HF; sus capítulos nuevos cubren fine-tuning y modelos de razonamiento con notebooks."
+            },
+            {
+              "titulo": "Stanford CS336: Language Modeling from Scratch",
+              "url": "http://cs336.stanford.edu/",
+              "provider": "Stanford University (Tatsunori Hashimoto y Percy Liang)",
+              "kind": "course-video",
+              "access": "free",
+              "license": {
+                "spdx": "no declarada"
+              },
+              "roles": [
+                "depth"
+              ],
+              "entryPoints": "Clases de post-training (SFT, RLHF/RLVR) y de evaluación; asignaciones públicas en GitHub.",
+              "verification": {
+                "status": "verified",
+                "lastVerified": "2026-12-04"
+              },
+              "idioma": "en",
+              "descripcion": "El curso universitario más riguroso sobre construir LLMs; cierra con post-training y RL a fondo."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

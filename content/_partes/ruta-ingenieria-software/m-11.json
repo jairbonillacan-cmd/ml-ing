@@ -1,0 +1,365 @@
+{
+  "id": "ruta-ingenieria-software",
+  "nombre": "Ingeniería de Software",
+  "descripcion": "Para subir de nivel en el oficio, con o sin ML: herramientas, diseño y calidad de código, pruebas, desarrollo web, bases de datos, arquitectura de sistemas, sistemas operativos y redes, sistemas distribuidos, seguridad, cómputo paralelo y GPU, y diseño de software con IA.",
+  "publico": "Personas que ya programan y quieren las bases de ingeniería de software que enseñan las universidades de referencia.",
+  "requisitos": [
+    "Programar con soltura en algún lenguaje",
+    "Ganas de leer código y de construir sistemas completos"
+  ],
+  "modulos": [
+    {
+      "id": "modulo-isw-11-disenar-software-con-ia",
+      "nombre": "Diseñar software con IA",
+      "descripcion": "Al terminar, usas asistentes y agentes de código con criterio profesional: sabes qué delegar y qué no, cómo especificar y verificar lo generado, qué riesgos nuevos hay que gestionar y cómo se ajusta el proceso de un equipo.",
+      "temas": [
+        {
+          "id": "tema-isw-11-01-que-delegar-y-que-no",
+          "titulo": "Qué delegar a un asistente de IA (y qué no)",
+          "minutosEstimados": 75,
+          "resumen": "Un asistente de código genera texto que parece código correcto; que lo sea depende de ti. La responsabilidad profesional no se delega: quien entrega el cambio responde por él, aunque lo haya redactado un modelo. Aceptado eso, la pregunta práctica es qué tareas ganan con delegación y cuáles no.\n\nDelegan bien las tareas verificables y de baja ambigüedad: boilerplate y código repetitivo, tests para un comportamiento ya especificado, migraciones mecánicas (actualizar una API en 40 archivos), explicaciones de código existente, documentación de lo que ya funciona. La señal común: puedes comprobar el resultado sin volver a escribirlo (corren los tests, el diff es claramente equivalente).\n\nDelegan mal las tareas donde el criterio es el producto: decisiones de diseño y de interfaz, seguridad y permisos, concurrencia, lógica de negocio con reglas que solo tu equipo conoce, y todo lo que depende de contexto que el modelo no vio. Ahí la salida del modelo es una propuesta, no una solución.\n\nEntre ambos hay una zona que conviene practicar: tareas verificables pero ambiguas, donde delegar exige especificar bien y verificar mejor. El patrón que funciona: tú defines el qué y los criterios de aceptación, el modelo produce la primera versión, tú la verificas con tests y lectura antes de aceptarla. La habilidad nueva no es escribir instrucciones bonitas: es saber dirigir el trabajo — partirlo en piezas verificables, evaluar resultados y corregir con precisión — manteniendo el juicio donde está el riesgo.\n\nEl reparto exacto cambia con cada generación de herramientas (a fines de 2026 los asistentes ya editan varios archivos y corren comandos), pero la regla de fondo no: delegas el tipeo, conservas la decisión.",
+          "ideasClave": [
+            "La responsabilidad no se delega: quien entrega el cambio responde por cada línea, venga de donde venga.",
+            "Delega lo verificable y poco ambiguo: boilerplate, tests de comportamiento ya especificado, migraciones mecánicas.",
+            "Diseño, seguridad, concurrencia y lógica de negocio: del modelo son propuestas, no soluciones.",
+            "El patrón: tú defines qué y criterios de aceptación, el modelo redacta, tú verificas con tests y lectura.",
+            "La habilidad nueva es dirigir el trabajo: partirlo en piezas verificables y evaluar resultados."
+          ],
+          "practica": {
+            "enunciado": "Audita tu propia lista de tareas pendientes de código y decide, con justificación, qué delegarías a un asistente y qué no.\n\n**Criterios de logro:**\n\n- Tienes una tabla con 10 o más tareas reales clasificadas en delegable directo, delegable con red de seguridad y no delegar, cada una con su justificación.\n- Delegaste una tarea de la primera categoría usando un asistente gratuito, con la especificación escrita antes de abrirlo.\n- El resultado está revisado con una checklist (tests corriendo, diff leído completo) y quedó aceptado o rechazado con veredicto.\n- Escribes para cada tarea un veredicto honesto: la delegación ganó o perdió tiempo total.",
+            "pasos": [
+              "Lista 10 o más tareas reales de tu proyecto actual, incluyendo las que pospones.",
+              "Clasifica cada una en las tres categorías con una justificación de una línea.",
+              "Elige una delegable directo: escribe su especificación y criterios de aceptación antes de abrir el asistente.",
+              "Genera el código, revísalo con tu checklist y decide aceptar, corregir o rechazar.",
+              "Registra tiempo total con y sin delegación y escribe el veredicto por tarea."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "MIT 6.1040: Software Construction Studio",
+              "url": "https://61040.github.io/fa26/",
+              "provider": "MIT EECS",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Class Guide y notas del Schedule: el curso integra explícitamente el uso de LLMs en diseño y código.",
+              "idioma": "en",
+              "descripcion": "El curso universitario más reciente que integra IA generativa en el proceso de construir software; da el marco académico de todo este módulo.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "The Missing Semester of Your CS Education",
+              "url": "https://missing.csail.mit.edu/",
+              "provider": "MIT",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Lecture «Agentic Coding» (edición 2026); la edición integra herramientas de IA en todas las clases.",
+              "idioma": "en",
+              "descripcion": "El curso práctico de MIT sobre herramientas del oficio; su clase de codificación agéntica (2026) es la mejor puerta de entrada al flujo real.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-11-02-especificar-antes-de-generar",
+          "titulo": "Especificar antes de generar: la especificación es la habilidad central",
+          "minutosEstimados": 75,
+          "resumen": "La calidad de lo que genera un asistente está acotada por la calidad de lo que le pides. Una petición útil no habla de código sino de comportamiento: qué entra, qué sale, qué casos borde existen, qué restricciones hay. Eso es una especificación, y escribirla antes de generar cambia el resultado por una razón simple: te obliga a decidir, y lo que decidiste se puede verificar.\n\nLos ingredientes mínimos: entradas y salidas con tipos y ejemplos concretos; los casos borde (vacío, cero, duplicados, entradas hostiles); las restricciones (rendimiento, dependencias permitidas, convenciones del repo); y los criterios de aceptación escritos como tests. Escribir los tests antes de generar es la versión fuerte: el asistente queda dirigido por un árbitro objetivo y tú sabes en segundos si la propuesta sirve.\n\n```python\n# la especificación existe antes del código: los tests primero\nimport pytest\n\ndef normalizar_nombre(s: str) -> str:   # aún no existe\n    ...\n\ndef test_quita_espacios_y_capitaliza():\n    assert normalizar_nombre(\"  marIA gomez \") == \"Maria Gomez\"\n\ndef test_vacio_lanza_error():\n    with pytest.raises(ValueError):\n        normalizar_nombre(\"   \")\n```\n\nEl contexto es la otra mitad: el modelo solo ve lo que le das. Convenciones del proyecto, tipos existentes, funciones prohibidas, código parecido que ya existe: lo que no está en el contexto tendrá que inventarlo, y su invención será plausible y equivocada con la misma naturalidad.\n\nEn 6.1040 (MIT) esta idea se formaliza como concept design, el modelo de Daniel Jackson: antes de escribir código, definir los conceptos del sistema — qué entidades existen, qué acciones puede hacer el usuario, qué propósito cumple cada una — y que cada concepto sea comprensible por separado. Un modelo de IA puede proponerte conceptos y variantes rápido; decidir cuáles existen y por qué sigue siendo la parte humana del diseño.\n\nErrores típicos: pedir «hazme X» sin bordes, aceptar la primera versión que compila, y descubrir los requisitos en la tercera iteración cuando los tenías para escribir en la primera.",
+          "ideasClave": [
+            "Una especificación define comportamiento observable — entradas, salidas, bordes, restricciones — no cómo escribirlo.",
+            "Tests antes de generar: el árbitro objetivo existe antes que la propuesta.",
+            "El modelo solo ve tu contexto; lo que falta lo inventará, plausible y equivocado a la vez.",
+            "Concept design: definir entidades y acciones del sistema antes del código; la IA propone, tú decides.",
+            "Descubrir requisitos a la tercera iteración es la especificación que no escribiste."
+          ],
+          "practica": {
+            "enunciado": "Vive el flujo completo de especificar primero: una función real con especificación y tests escritos antes de tocar un asistente.\n\n**Criterios de logro:**\n\n- La especificación (comportamiento, 5 o más casos borde, restricciones) y la suite de tests están escritas antes de la primera generación.\n- La suite de tests pasa con el código generado.\n- Llevas un registro de cada iteración con el asistente: qué faltaba en la especificación cada vez.\n- El código final fue leído línea por línea y ninguna iteración descubrió un requisito que no estaba en la especificación original.",
+            "pasos": [
+              "Elige una función con trampas reales (un parser de fechas, un validador, un formateador).",
+              "Escribe la especificación completa: comportamiento, casos borde y restricciones.",
+              "Escribe los tests a partir de la especificación, antes de abrir cualquier asistente.",
+              "Pide el código y itera solo hasta pasar la suite; anota qué faltaba en cada iteración.",
+              "Lee el código final línea por línea y compara contra la especificación."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "MIT 6.1040: Software Construction Studio",
+              "url": "https://61040.github.io/fa26/",
+              "provider": "MIT EECS",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary"],
+              "entryPoints": "Notas del Schedule: concept design como forma de estructurar la funcionalidad antes del código.",
+              "idioma": "en",
+              "descripcion": "Donde se enseña concept design: definir los conceptos del sistema antes de escribir código, con IA como proponente de variantes.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "MIT 6.102: Software Construction",
+              "url": "https://mit.edu/6.102",
+              "provider": "MIT EECS",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Readings «Specifications» y «Testing»; problem sets con code review entre pares.",
+              "idioma": "en",
+              "descripcion": "El curso clásico de MIT sobre construir software bien: sus lecturas de especificaciones y testing son la base disciplinada de este tema.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-11-03-verificar-lo-generado",
+          "titulo": "Verificar lo generado: tests primero, revisión como siempre",
+          "minutosEstimados": 90,
+          "resumen": "El código generado se verifica como cualquier otro código: tests, lectura y revisión. La diferencia es que la tentación de confiar es mayor, porque la salida suena segura y está bien escrita: la fluidez del texto no predice la corrección del código. Tres capas, en orden.\n\nPrimero, tests. Los que escribiste antes de generar son el árbitro; después añade los casos que el modelo suele ignorar: entradas vacías, valores límite, duplicados, caracteres raros, concurrencia si aplica. Que la suite pase no significa que el código sea correcto: significa que cumple lo que pediste medir, y tu especificación siempre puede tener huecos.\n\nSegundo, lectura activa del diff completo. Busca los defectos típicos del código generado: manejo de errores decorativo (capturar y seguir como si nada), validación que valida pero no decide, APIs que no existen (el modelo alucina firmas con naturalidad), código muerto, duplicación sutil entre archivos y comentarios que describen un comportamiento distinto al del código. Si no puedes explicar una línea, esa línea no pasa.\n\nTercero, revisión con los estándares de siempre. La guía de Google sobre code review aplica íntegra al código de IA: cambios pequeños, descripción que diga el porqué, criterios sobre el estado del código y no sobre el autor. Con asistentes aparece una regla nueva: el tamaño del diff que puedes generar supera por mucho el tamaño del diff que puedes revisar; si una generación produce cambios que no puedes auditar completos, la generación fue demasiado grande y hay que partirla.\n\nNada de esto es burocracia: es la diferencia entre acelerar tu trabajo y acumular código que nadie entiende, empezando por ti.",
+          "ideasClave": [
+            "Fluidez no es corrección: la salida bien escrita exige las mismas pruebas que la de un pasante.",
+            "Los tests que escribiste antes son el árbitro; después cubre los bordes que el modelo suele ignorar.",
+            "Lee el diff completo: errores decorativos, APIs inventadas y comentarios que mienten son típicos.",
+            "Aplica los estándares de code review de siempre; el cambio pequeño sigue siendo la regla.",
+            "Si una generación produce más código del que puedes auditar, la generación fue demasiado grande."
+          ],
+          "practica": {
+            "enunciado": "Ejercicio de caza de defectos: pide código con trampas reales a un asistente gratuito y documéntalo como lo haría un revisor exigente.\n\n**Criterios de logro:**\n\n- Escribiste tu suite de tests con los casos borde que tú conoces, antes de leer el código generado.\n- Documentaste 3 o más defectos del código generado, cada uno con severidad y una prueba que lo expone.\n- La suite final está en verde y cada corrección quedó trazada al defecto que resuelve.\n- Aplicaste la checklist «How to do a code review» de Google punto por punto y escribiste el veredicto (aceptar, rechazar o rehacer) con razones.",
+            "pasos": [
+              "Elige una tarea con trampas conocidas: un parser de CSV con comillas, un validador de contraseñas, un formateador de moneda.",
+              "Escribe primero tus tests con los casos borde que tú conoces del problema.",
+              "Pide la función a un asistente gratuito y corre tu suite sin leer su código aún.",
+              "Lee el código completo, documenta cada defecto con severidad y prueba que lo expone, y corrige hasta el verde.",
+              "Aplica la checklist de review de Google y escribe el veredicto final con razones."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "MIT 6.102: Software Construction",
+              "url": "https://mit.edu/6.102",
+              "provider": "MIT EECS",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Readings «Testing» y «Code Review».",
+              "idioma": "en",
+              "descripcion": "Las lecturas clásicas sobre qué hace un test bueno y qué busca una revisión útil; aplican tal cual al código generado.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Google Engineering Practices",
+              "url": "https://google.github.io/eng-practices/",
+              "provider": "Google",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY 3.0", "sourceUrl": "https://github.com/google/eng-practices" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "«How to do a code review» y «Writing CL Descriptions».",
+              "idioma": "en",
+              "descripcion": "La guía de revisión de código más citada del mundo; su checklist es la base de la tercera capa de verificación de este tema.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Software Engineering at Google",
+              "url": "https://abseil.io/resources/swe-book",
+              "provider": "Google (Winters, Manshreck y Wright)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-ND 4.0" },
+              "roles": ["depth"],
+              "entryPoints": "Capítulos «Testing Overview» y «Code Review».",
+              "idioma": "en",
+              "descripcion": "El libro de referencia del oficio a escala industrial: el porqué de la cultura de tests y revisiones que sostiene todo el módulo.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-11-04-riesgos-nuevos",
+          "titulo": "Los riesgos nuevos: seguridad, dependencias y deuda silenciosa",
+          "minutosEstimados": 75,
+          "resumen": "La IA acelera la producción de código y acelera igual sus errores. Cuatro riesgos concretos, con mitigación conocida.\n\nInyección de prompt: si tu aplicación o tu agente recibe texto que no controlas (un correo, una página web, un issue) y ese texto llega al modelo, alguien puede darle instrucciones al modelo a través del contenido. El remedio de base es tratar el contenido no confiable como datos, nunca como instrucciones, y limitar qué puede hacer el sistema aunque el modelo se deje engañar. La cheat sheet «LLM Prompt Injection Prevention» de OWASP es la referencia práctica.\n\nDependencias alucinadas: los modelos inventan nombres de paquetes con naturalidad; si el nombre inventado se parece a uno real, tu instalación puede traer el código de quien registró ese nombre. Investigadores documentaron el ataque hacia 2025 (lo llaman slopsquatting) y OWASP lo encuadra en A03:2025, Software Supply Chain Failures, del Top 10:2025. Mitigación: dependencias con versión fijada, solo de fuentes conocidas, y auditar cada dependencia nueva, venga de un modelo o de un blog.\n\nDeuda silenciosa: código generado aceptado rápido acumula duplicación, abstracciones inconsistentes y módulos que funcionan pero nadie entiende. La velocidad de generación supera a la de entendimiento; si no la compensas con tests y revisión, la deuda crece más rápido que antes de la IA.\n\nSecretos y datos: pegar código propietario, credenciales o datos de usuarios en una herramienta de terceros los envía fuera de tu control. Revisa la política de datos de la herramienta, nunca pegues secretos y configura qué contexto comparte tu agente.\n\nNinguno invalida la herramienta: todos se gestionan con las prácticas que ya conocías — dependencias auditadas, revisión, mínimos privilegios — ahora con más motivo.",
+          "ideasClave": [
+            "Texto no confiable que llega a un modelo es instrucción potencial: contenido = datos, nunca órdenes.",
+            "Un paquete alucinado puede existir mañana: fija versiones y audita cada dependencia nueva.",
+            "OWASP Top 10:2025 incluye A03, Software Supply Chain Failures: la cadena de suministro es riesgo de primera línea.",
+            "La deuda silenciosa crece cuando la generación supera al entendimiento; tests y revisión la compensan.",
+            "Secretos y datos de usuarios no entran en herramientas de terceros: revisa su política de datos."
+          ],
+          "practica": {
+            "enunciado": "Audita los riesgos nuevos sobre un proyecto propio (o uno abierto pequeño) y entrega un informe de prioridades.\n\n**Criterios de logro:**\n\n- El inventario de dependencias (lockfile) está completo, marcando las añadidas con ayuda de IA y las de fuente dudosa.\n- Corriste una búsqueda de secretos sobre el historial del repositorio y reportas el resultado, aunque sea limpio.\n- Revisaste un módulo con la cheat sheet de OWASP correspondiente (si el proyecto usa LLMs, «LLM Prompt Injection Prevention»).\n- El informe de una página lista los riesgos ordenados por impacto, cada uno con su mitigación concreta, y al menos una mitigación quedó aplicada (versión fijada, secreto removido).",
+            "pasos": [
+              "Genera el inventario de dependencias con el lockfile del proyecto y marca las sospechosas.",
+              "Corre una búsqueda de secretos (tokens, cadenas de conexión) sobre el historial de commits.",
+              "Elige un módulo — idealmente generado con IA — y revísalo con la cheat sheet de OWASP.",
+              "Aplica al menos una mitigación: fijar una versión, remover un secreto, aislar un dato.",
+              "Escribe el informe de una página con los riesgos ordenados por impacto y su mitigación."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "OWASP Cheat Sheet Series",
+              "url": "https://cheatsheetseries.owasp.org/",
+              "provider": "OWASP Foundation",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0", "sourceUrl": "https://creativecommons.org/licenses/by-sa/4.0/" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "«LLM Prompt Injection Prevention» y «Secure Coding with AI».",
+              "idioma": "en",
+              "descripcion": "La colección de guías prácticas de seguridad más usada por desarrolladores; ya incluye cheat sheets específicas para IA y LLMs.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "OWASP Top 10:2025",
+              "url": "https://owasp.org/Top10/2025/",
+              "provider": "OWASP Foundation",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0", "sourceUrl": "https://github.com/OWASP/Top10" },
+              "roles": ["depth"],
+              "entryPoints": "A03:2025 — Software Supply Chain Failures.",
+              "idioma": "en",
+              "descripcion": "El estándar de referencia de riesgos de seguridad, edición 2025; su A03 pone la cadena de suministro de software en primera línea.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-11-05-agentes-en-el-flujo",
+          "titulo": "Agentes de código en el flujo de trabajo",
+          "minutosEstimados": 90,
+          "resumen": "Un agente de código es un asistente con manos: además de generar texto, edita archivos y ejecuta comandos en ciclos de planificar, codificar, correr y corregir, sin tu aprobación en cada paso. Eso multiplica lo que produce por minuto y también lo que puede romper fuera de donde estás mirando: el cambio relevante no es la velocidad, es la autonomía.\n\nTrabajar con agentes tiene una forma que funciona. Antes de soltarlo: una tarea acotada y escrita (especificación y criterios de aceptación), los tests que definen éxito y los límites — qué archivos puede tocar, qué comandos puede correr, en qué rama. Durante: diffs pequeños, commits frecuentes para poder retroceder, y nunca dos tareas del agente sobre el mismo código a la vez. Después: tú revisas el diff completo y la CI decide si entra; los tests son el árbitro objetivo porque el agente optimiza lo que puede comprobar.\n\nLa infraestructura es la red de seguridad: una suite rápida y confiable, CI obligatorio en cada cambio y permisos mínimos (sandbox, lista de comandos permitidos) convierten la velocidad del agente en progreso en vez de en incidentes. Sin red de seguridad, un agente es un colaborador veloz con acceso a producción y sin sentido de las consecuencias.\n\nY hay momentos de no usarlo: cambios en código crítico de seguridad, migraciones sin tests que las respalden, decisiones de diseño sin dueño definido y cuando el costo de revisar la salida supera al de escribir el cambio. Las universidades de referencia ya lo enseñan como práctica estándar: la edición 2026 de The Missing Semester (MIT) tiene una clase completa sobre este flujo y 6.1040 lo integra en su studio.\n\nErrores típicos: soltar al agente sin tests (no tiene árbitro y tampoco tú), darle alcance sobre todo el repo, y no leer el diff porque «los tests pasaron».",
+          "ideasClave": [
+            "Un agente no solo genera texto: edita y ejecuta; el cambio relevante es la autonomía, no la velocidad.",
+            "Antes de soltarlo: especificación escrita, tests que definen éxito y límites de archivos, comandos y rama.",
+            "Diffs pequeños y commits frecuentes: la capacidad de retroceder es parte del flujo.",
+            "Tests y CI son el árbitro objetivo: el agente optimiza lo que puede comprobar.",
+            "Sin red de seguridad (suite, CI, permisos mínimos), la velocidad del agente se convierte en incidentes.",
+            "No lo uses en código crítico de seguridad, migraciones sin tests ni decisiones de diseño sin dueño."
+          ],
+          "practica": {
+            "enunciado": "Haz un cambio real de principio a fin con un agente de código, con la red de seguridad completa, y evalúa el experimento con números.\n\n**Criterios de logro:**\n\n- La especificación y los tests que definen el éxito están escritos antes de soltar al agente.\n- El alcance está limitado por escrito (archivos, comandos, rama propia) y el agente no salió de él.\n- Leíste el diff completo y documentaste cada defecto encontrado y cada corrección que tuviste que pedir.\n- La suite quedó en verde antes del merge y CI (si existe) aprobó el cambio.\n- Registraste tiempo total y número de intervenciones tuyas, comparado contra tu estimación sin agente.",
+            "pasos": [
+              "Elige un bug o feature pequeña en un proyecto que tenga tests.",
+              "Escribe la especificación, los tests de éxito y los límites de alcance; crea una rama propia.",
+              "Suelta al agente sobre esa tarea y deja que itere contra los tests.",
+              "Lee el diff completo, lista los defectos y las correcciones pedidas, y corrige lo que falte.",
+              "Merge solo con la suite en verde; escribe el balance final de tiempo e intervenciones."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "The Missing Semester of Your CS Education",
+              "url": "https://missing.csail.mit.edu/",
+              "provider": "MIT",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Lecture «Agentic Coding» (edición 2026).",
+              "idioma": "en",
+              "descripcion": "La clase de MIT sobre el flujo práctico de trabajar con agentes de código: qué esperar y cómo mantener el control.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "MIT 6.1040: Software Construction Studio",
+              "url": "https://61040.github.io/fa26/",
+              "provider": "MIT EECS",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Assignments y notas del Schedule: cómo un curso de diseño integra agentes de IA en el proceso de construcción.",
+              "idioma": "en",
+              "descripcion": "El studio de MIT donde el uso de agentes de IA es parte del proceso evaluado, no un experimento aparte.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "OWASP Cheat Sheet Series",
+              "url": "https://cheatsheetseries.owasp.org/",
+              "provider": "OWASP Foundation",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY-SA 4.0", "sourceUrl": "https://creativecommons.org/licenses/by-sa/4.0/" },
+              "roles": ["depth"],
+              "entryPoints": "«AI Agent Security».",
+              "idioma": "en",
+              "descripcion": "La cheat sheet de seguridad específica para agentes de IA: los límites de permisos y controles que este tema recomienda.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-11-06-proceso-y-criterio",
+          "titulo": "El proceso del equipo: revisión, propiedad y criterio propio",
+          "minutosEstimados": 60,
+          "resumen": "Cuando escribir código deja de ser el cuello de botella, el cuello de botella se mueve a decidir qué escribir y revisar lo escrito. El proceso del equipo tiene que actualizarse en cuatro puntos.\n\nPropiedad: el cambio se entrega a nombre de una persona, y esa persona responde por él aunque lo haya redactado un modelo. Los estándares de review no bajan porque el autor sea rápido: la guía de Google lo aplica a autores humanos y aquí también; un PR de 2000 líneas generadas en 30 segundos no es revisable, y lo no revisable no entra.\n\nDefinición de hecho: código generado sin tests que lo respalden ni revisión que lo haya leído no está hecho, está sin terminar. Los equipos que funcionan incluyen en su definición de hecho los artefactos de siempre — tests, revisión, documentación del porqué — porque el porqué se pierde más rápido: nadie sufrió el problema que el código resuelve.\n\nDesarrollo de criterio: si delegas todo, con el tiempo no podrás revisar; la revisión exige saber escribir. Los equipos serios alternan tareas con y sin IA — sobre todo para quienes están aprendiendo — y tratan la salida del modelo como material de estudio, no como veredicto.\n\nMedición honesta: líneas generadas o commits no son progreso; progreso es cambio que llega a producción sin revertirse y sin incidentes. Medir por volumen solo incentiva el volumen.\n\nNinguno de estos puntos es nuevo; la IA solo los vuelve innegociables. El oficio sigue siendo el mismo: entregar software que el equipo entiende y puede mantener, con más peso en la parte que ningún modelo puede hacer por ti: decidir bien qué vale la pena construir.",
+          "ideasClave": [
+            "El cuello de botella se mueve de escribir código a decidir qué escribir y revisar lo escrito.",
+            "Un cambio se entrega a nombre de una persona, y esa persona responde por todo el diff.",
+            "Código sin tests ni revisión no está hecho: está sin terminar.",
+            "Si delegas todo, dejarás de poder revisar: alterna tareas con y sin IA para conservar el criterio.",
+            "Progreso es cambio en producción sin reversiones; las líneas generadas no son métrica."
+          ],
+          "practica": {
+            "enunciado": "Redacta la política de uso de IA de tu equipo (o personal, si trabajas solo) y aplícala a un cambio real ya hecho.\n\n**Criterios de logro:**\n\n- La política cabe en una página y tiene las cuatro secciones: delegable directo, exige tests antes de generar, prohibido delegar, estándar de revisión para diffs generados.\n- El estándar de revisión tiene criterios medibles (tamaño máximo de diff, checklist, quién firma), no «revisar bien».\n- Aplicaste la política a un cambio real, tuyo o de un proyecto abierto, y escribiste el veredicto: habría pasado o no, y por qué.\n- La política incluye al menos una regla explícita de cuándo está prohibido delegar.",
+            "pasos": [
+              "Escribe las cuatro secciones de la política con ejemplos concretos por sección.",
+              "Define el estándar de revisión para diffs generados con criterios medibles.",
+              "Elige un cambio real ya hecho (tu PR o de un proyecto abierto).",
+              "Evalúalo contra la política punto por punto y escribe el veredicto.",
+              "Ajusta la política con lo que el ejercicio reveló."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Software Engineering at Google",
+              "url": "https://abseil.io/resources/swe-book",
+              "provider": "Google (Winters, Manshreck y Wright)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-ND 4.0" },
+              "roles": ["depth"],
+              "entryPoints": "Capítulos «Testing Culture» y «What Is Software Engineering?».",
+              "idioma": "en",
+              "descripcion": "La referencia sobre cultura y proceso de ingeniería a escala: la base para pensar propiedad, definición de hecho y medición.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Google Engineering Practices",
+              "url": "https://google.github.io/eng-practices/",
+              "provider": "Google",
+              "kind": "docs",
+              "access": "free",
+              "license": { "spdx": "CC BY 3.0", "sourceUrl": "https://github.com/google/eng-practices" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "«How to do a code review» y «The Change Author's Guide».",
+              "idioma": "en",
+              "descripcion": "Las checklists concretas de revisión y autoría que esta política de equipo adapta para diffs generados.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "MIT 6.1040: Software Construction Studio",
+              "url": "https://61040.github.io/fa26/",
+              "provider": "MIT EECS",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Class Guide y FAQ: expectativas del curso sobre autoría y uso de IA en el trabajo del studio.",
+              "idioma": "en",
+              "descripcion": "Un ejemplo real de expectativas formales sobre cómo usar IA en el proceso de construir software, escritas para un curso completo.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

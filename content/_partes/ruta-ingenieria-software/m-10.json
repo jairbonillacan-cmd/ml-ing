@@ -1,0 +1,327 @@
+{
+  "id": "ruta-ingenieria-software",
+  "nombre": "Ingeniería de Software",
+  "descripcion": "Para subir de nivel en el oficio, con o sin ML: herramientas, diseño y calidad de código, pruebas, desarrollo web, bases de datos, arquitectura de sistemas, sistemas operativos y redes, sistemas distribuidos, seguridad, cómputo paralelo y GPU, y diseño de software con IA.",
+  "publico": "Personas que ya programan y quieren las bases de ingeniería de software que enseñan las universidades de referencia.",
+  "requisitos": [
+    "Programar con soltura en algún lenguaje",
+    "Ganas de leer código y de construir sistemas completos"
+  ],
+  "modulos": [
+    {
+      "id": "modulo-isw-10-programacion-paralela-gpu",
+      "nombre": "Programación paralela y GPU",
+      "descripcion": "Al terminar, lees un programa paralelo y sabes dónde pierde rendimiento, escribes código concurrente correcto con locks, y entiendes por qué el deep learning moderno corre en GPU y cómo se organiza un kernel.",
+      "temas": [
+        {
+          "id": "tema-isw-10-01-por-que-paralelizar",
+          "titulo": "Por qué paralelizar: rendimiento, no magia",
+          "minutosEstimados": 75,
+          "resumen": "Desde mediados de los 2000 los procesadores casi no suben de frecuencia: crecen en núcleos y en unidades especializadas. El rendimiento de un programa moderno ya no depende solo de escribir menos instrucciones, sino de organizar el trabajo para que se ejecute a la vez. Conviene distinguir dos palabras que suelen confundirse: concurrencia es estructurar el programa en tareas que progresan intercaladas (aunque usen un solo núcleo); paralelismo es ejecutar tareas exactamente al mismo tiempo en varios núcleos.\n\nPara decidir si vale la pena paralelizar, dos preguntas. Primero, qué quieres mejorar: throughput (procesar más unidades por segundo, típico de servidores y procesos por lotes) o latencia (que una sola operación termine antes); las estrategias son distintas. Segundo, cuánto puedes ganar: la ley de Amdahl dice que si una fracción s del trabajo es secuencial, el speedup máximo es 1/s, por mucho hardware que agregues: un programa con 10% secuencial nunca pasa de 10x. CS149 enseña otro modelo, más fino: medir el trabajo total (work) y la ruta crítica (span); el speedup ideal es work/span, y donde tu speedup real se separa de ese límite está el problema.\n\nReconoce también los dos estilos que vas a encontrar en todos los sistemas: paralelismo de datos (aplicar la misma operación a millones de elementos, como un bucle vectorizado o un kernel de GPU) y paralelismo de tareas (tareas independientes que un scheduler distribuye, a veces con work stealing: cada núcleo tiene su cola y roba trabajo cuando se vacía).\n\nY la regla que amarra todo: medir antes de optimizar. Un perfilador y una tabla de speedups contra el número de hilos te dicen si el problema es serialización, comunicación o que tu bucle era rápido de por sí.",
+          "ideasClave": [
+            "La frecuencia dejó de crecer: el rendimiento hoy se gana organizando el trabajo en paralelo, no solo escribiendo menos instrucciones.",
+            "Concurrencia = tareas que progresan intercaladas; paralelismo = tareas que se ejecutan a la vez.",
+            "Ley de Amdahl: con una fracción secuencial s, el speedup máximo es 1/s; la parte serial manda.",
+            "Throughput y latencia son metas distintas: define cuál buscas antes de elegir estrategia.",
+            "El speedup ideal es work/span: donde tu speedup real se separa de ese límite está el problema.",
+            "Mide antes de optimizar: tabla de speedups contra número de hilos, no intuición."
+          ],
+          "practica": {
+            "enunciado": "Mide cómo escala un programa real al agregar hilos y compara contra lo que la ley de Amdahl predice.\n\n**Criterios de logro:**\n\n- Tienes una versión serial de referencia de una tarea intensiva en CPU (contar primos, renderizar lotes, etc.) y una tabla de tiempos con 1, 2, 4 y 8 hilos (o procesos).\n- La tabla muestra el speedup de cada configuración calculado contra la versión serial.\n- Estimaste la fracción secuencial de tu programa con la fórmula de Amdahl y reportas el speedup máximo teórico.\n- Escribes 3 líneas explicando por qué tu speedup observado se desvía del límite (overhead, serialización, memoria).",
+            "pasos": [
+              "Elige una tarea intensiva en CPU trivialmente paralelizable y escribe la versión serial de referencia.",
+              "Corre la versión serial sola y registra su tiempo con precisión (varias corridas, mediana).",
+              "Crea versiones con 1, 2, 4 y 8 hilos (o procesos) que resuelvan exactamente el mismo problema.",
+              "Calcula el speedup de cada configuración y ponlo en una tabla.",
+              "Estima la fracción secuencial con la fórmula de Amdahl y compara contra tus mediciones.",
+              "Escribe 3 líneas sobre qué explica la desviación entre lo teórico y lo medido."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Stanford CS149: Parallel Computing",
+              "url": "https://gfxcourses.stanford.edu/cs149/",
+              "provider": "Stanford University",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Lectures «Why Parallelism? Why Efficiency?» y «Parallelizing Code: An Example Thought Process»; Assignment 1 (rendimiento de un programa paralelo en CPU de cuatro núcleos).",
+              "idioma": "en",
+              "descripcion": "El curso de referencia abierto en paralelismo CPU/GPU: lectures completas y assignments públicos; es la columna vertebral de este módulo.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "CMU 15-213: Introduction to Computer Systems",
+              "url": "https://www.cs.cmu.edu/~213/",
+              "provider": "Carnegie Mellon University",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Lectures y labs públicos del schedule Fall 2026; capítulos 1 a 3 de CS:APP (representación de datos y código a nivel máquina).",
+              "idioma": "en",
+              "descripcion": "La visión de programador del hardware (núcleos, caches, memoria) que da contexto a todo el módulo; sus labs son legendarios.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-10-02-simd-vectorizacion",
+          "titulo": "SIMD y vectorización: el paralelismo oculto en cada núcleo",
+          "minutosEstimados": 60,
+          "resumen": "Dentro de cada núcleo moderno hay una unidad SIMD (Single Instruction, Multiple Data): una instrucción que aplica la misma operación a varios datos a la vez. Sumar dos arreglos de ocho enteros puede ser una sola instrucción en vez de ocho. A este nivel se le llama paralelismo de datos a nivel de instrucción, y está detrás de bibliotecas como NumPy, de los kernels de GPU y de cualquier códec de video.\n\nPara aprovecharlo, el código tiene que ser vectorizable: operaciones independientes entre sí, accesos a memoria contiguos y pocas ramas dentro del bucle. El compilador a veces vectoriza solo; otras necesitas ayudarlo reestructurando el bucle o usando operaciones sobre arreglos completos. Los enemigos son claros: dependencias entre iteraciones, saltos que dependen de los datos (branches) y accesos dispersos (gather/scatter), que cuestan mucho más que los contiguos.\n\nLa versión accesible de esta idea es operar sobre arreglos en vez de elementos: en Python, reemplazar un bucle for con operaciones de NumPy no solo quita el overhead del intérprete, también deja que la biblioteca use las instrucciones vectoriales del procesador por ti.\n\n```python\nimport numpy as np, time\n\nn = 10_000_000\na = np.random.rand(n)\nb = np.random.rand(n)\n\nt0 = time.perf_counter()\nr1 = [x + y for x, y in zip(a, b)]   # escalar: un dato por iteración\nt1 = time.perf_counter()\nr2 = a + b                           # vectorizado: SIMD por debajo\nt2 = time.perf_counter()\n\nprint(f\"bucle: {t1-t0:.3f}s | numpy: {t2-t1:.6f}s\")\n```\n\nErrores típicos: creer que vectorizar siempre acelera (con arreglos chicos el costo de crear copias domina) y medir con datos que caben en cache, donde el resultado no representa tu carga real. Mide con tamaños del problema que te importa resolver.",
+          "ideasClave": [
+            "SIMD: una instrucción aplica la misma operación a varios datos; es el paralelismo dentro de cada núcleo.",
+            "Vectorizable = iteraciones independientes, memoria contigua y pocas ramas dentro del bucle.",
+            "Branches y accesos dispersos (gather/scatter) son lo caro; contiguo y sin saltos es lo rápido.",
+            "Operar sobre arreglos completos (NumPy) delega la vectorización en la biblioteca.",
+            "Vectorizar no siempre acelera: con datos chicos el overhead domina; mide con tamaños reales."
+          ],
+          "practica": {
+            "enunciado": "Compara una misma operación pesada escrita como bucle escalar y como operación vectorizada, y explica la diferencia de rendimiento.\n\n**Criterios de logro:**\n\n- Tu notebook o script corre de principio a fin y compara bucle puro contra NumPy sobre un arreglo de al menos 10 millones de elementos.\n- Reportas la mediana de al menos 5 corridas por versión y el speedup calculado.\n- Repites la medición con al menos 3 tamaños distintos de arreglo y describes cómo cambia la relación.\n- Documentas un caso donde vectorizar no ayuda (o ayuda poco) y una explicación de por qué.",
+            "pasos": [
+              "Elige una operación elemental (suma, normalización, multiplicación) sobre arreglos grandes.",
+              "Escribe la versión con bucle y la versión con operaciones de NumPy.",
+              "Mide cada versión 5 veces con perf_counter y calcula la mediana y el speedup.",
+              "Repite con arreglos de 1e5, 1e6 y 1e7 elementos y compara las tres filas.",
+              "Escribe la explicación: qué parte del speedup es intérprete y qué parte es vectorización."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Stanford CS149: Parallel Computing",
+              "url": "https://gfxcourses.stanford.edu/cs149/",
+              "provider": "Stanford University",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Lectures «A Modern Multi-Core Processor (Part I)» (SIMD y las formas de paralelismo) y «Modern Multi-Core Architecture (Part II) + ISPC Programming Abstractions».",
+              "idioma": "en",
+              "descripcion": "Las lectures que explican cómo funciona SIMD por dentro y cómo se escribe código que el hardware puede vectorizar.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Scientific Python Lectures",
+              "url": "https://lectures.scientific-python.org/",
+              "provider": "Comunidad Scientific Python",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY 4.0", "sourceUrl": "https://github.com/scipy-lectures/scientific-python-lectures/blob/main/LICENSE.md" },
+              "roles": ["practice"],
+              "entryPoints": "Capítulo de NumPy: creación de arreglos y operaciones vectorizadas sobre arreglos completos.",
+              "idioma": "en",
+              "descripcion": "El libro oficial del ecosistema scientific Python: aquí se practica el estilo de operar sobre arreglos que esconde la vectorización.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-10-03-hilos-y-sincronizacion",
+          "titulo": "Hilos y memoria compartida: condiciones carrera y sincronización",
+          "minutosEstimados": 90,
+          "resumen": "Dos hilos que comparten una variable y la actualizan a la vez pueden perder actualizaciones: ambos leen el mismo valor, cada uno suma, y el resultado guarda una sola suma. Eso es una condición de carrera (race condition): el resultado depende del entrelazado de instrucciones, que decide el scheduler y que tú no controlas. No siempre se manifiesta: un programa puede correr años y fallar el día que cambia la carga.\n\nLa herramienta básica es el lock (mutex): alrededor de la zona crítica, la secuencia que toca el estado compartido, un lock garantiza que entra un hilo a la vez. Lo que protege el lock no es la variable: es el invariante de tus datos (por ejemplo, «el total refleja todas las operaciones aplicadas»); si dos bloques de código tocan el mismo invariante con locks distintos, sigues roto. Para esperar por eventos hay condition variables (un hilo duerme hasta que otro avisa), y para contar o comparar hay operaciones atómicas, más baratas que un lock cuando la operación es simple.\n\nEl peligro clásico es el deadlock: dos hilos que cada uno tiene un lock y espera el del otro, para siempre. La defensa práctica es dar un orden total a los locks y adquirirlos siempre en el mismo orden, y nunca sostener un lock mientras esperas otra cosa.\n\n```python\nimport threading\n\ncontador = 0\nlock = threading.Lock()\n\ndef sumar(n):\n    global contador\n    for _ in range(n):\n        with lock:      # sin este lock se pierden actualizaciones\n            contador += 1\n\nhilos = [threading.Thread(target=sumar, args=(100_000,)) for _ in range(4)]\nfor h in hilos: h.start()\nfor h in hilos: h.join()\nprint(contador)         # con lock: 400000; sin lock: casi siempre menos\n```\n\nNota de exactitud: a fines de 2026 CPython trae el GIL por defecto, que serializa la ejecución de bytecode y oculta algunas carreras (existe una versión sin GIL como opción experimental); los conceptos no cambian, y en procesos u otros lenguajes las carreras se ven de frente. Errores típicos: proteger escrituras y olvidar lecturas, llamar a código ajeno dentro de un lock, y creer que un test verde prueba la ausencia de carreras.",
+          "ideasClave": [
+            "Condición de carrera: el resultado depende del entrelazado de hilos; suele quedar latente y fallar bajo carga.",
+            "El lock protege el invariante de tus datos, no la variable: un invariante, un lock.",
+            "Deadlock: cada hilo espera el lock del otro; adquiere los locks siempre en el mismo orden.",
+            "Operaciones atómicas y condition variables cubren contar y esperar sin construir todo con locks.",
+            "Un test verde no prueba la ausencia de carreras: solo prueba un entrelazado."
+          ],
+          "practica": {
+            "enunciado": "Construye el demo clásico de la carrera con un contador compartido, y luego arréglalo y mide el costo de la corrección.\n\n**Criterios de logro:**\n\n- La versión sin lock corre 10 veces con varios hilos y en al menos una corrida el total es menor al esperado (carrera reproducida).\n- La versión con lock da el resultado exacto en las 10 corridas y registras el tiempo extra que cuesta el lock.\n- El invariante que protege el lock está escrito en un comentario del código.\n- Agregas dos recursos con dos locks, explicas cómo podría trabarse en deadlock y muestras el orden fijo de adquisición que lo evita.",
+            "pasos": [
+              "Escribe un contador compartido incrementado muchas veces por 4 u 8 hilos, sin sincronización.",
+              "Corre 10 veces y documenta las corridas donde se pierden actualizaciones.",
+              "Corrígelo con un lock y repite las 10 corridas; mide el tiempo de ambas versiones.",
+              "Escribe en un comentario el invariante que el lock protege.",
+              "Agrega una variante con dos locks y documenta el orden de adquisición que evita el deadlock."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Operating Systems: Three Easy Pieces (OSTEP)",
+              "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+              "provider": "University of Wisconsin-Madison (Remzi y Andrea Arpaci-Dusseau)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Parte de concurrencia: «The Crux of Concurrency» (capítulo 26 en adelante); homeworks con simuladores de locks y condition variables.",
+              "idioma": "en",
+              "descripcion": "El libro gratuito de sistemas operativos más usado en universidades; sus capítulos de concurrencia son la mejor introducción paso a paso a locks y carreras.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Stanford CS149: Parallel Computing",
+              "url": "https://gfxcourses.stanford.edu/cs149/",
+              "provider": "Stanford University",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Lectures «Implementing Synchronization + Memory Consistency» y «Fine-Grained Locking and Lock-Free Programming».",
+              "idioma": "en",
+              "descripcion": "Profundiza en cómo se implementan las primitivas de sincronización por debajo y qué pasa con la memoria cuando varios núcleos escriben.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-10-04-localidad-y-caches",
+          "titulo": "Localidad y caches: por qué más hilos no siempre es más rápido",
+          "minutosEstimados": 75,
+          "resumen": "El procesador ejecuta operaciones en nanosegundos, pero la memoria principal es unas cien veces más lenta. La jerarquía de caches (registros, L1, L2, L3, RAM) tapa esa brecha guardando cerca lo que se usó hace poco: cada vez que tocas un byte llega a la cache una línea completa (usualmente 64 bytes). Por eso el orden en que recorres tus datos puede importar más que el número de operaciones: recorrer una matriz por filas cuando está almacenada por filas aprovecha cada línea; por columnas, tiras una línea por cada elemento.\n\nLas dos palancas son la localidad temporal (reusar pronto lo mismo) y la espacial (usar lo que está al lado). En código paralelo aparecen dos costos nuevos. False sharing: dos hilos escriben variables distintas que caen en la misma línea de cache; el protocolo de coherencia, que mantiene las copias de cada núcleo consistentes, hace ping-pong de la línea entre caches, y el programa puede ir más lento con más hilos que con menos. Y ancho de banda: si varios núcleos leen el mismo arreglo grande, la memoria se vuelve el cuello de botella, no el cómputo.\n\nLas contramedidas son concretas: que cada hilo trabaje un bloque contiguo y privado de los datos (particionar, no intercalar), empaquetar lo que se usa junto, y preferir arreglos planos a estructuras con punteros dispersos.\n\nY el hábito que lo sostiene: medir. Estos efectos son invisibles a simple vista; una tabla de tiempos contra el orden de recorrido o el número de hilos los hace obvios.\n\nErrores típicos: atribuir a «muchos hilos» una lentitud que es false sharing, y optimizar localidad de un bucle que nunca estuvo en el camino crítico (mide primero).",
+          "ideasClave": [
+            "La memoria es jerárquica y se mueve en líneas de cache (usualmente 64 bytes): el orden de acceso decide si la aprovechas.",
+            "Localidad temporal y espacial: reusar pronto y usar vecinos; así la cache guarda datos útiles.",
+            "False sharing: variables distintas en la misma línea de cache hacen ping-pong entre núcleos por coherencia.",
+            "Con suficientes hilos, el cuello de botella suele ser el ancho de banda de memoria, no el cómputo.",
+            "Particiona los datos en bloques privados por hilo; no compartas escrituras sin querer."
+          ],
+          "practica": {
+            "enunciado": "Ejecuta dos experimentos de medición sobre localidad: el orden de recorrido de una matriz y el false sharing entre hilos.\n\n**Criterios de logro:**\n\n- Recorres una matriz grande (por ejemplo 10000 por 10000) por filas y por columnas, mides ambas versiones y reportas la diferencia con su explicación (líneas de cache).\n- El demo de false sharing corre con hilos reales (C, C++, Rust o Java; en Python usa procesos con memoria compartida) y muestra la versión con contadores vecinos más lenta que la versión con contadores separados.\n- La versión corregida recupera el rendimiento y el código marca qué cambió.\n- Escribes 5 líneas explicando ambos efectos usando las ideas de línea de cache y coherencia.",
+            "pasos": [
+              "Crea una matriz grande y dos funciones de recorrido: por filas y por columnas; mide y compara.",
+              "Escribe dos hilos que incrementen cada uno su contador, mil millones de veces, con los contadores adyacentes.",
+              "Mide; luego separa los contadores (padding o estructura propia) y mide de nuevo.",
+              "Repite cada medición varias veces y reporta medianas.",
+              "Escribe la explicación de 5 líneas conectando ambos resultados con líneas de cache y coherencia."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Stanford CS149: Parallel Computing",
+              "url": "https://gfxcourses.stanford.edu/cs149/",
+              "provider": "Stanford University",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Lectures «Program Optimization 2: Locality and Communication» y «Cache Coherence».",
+              "idioma": "en",
+              "descripcion": "Las lectures donde la localidad y la coherencia de cache se enseñan como decisiones de diseño, con ejemplos medidos.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "CMU 15-213: Introduction to Computer Systems",
+              "url": "https://www.cs.cmu.edu/~213/",
+              "provider": "Carnegie Mellon University",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["practice", "depth"],
+              "entryPoints": "Capítulo 6 de CS:APP (jerarquía de memoria) y el cache lab del schedule Fall 2026; labs públicos.",
+              "idioma": "en",
+              "descripcion": "El material clásico sobre la jerarquía de memoria desde el punto de vista del programador, con un lab dedicado a optimizar por localidad.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-10-05-gpu-modelo-de-programacion",
+          "titulo": "La GPU: arquitectura y modelo de programación",
+          "minutosEstimados": 90,
+          "resumen": "Una GPU no es una CPU con más núcleos: es un procesador diseñado para ejecutar miles de hilos a la vez, a cambio de núcleos simples, sin la lógica de predicción de saltos ni las caches grandes de una CPU. La idea central es el paralelismo de datos masivo: el mismo programa (kernel) corre sobre miles de elementos, y la GPU esconde la latencia de memoria cambiando de hilo cuando uno espera, en vez de acelerar al hilo actual.\n\nEl modelo de programación (CUDA y equivalentes) te hace pensar en dos espacios y tres memorias. Espacios: los hilos se agrupan en bloques y los bloques forman una grilla (grid). Memorias: global (grande y lenta), compartida por bloque (pequeña, rápida y programable) y registros. El rendimiento se juega en la organización: en hardware NVIDIA los hilos de un bloque se ejecutan en grupos de 32 (warps) que corren la misma instrucción; si los hilos del warp se separan por una condición (divergencia), se serializa. Y el patrón que domina todo es la coalescencia: hilos vecinos leyendo direcciones vecinas, para que un acceso se convierta en pocas transacciones de memoria.\n\nLa disciplina mental que enseña CS149 es data-parallel thinking: en vez de preguntar cómo paralelizo este bucle, preguntar qué operación independiente puedo aplicar a todos mis datos a la vez, y qué organización de hilos y memoria minimiza los accesos lentos.\n\n```c\n__global__ void sumar(const float* a, const float* b, float* c, int n) {\n    int i = blockIdx.x * blockDim.x + threadIdx.x;\n    if (i < n) c[i] = a[i] + b[i];\n}\n/* lanzamiento: N/256 bloques de 256 hilos; cada hilo calcula un elemento */\n```\n\nErrores típicos: usar la GPU con datos chicos (la transferencia CPU-GPU domina y sales perdiendo) y escribir kernels con divergencia y accesos dispersos, que desperdician justo lo que la GPU tiene de sobra.",
+          "ideasClave": [
+            "GPU = miles de hilos simples a la vez; esconde latencia cambiando de hilo, no acelerando uno.",
+            "Un kernel se organiza en bloques dentro de una grilla; en NVIDIA los hilos corren en warps de 32.",
+            "Divergencia dentro de un warp serializa; coalescencia (hilos vecinos, direcciones vecinas) es el patrón clave.",
+            "Memoria global lenta y grande; memoria compartida por bloque rápida y pequeña: ahí se gana el rendimiento.",
+            "Data-parallel thinking: qué operación independiente aplico a todos mis datos, no cómo paralelizo este bucle."
+          ],
+          "practica": {
+            "enunciado": "Escribe y mide tu primer kernel en GPU con CuPy o Numba CUDA (Colab ofrece GPU gratis), y encuentra el punto donde la GPU deja de ganar.\n\n**Criterios de logro:**\n\n- Tu notebook corre de principio a fin en Colab con GPU y el resultado del kernel coincide con la versión de referencia en NumPy.\n- Reportas una tabla de tiempos CPU contra GPU para al menos 3 tamaños de datos, con el mismo cómputo.\n- Identificas el tamaño a partir del cual la GPU gana y lo explicas por el costo de transferencia CPU-GPU.\n- Corres el kernel con al menos dos tamaños de bloque distintos y reportas la diferencia.",
+            "pasos": [
+              "Abre un notebook de Colab con GPU y verifica el dispositivo disponible.",
+              "Implementa la suma (o normalización) de dos arreglos grandes en NumPy, como referencia correcta.",
+              "Implementa el mismo cómputo con CuPy o Numba CUDA y verifica contra la referencia.",
+              "Mide CPU contra GPU con 3 tamaños crecientes, incluyendo el costo de transferir los datos.",
+              "Varía el tamaño de bloque del kernel y reporta qué cambió."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Stanford CS149: Parallel Computing",
+              "url": "https://gfxcourses.stanford.edu/cs149/",
+              "provider": "Stanford University",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "practice", "depth"],
+              "entryPoints": "Lectures «GPU Architecture and CUDA Programming» y «Data-Parallel Thinking»; Assignment 3 (un circle renderer escrito en CUDA, público).",
+              "idioma": "en",
+              "descripcion": "La mejor introducción abierta a la arquitectura de GPU y al modelo CUDA, con un assignment completo para practicar.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "CMU 10-414/714: Deep Learning Systems",
+              "url": "https://dlsyscourse.org/",
+              "provider": "Carnegie Mellon University (Tianqi Chen)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["practice", "depth"],
+              "entryPoints": "HW3 (librería NDArray con backends CPU y CUDA: memory coalescing y tiling); grabaciones 2022 disponibles en YouTube.",
+              "idioma": "en",
+              "descripcion": "El curso donde construyes tu propia librería de deep learning; su homework de backends CUDA es la continuación natural de tu primer kernel.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        },
+        {
+          "id": "tema-isw-10-06-dnn-en-gpu",
+          "titulo": "DNNs en GPU: por qué el entrenamiento moderno vive ahí",
+          "minutosEstimados": 90,
+          "resumen": "Entrenar un modelo de deep learning es, en el fondo, hacer millones de multiplicaciones de matrices y convoluciones: operaciones con millones de elementos independientes, exactamente lo que una GPU ejecuta bien. Por eso el ecosistema entero vive ahí: PyTorch y TensorFlow no paralelizan tu bucle de Python; llaman kernels preescritos (cuDNN y similares) que procesan tensores completos en la GPU.\n\nTres lecciones duraderas. Primero, la aritmética domina: el costo de un transformer está en las multiplicaciones matriz-matriz (GEMM); la GPU las hace masivamente en paralelo, y por eso los tamaños de lote y de modelo existen para llenar la GPU, no por estética. Segundo, el cuello de botella se mueve: con modelos o lotes chicos, la GPU espera datos (la transferencia CPU-GPU) o espera kernels que no la llenan; el mismo hardware puede estar ocioso o saturado según la forma del problema. Tercero, hay vida más allá de la GPU: los aceleradores especializados (TPU, Trainium y otros) aparecen donde la carga de trabajo es suficientemente uniforme; evaluar ese trade-off es trabajo de ingeniería, no de fe.\n\n```python\nimport torch\n\ndevice = \"cuda\" if torch.cuda.is_available() else \"cpu\"\na = torch.randn(4096, 4096, device=device)\nb = torch.randn(4096, 4096, device=device)\n\ninicio = torch.cuda.Event(enable_timing=True)\nfin = torch.cuda.Event(enable_timing=True)\ninicio.record()\nfor _ in range(10):\n    c = a @ b        # GEMM: la operación que domina el entrenamiento\nfin.record()\ntorch.cuda.synchronize()  # la GPU es asincrónica: hay que esperar para medir\nprint(f\"10 GEMM de 4096x4096: {inicio.elapsed_time(fin):.1f} ms en {device}\")\n```\n\nEn la práctica, esto significa leer los números de tu entrenamiento: utilización de GPU, tiempo por paso y tamaño de lote que llena la memoria; y entender que cada optimización (precisión mixta, kernels fusionados, tiling) ataca una restricción concreta de esas.",
+          "ideasClave": [
+            "Entrenar es hacer GEMMs y convoluciones a escala masiva: por eso el deep learning vive en GPU.",
+            "Los frameworks no paralelizan tu Python: llaman kernels preescritos sobre tensores completos.",
+            "El lote y el tamaño del modelo existen para llenar la GPU; un problema chico deja hardware ocioso.",
+            "El cuello de botella se mueve: cómputo, transferencia de datos o memoria; mide utilización antes de optimizar.",
+            "Los aceleradores especializados existen donde la carga es uniforme: evalúa el trade-off con datos."
+          ],
+          "practica": {
+            "enunciado": "Perfila un entrenamiento real en Colab (GPU gratis) y responde, con mediciones, qué limita cada configuración.\n\n**Criterios de logro:**\n\n- Tu notebook entrena una red pequeña (una CNN sobre CIFAR-10 o un mini-transformer) de principio a fin en Colab.\n- Reportas tiempo por paso y utilización de GPU para 4 configuraciones: base, lote duplicado, modelo a la mitad y todo en CPU.\n- La comparación CPU contra GPU del mismo modelo está medida y explicada.\n- Escribes 5 líneas diciendo qué limita cada configuración (cómputo, transferencia o subutilización) y cuándo la GPU no ayuda.",
+            "pasos": [
+              "Elige o escribe una red pequeña con dataset público y entrena en Colab con GPU.",
+              "Mide el tiempo por paso durante algunas épocas y registra la utilización de GPU (nvidia-smi o equivalente).",
+              "Repite con el lote duplicado, con el modelo reducido a la mitad y con todo corriendo en CPU.",
+              "Arma la tabla de las 4 configuraciones y calcula la diferencia relativa.",
+              "Escribe la explicación final con los conceptos del tema: GEMM, llenado de GPU y transferencia."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Stanford CS149: Parallel Computing",
+              "url": "https://gfxcourses.stanford.edu/cs149/",
+              "provider": "Stanford University",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Lectures «Efficiently Evaluating DNNs on GPUs: Transformers and ConvNets» y «Hardware Specialization»; Assignment 4 (Conv+MaxPool fusionado en el acelerador Trainium2).",
+              "idioma": "en",
+              "descripcion": "Las lectures que conectan la arquitectura de GPU con la ejecución real de transformers y convnets, y el assignment sobre un acelerador moderno.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            },
+            {
+              "titulo": "Machine Learning Systems (mlsysbook.ai)",
+              "url": "https://mlsysbook.ai/",
+              "provider": "Vijay Janapa Reddi (Harvard University)",
+              "kind": "open-book",
+              "access": "free",
+              "license": { "spdx": "CC BY-NC-SA 4.0" },
+              "roles": ["depth"],
+              "entryPoints": "Vol. I: capítulos de optimization (hardware y entrenamiento eficiente); TinyTorch como serie de ejercicios.",
+              "idioma": "en",
+              "descripcion": "El libro abierto que une hardware, sistemas y ML: explica por qué las DNNs corren donde corren y deja construirlo con TinyTorch.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "verificaciones": [
+    {
+      "url": "https://dlsyscourse.org/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200; homeworks confirmados con WebFetch en esta sesión",
+      "status": "verified"
+    },
+    {
+      "url": "https://mlsysbook.ai/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200; estructura y licencia confirmadas con WebFetch",
+      "status": "verified"
+    },
+    {
+      "url": "https://cs336.stanford.edu/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://karpathy.ai/zero-to-hero.html",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://cs231n.github.io/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200",
+      "status": "verified"
+    },
+    {
+      "url": "https://fleuret.org/lbdl/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200 (redirige a fleuret.org/francois/lbdl.html)",
+      "status": "verified"
+    },
+    {
+      "url": "https://cmu-l3.github.io/anlp-fall2025/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -L HTTP 200; schedule confirmado con WebFetch",
+      "status": "verified"
+    }
+  ]
+}

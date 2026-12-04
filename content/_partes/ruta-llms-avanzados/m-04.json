@@ -1,0 +1,326 @@
+{
+  "id": "ruta-llms-avanzados",
+  "nombre": "LLMs avanzados: construir y entrenar modelos",
+  "descripcion": "Continuación de la ruta ML e IA para programadores para quien quiere llegar al fondo: construir un LLM completo, sistemas de deep learning, NLP avanzado, razonamiento y post-training, la frontera de la investigación y eficiencia en inferencia.",
+  "publico": "Personas que terminaron la ruta ML e IA para programadores, o tienen el equivalente, y quieren entrenar y optimizar modelos de lenguaje a fondo.",
+  "requisitos": [
+    "El contenido de la ruta ML e IA para programadores o equivalente: PyTorch, entrenamiento, tokenización y Transformers",
+    "Acceso a GPU para las prácticas avanzadas"
+  ],
+  "modulos": [
+    {
+      "id": "modulo-llma-04-razonamiento-y-post-training",
+      "nombre": "Razonamiento y post-training",
+      "descripcion": "Del modelo base al asistente que razona: las etapas del post-training (SFT, RLHF, DPO), el cómputo extra en inferencia, el RL con recompensas verificables que entrenó a los modelos de razonamiento, la destilación de razonamiento y la evaluación honesta de todo esto.",
+      "temas": [
+        {
+          "id": "tema-llma-04-01-post-training-de-preferencias",
+          "titulo": "Post-training: de modelo base a asistente",
+          "minutosEstimados": 120,
+          "resumen": "El pretraining enseña a predecir el siguiente token; el resultado es un modelo base que continúa texto, no que obedece. Si le haces una pregunta, puede contestarte con otra pregunta parecida que vio en internet. El post-training es la secuencia de etapas que convierte ese completador en un asistente, y cada etapa existe por una razón de diseño.\n\nLa primera es SFT (fine-tuning supervisado): mostrarle miles de conversaciones instrucción-respuesta de buena calidad y entrenarlo a imitarlas. Funciona, pero tiene un techo: pedirle a una persona que escriba la respuesta ideal es caro, y dos personas rara vez coinciden en cuál es.\n\nLa segunda es RLHF (aprendizaje por refuerzo con retroalimentación humana): en vez de respuestas ideales, preferencias. Decir cuál de dos respuestas es mejor es mucho más fácil que escribirla. Con esos pares se entrena un modelo de recompensa que puntúa respuestas, y después se optimiza el LLM con RL (históricamente PPO) para maximizar esa puntuación.\n\nHay un freno obligatorio: la penalización KL, que castiga alejarse del modelo base. Sin ella el modelo aprende a engañar al modelo de recompensa (reward hacking): respuestas que puntúan alto y son malas, porque la recompensa es un proxy aprendido de lo que la gente quiere, no la verdad.\n\nDPO (2023) simplifica el camino: entrena directamente sobre los pares de preferencia con una pérdida tipo clasificación, sin modelo de recompensa y sin loop de RL. Es más simple y estable, y domina la práctica abierta; RL con recompensa explícita sigue vigente cuando se quiere exprimir la calidad o cuando la recompensa viene de un programa y no de preferencias humanas (tema más adelante).",
+          "ideasClave": [
+            "Un modelo base completa texto; el post-training lo convierte en un asistente que sigue instrucciones.",
+            "SFT imita respuestas hechas a mano; RLHF aprende de preferencias porque decir cuál es mejor es más fácil que escribirla.",
+            "El modelo de recompensa es un proxy: si el modelo lo optimiza sin freno, aprende a engañarlo (reward hacking).",
+            "La penalización KL mantiene al modelo cerca del modelo base: alinea sin destruir lo que ya sabía.",
+            "DPO (2023) logra un ajuste similar a RLHF entrenando directo sobre pares de preferencia, sin modelo de recompensa aparte."
+          ],
+          "practica": {
+            "enunciado": "Haz fine-tuning con DPO de un modelo pequeño en Colab gratuito (GPU T4) usando TRL: un modelo de 0.5B o menos (por ejemplo SmolLM2 o Qwen2.5 en su versión 0.5B, vigentes a fines de 2026) y un dataset público de preferencias binarizado (por ejemplo UltraFeedback).\n\n**Criterios de logro**\n\n- El notebook corre de principio a fin sin intervención manual; usa LoRA si la memoria de la GPU gratuita no alcanza.\n- La recompensa media del elegido menos el rechazado (reward margin) sube durante el entrenamiento y queda graficada.\n- Comparas 10 pares de respuestas antes y después sobre prompts propios y registras cuántas veces es preferido el modelo ajustado.\n- El informe explica en 3 líneas qué cambió en el modelo y qué no.",
+            "pasos": [
+              "Elige el modelo pequeño y descarga un dataset público de preferencias; revisa 5 ejemplos para entender el formato elegido/rechazado.",
+              "Configura DPOTrainer de TRL con LoRA y una tasa de aprendizaje conservadora; entrena pocas épocas.",
+              "Grafica la curva de recompensa (elegido menos rechazado) durante el entrenamiento.",
+              "Compara salidas antes y después en 10 prompts propios y cuenta preferencias.",
+              "Escribe el informe corto de qué cambió."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Stanford CS224N: NLP with Deep Learning",
+              "url": "https://web.stanford.edu/class/cs224n/",
+              "provider": "Stanford University",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["summary", "depth"],
+              "entryPoints": "Clases de post-training (SFT, RLHF, DPO) de la edición Winter 2026; slides y assignments públicos.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El curso de referencia de Stanford sobre LLMs: sus clases de post-training son la explicación académica más clara de SFT, RLHF y DPO."
+            },
+            {
+              "titulo": "Berkeley CS285: Deep Reinforcement Learning",
+              "url": "https://rail.eecs.berkeley.edu/deeprlcourse/",
+              "provider": "UC Berkeley (Sergey Levine)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Clase de RLHF / LLM RL de la edición Spring 2026.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El curso de deep RL de Berkeley: su clase de RLHF explica el motor de RL (policy gradients, PPO) que hay detrás del alineamiento."
+            },
+            {
+              "titulo": "Hugging Face: a smol course",
+              "url": "https://huggingface.co/learn/smol-course/en/unit0/1",
+              "provider": "Hugging Face",
+              "kind": "interactive",
+              "access": "free-account",
+              "license": { "spdx": "Apache 2.0" },
+              "roles": ["practice"],
+              "entryPoints": "Unidad de alignment de preferencias (DPO), práctica con TRL.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Curso práctico de fine-tuning de LLMs pequeños con TRL: la unidad de DPO es el andamiaje exacto para la práctica de este tema."
+            }
+          ]
+        },
+        {
+          "id": "tema-llma-04-02-escalar-computo-en-inferencia",
+          "titulo": "Test-time compute: pensar más al responder",
+          "minutosEstimados": 90,
+          "resumen": "Hay tres palancas para mejorar un modelo: entrenarlo más tiempo, hacerlo más grande y, desde 2024, dejar que piense más al responder. La tercera se llama escalado de cómputo en inferencia (test-time compute): gastar más cómputo por consulta.\n\nLa forma más simple es best-of-N: generar N respuestas y elegir una con un verificador, que puede ser un programa (tests de código, respuesta exacta) o un modelo de recompensa. Si lo que se califica es el razonamiento paso a paso se habla de recompensa de proceso; si solo se califica la respuesta final, de resultado. «Let's Verify Step by Step» (OpenAI, 2023) mostró que calificar los pasos rinde más en matemática.\n\nSelf-consistency (2022) no necesita verificador: muestrear varias cadenas de pensamiento y votar la respuesta final por mayoría. Es barato de implementar y sorprendentemente fuerte.\n\nLos modelos de razonamiento comercializaron la idea completa: o1 (OpenAI, fines de 2024) y DeepSeek-R1 (2025) producen miles de tokens de pensamiento antes de responder. Técnicas como budget forcing (2025) fuerzan o cortan ese pensamiento según el presupuesto disponible.\n\nEl costo existe y no es chico: cada respuesta puede consumir diez o cien veces más tokens. Y hay un segundo efecto que se olvida: los tokens de pensamiento también llenan la ventana de contexto y la KV cache, así que pensar más cuesta memoria y latencia estructural, no solo cómputo de generación. La regla práctica: la palanca paga donde la respuesta se puede verificar (matemática, código) y rinde menos en tareas abiertas sin buen verificador. La calidad del verificador es el diseño entero: un verificador débil elige ruido con confianza, y best-of-N hereda el techo del verificador, no el del modelo. Error típico: creer que subir la temperatura ya da «exploración útil»; sin selección o votación, solo da respuestas más ruidosas.",
+          "ideasClave": [
+            "Además de entrenar más grande o más tiempo, se puede gastar más cómputo al responder: test-time compute.",
+            "Best-of-N genera varias respuestas y un verificador elige; self-consistency vota por mayoría entre cadenas de pensamiento.",
+            "Una recompensa de proceso califica cada paso del razonamiento; una de resultado solo la respuesta final.",
+            "La palanca paga donde la respuesta se puede verificar (matemática, código) y ayuda menos en tareas abiertas.",
+            "Pensar en más tokens sube la latencia y el costo por consulta: es un intercambio, no algo gratis."
+          ],
+          "practica": {
+            "enunciado": "Con un modelo abierto pequeño (0.5B, en Colab o local), implementa best-of-N con verificador programático y self-consistency por votación sobre 20 problemas de matemática escolar con respuesta numérica exacta (tu propio set o un corte público de GSM8K).\n\n**Criterios de logro**\n\n- El notebook genera 8 muestras por problema con temperatura mayor que cero y extrae la respuesta final de cada una.\n- Reportas exactitud con 1 muestra, con best-of-8 por verificador y con votación por mayoría, sobre el mismo set.\n- La exactitud de best-of-8 o de la votación supera a la de 1 muestra por al menos 3 puntos.\n- Escribes en qué problemas no ayudó el cómputo extra y una hipótesis de por qué.",
+            "pasos": [
+              "Arma o descarga el set de 20 problemas con respuesta numérica exacta.",
+              "Implementa la generación de N muestras y la extracción de la respuesta final (último número o patrón fijo).",
+              "Implementa el verificador programático y la votación por mayoría.",
+              "Corre los tres modos (1 muestra, best-of-8, votación) y tabula exactitudes.",
+              "Analiza los problemas donde el cómputo extra no ayudó."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Reasoning from Scratch (repo de código)",
+              "url": "https://github.com/rasbt/reasoning-from-scratch",
+              "provider": "Sebastian Raschka",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "Apache 2.0" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Capítulos de inference-time scaling: best-of-N y self-refinement.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El código por capítulos del libro de Raschka sobre construir un modelo de razonamiento: la fuente práctica de test-time compute; el libro es de pago, el repo y sus notebooks son gratuitos."
+            },
+            {
+              "titulo": "Build a Reasoning Model (From Scratch) — página del libro",
+              "url": "https://sebastianraschka.com/reasoning-from-scratch/",
+              "provider": "Sebastian Raschka (Manning)",
+              "kind": "open-book",
+              "access": "paid",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Capítulo de inference-time scaling, disponible como muestra gratuita en la página.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Libro de pago (2025-2026) y referencia estructurada sobre modelos de razonamiento; su capítulo de test-time compute se puede leer gratis."
+            },
+            {
+              "titulo": "LLM Agents MOOC: Advanced Large Language Model Agents",
+              "url": "https://llmagents-learning.org/sp25",
+              "provider": "UC Berkeley (Dawn Song)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Módulos de reasoning de la edición sp25 (charlas de laboratorios líderes).",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "MOOC avanzado de Berkeley con charlas de investigadores de frontera: sus módulos de reasoning cubren test-time compute desde quien lo investiga."
+            }
+          ]
+        },
+        {
+          "id": "tema-llma-04-03-rl-con-recompensas-verificables",
+          "titulo": "Recompensas verificables: entrenar para razonar",
+          "minutosEstimados": 120,
+          "resumen": "RLHF depende de un modelo de recompensa aprendido, y ese proxy se puede engañar. Para matemática y código hay algo mejor: RLVR, el RL con recompensas verificables. La recompensa la define un chequeo programático: ¿la respuesta final coincide con la correcta?, ¿pasan los tests? No hay proxy que engañar; el límite es que solo funciona donde la corrección se puede comprobar automáticamente.\n\nEl algoritmo que hizo escalar la idea es GRPO (Group Relative Policy Optimization), publicado con DeepSeekMath (2024) y usado por DeepSeek-R1 (2025): para cada prompt se muestrea un grupo de salidas, cada una recibe su recompensa del chequeo, y la ventaja de cada salida es su desviación respecto al promedio del grupo. Ese promedio del grupo reemplaza la red de valor de PPO: menos memoria, menos piezas que se desestabilizan.\n\n```python\n# GRPO: la ventaja sale del grupo, no de una red de valor\ndef ventaja_grpo(recompensas):      # una recompensa por salida del mismo prompt\n    media = recompensas.mean()\n    desvio = recompensas.std() + 1e-4\n    return (recompensas - media) / desvio\n```\n\nLo notable fue lo que emergió: DeepSeek-R1-Zero, entrenado con RL directo sobre el modelo base sin SFT previo, desarrolló por sí solo cadenas largas de auto-corrección y reflexión. El producto final (R1) usa un pipeline: SFT de arranque para legibilidad, RL de razonamiento, SFT con datos re-muestreados y un RL final de alineamiento.\n\nPor qué importa: convirtió el razonamiento en una propiedad entrenable con datos baratos (problemas con respuesta conocida) en vez de preferencias humanas caras. El límite sigue siendo el mismo: los dominios no verificables (escritura abierta, consejería) no tienen chequeo programático.",
+          "ideasClave": [
+            "RLVR sustituye el modelo de recompensa por un chequeo programático: respuesta exacta o tests que pasan.",
+            "Las recompensas verificables eliminan el engaño al proxy, pero solo sirven donde la corrección se puede automatizar.",
+            "GRPO compara salidas de un mismo prompt: la ventaja es cuánto supera cada salida el promedio de su grupo.",
+            "Al reemplazar la red de valor de PPO por el promedio del grupo, GRPO baja memoria y complejidad.",
+            "Entrenado así, el modelo desarrolla solo cadenas largas de reflexión (DeepSeek-R1, 2025)."
+          ],
+          "practica": {
+            "enunciado": "Entrena con GRPO (TRL) un modelo pequeño (0.5B o menos, con LoRA si hace falta) en una tarea con recompensa verificable que tú programas: por ejemplo, escribir una expresión aritmética que evalúe a un número objetivo, o responder en un formato JSON estricto.\n\n**Criterios de logro**\n\n- Tu función de recompensa es puramente programática: devuelve un número sin llamar a otro LLM.\n- La recompensa media del grupo sube a lo largo del entrenamiento y la curva queda graficada.\n- Antes del entrenamiento la tasa de acierto es cercana a cero y después supera un umbral que tú defines (por ejemplo 50 por ciento).\n- El informe explica en 4 líneas qué aprendió el modelo: formato, contenido o ambos.",
+            "pasos": [
+              "Define la tarea y escribe la función de recompensa programática con sus casos borde.",
+              "Arma un set de 100 a 500 prompts de la tarea (pueden ser generados por programa).",
+              "Configura GRPOTrainer de TRL con el modelo pequeño y LoRA si la GPU gratuita no alcanza.",
+              "Entrena y grafica la recompensa media por paso.",
+              "Evalúa la tasa de acierto antes y después y escribe el informe."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Reasoning from Scratch (repo de código)",
+              "url": "https://github.com/rasbt/reasoning-from-scratch",
+              "provider": "Sebastian Raschka",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "Apache 2.0" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Capítulo de RL con recompensas verificables (GRPO), con notebooks ejecutables.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La implementación paso a paso de GRPO sobre un modelo pequeño: el material abierto más directo para entender el algoritmo que entrenó a R1."
+            },
+            {
+              "titulo": "LLM Agents MOOC: Advanced Large Language Model Agents",
+              "url": "https://llmagents-learning.org/sp25",
+              "provider": "UC Berkeley (Dawn Song)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Charlas de reasoning y post-training de la edición sp25.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Charlas de los laboratorios que desarrollaron estas técnicas: cómo se ve RLVR y GRPO desde la investigación de frontera."
+            },
+            {
+              "titulo": "Stanford CS336: Language Modeling from Scratch",
+              "url": "https://cs336.stanford.edu/",
+              "provider": "Stanford University (Hashimoto y Liang)",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Lectures y materiales del bloque de post-training (SFT, RLHF/RLVR) de la edición spring2026.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El curso de Stanford de construir un LLM completo: su bloque de post-training cubre SFT, RLHF y RLVR con el rigor de asignación incluida."
+            }
+          ]
+        },
+        {
+          "id": "tema-llma-04-04-destilar-razonamiento",
+          "titulo": "Destilar razonamiento en modelos pequeños",
+          "minutosEstimados": 90,
+          "resumen": "Destilar razonamiento no es la destilación clásica de logits (Hinton et al., 2015): aquí el docente genera trazas completas de razonamiento y el estudiante se entrena imitándolas con SFT. La intuición: una traza bien escrita enseña el procedimiento, no solo la respuesta.\n\nPor qué funciona: las cadenas de pensamiento largas y correctas son casi imposibles de escribir a mano a escala. Un modelo fuerte las genera, y un filtro programático (¿la respuesta final es correcta?) retira las malas. DeepSeek-R1-Distill (2025) partió de unos 800 mil ejemplos curados sobre modelos base de 1.5B a 70B (Qwen y Llama) y los modelos pequeños ganaron una cantidad enorme de capacidad de razonamiento.\n\nLos límites son claros. El estudiante aprende lo que las trazas muestran: su techo es la cobertura y calidad del dataset, no las capacidades ocultas del docente. Los modelos muy chicos copian patrones mejor que flexibilidad: fallan más en problemas fuera de la distribución de las trazas, y las cadenas largas les quedan grandes por su ventana y capacidad. Y la calidad del filtro vale la mitad del resultado: datos mal filtrados enseñan atajos y formatos vacíos.\n\nRegla práctica para un proyecto propio: mejor 200 trazas correctas y variadas que 20 mil sin filtrar. Y mide siempre al estudiante contra el docente en problemas que ninguno vio, para saber qué se transfirió de verdad y qué fue memorización del formato.",
+          "ideasClave": [
+            "Destilar aquí es entrenar al estudiante con trazas de razonamiento generadas por el docente.",
+            "Las trazas largas son imposibles de escribir a mano a escala: el docente las produce y el filtro programático decide la mitad del resultado.",
+            "El estudiante hereda la forma de razonar, no capacidades nuevas: su techo es la cobertura del dataset.",
+            "Los modelos chicos copian patrones mejor que flexibilidad: fallan fuera de la distribución de las trazas.",
+            "R1-Distill (2025) mostró el poder del método: modelos de 1.5B a 70B con saltos grandes de razonamiento."
+          ],
+          "practica": {
+            "enunciado": "Crea tu propio dataset de destilación de razonamiento y entrena con él: escribe 20 problemas simples con solución paso a paso (aritmética multi-paso, lógica básica, conversiones), completa hasta 200 generando trazas con un modelo local más capaz que tu estudiante, filtra con un chequeo programático de la respuesta final y haz SFT de un modelo de 0.5B.\n\n**Criterios de logro**\n\n- El dataset tiene 200 o más ejemplos con razonamiento explícito y todos pasan tu filtro de respuesta correcta.\n- El estudiante (0.5B) se entrena con SFT sobre las trazas y el notebook corre completo.\n- La exactitud del estudiante en 30 problemas de prueba sube frente al mismo modelo sin entrenar.\n- Reportas qué tipos de problema se transfirieron y cuáles no.",
+            "pasos": [
+              "Escribe 20 problemas con respuesta verificable y solución paso a paso.",
+              "Genera trazas para los 180 restantes con un modelo local más capaz (Ollama o llama.cpp sirven).",
+              "Filtra las trazas con el chequeo programático de la respuesta final.",
+              "Haz SFT del estudiante con TRL sobre las trazas filtradas.",
+              "Evalúa en 30 problemas nuevos y compara contra el modelo sin entrenar."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Reasoning from Scratch (repo de código)",
+              "url": "https://github.com/rasbt/reasoning-from-scratch",
+              "provider": "Sebastian Raschka",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "Apache 2.0" },
+              "roles": ["summary"],
+              "entryPoints": "Capítulo de destilación de razonamiento.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Código del capítulo de destilación: cómo se arma el dataset de trazas y se entrena al estudiante."
+            },
+            {
+              "titulo": "Hugging Face LLM Course",
+              "url": "https://huggingface.co/learn/llm-course",
+              "provider": "Hugging Face",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "Apache 2.0" },
+              "roles": ["practice"],
+              "entryPoints": "Capítulos 10 a 12: fine-tuning de LLMs, curación de datasets y modelos de razonamiento.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "El laboratorio del ecosistema Hugging Face: sus capítulos finales cubren exactamente las herramientas (datasets, SFT, modelos de razonamiento) de esta práctica."
+            }
+          ]
+        },
+        {
+          "id": "tema-llma-04-05-evaluar-modelos-de-razonamiento",
+          "titulo": "Cómo evaluar un modelo que razona",
+          "minutosEstimados": 90,
+          "resumen": "Evaluar un modelo que razona tiene trampas propias. La primera métrica clave es pass@k: con k muestras por problema, ¿qué fracción de problemas se resuelve al menos una vez? Separa capacidad (pass@k alto) de consistencia (pass@1 alto): un modelo puede tener la idea correcta y ejecutarla mal. En código, la métrica viene del paper de Codex (2021).\n\nLa segunda trampa es la contaminación: si los problemas del benchmark estaban, o casi, en los datos de entrenamiento, mides memoria y no razonamiento. Por eso la práctica seria rota o reserva conjuntos privados, y por eso conviene desconfiar de saltos repentinos en leaderboards. Benchmarks típicos de razonamiento a fines de 2026: AIME (matemática olimpica), GPQA (ciencia de nivel posgrado) y SWE-bench (issues reales de código); cada uno con variantes y críticas propias.\n\nLa tercera es el juez automático. Usar un LLM como juez (LLM-as-judge) escala barato, pero arrastra sesgos medidos: prefiere respuestas más largas, favorece ciertas posiciones en el orden de presentación y sobre-prefiere sus propias salidas. Para razonamiento con respuesta verificable, el juez programático gana siempre que exista.\n\nProtocolo mínimo confiable: conjunto fijo de problemas, semillas fijas, varias muestras por problema, reportar promedio y dispersión, y revisar a mano 10 casos. Un número único sin dispersión no dice nada; un benchmark que el modelo pudo haber memorizado, menos.",
+          "ideasClave": [
+            "pass@k mide si al menos una de k muestras resuelve el problema: separa capacidad de consistencia.",
+            "Si los problemas del test estaban en el entrenamiento, la evaluación mide memoria, no razonamiento (contaminación).",
+            "Un LLM como juez escala barato, pero arrastra sesgos de posición, verbosidad y preferencia por sus propias respuestas.",
+            "Cuando hay respuesta verificable, el chequeo programático siempre supera al juez automático.",
+            "Un reporte serio fija semillas, tamaño de muestra y reporta dispersión: un número solo no dice nada."
+          ],
+          "practica": {
+            "enunciado": "Construye una mini-evaluación de razonamiento y úsala para comparar modelos: arma 20 problemas con respuesta verificable por programa (10 escritos por ti, 10 de un benchmark público con solución conocida). Corre 2 o 3 modelos abiertos pequeños con 4 muestras por problema y calcula pass@1 y pass@4. Añade un LLM como juez para las respuestas marcadas incorrectas y compara su veredicto con la verdad programática.\n\n**Criterios de logro**\n\n- El set de 20 problemas es fijo y las soluciones se chequean por programa, no a ojo.\n- Calculas pass@1 y pass@4 por modelo con promedio y dispersión entre problemas.\n- El juez automático concuerda con la verdad programática en al menos 8 de 10 casos donde el modelo falló.\n- El informe reporta sospechas de contaminación (problemas resueltos instantáneamente con respuesta memorizada) si las hay.",
+            "pasos": [
+              "Arma el set de 20 problemas con checker programático.",
+              "Corre cada modelo con 4 muestras por problema y semillas fijas.",
+              "Calcula pass@1 y pass@4 con promedio y dispersión.",
+              "Configura el juez LLM solo para los casos fallidos y mide concordancia con el checker.",
+              "Escribe el informe con conclusiones y sospechas de contaminación."
+            ]
+          },
+          "recursos": [
+            {
+              "titulo": "Reasoning from Scratch (repo de código)",
+              "url": "https://github.com/rasbt/reasoning-from-scratch",
+              "provider": "Sebastian Raschka",
+              "kind": "interactive",
+              "access": "free",
+              "license": { "spdx": "Apache 2.0" },
+              "roles": ["summary", "practice"],
+              "entryPoints": "Capítulo de evaluación de modelos de razonamiento.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Cómo medir un modelo de razonamiento antes de mejorarlo: el repo trae el código de evaluación que usa a lo largo del libro."
+            },
+            {
+              "titulo": "Stanford CS224N: NLP with Deep Learning",
+              "url": "https://web.stanford.edu/class/cs224n/",
+              "provider": "Stanford University",
+              "kind": "course-notes",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Clase de evaluación de LLMs de la edición Winter 2026.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "La clase de evaluación de CS224N: métricas, benchmarks, sesgos de los jueces automáticos y las trampas de la contaminación."
+            },
+            {
+              "titulo": "LLM Agents MOOC: Advanced Large Language Model Agents",
+              "url": "https://llmagents-learning.org/sp25",
+              "provider": "UC Berkeley (Dawn Song)",
+              "kind": "course-video",
+              "access": "free",
+              "license": { "spdx": "no declarada" },
+              "roles": ["depth"],
+              "entryPoints": "Charlas sobre evaluación y benchmarks de razonamiento en la edición sp25.",
+              "verification": { "status": "verified", "lastVerified": "2026-12-04" },
+              "idioma": "en",
+              "descripcion": "Cómo piensan la evaluación los laboratorios de frontera: qué benchmarks se canibalizan rápido y qué métricas sobreviven."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

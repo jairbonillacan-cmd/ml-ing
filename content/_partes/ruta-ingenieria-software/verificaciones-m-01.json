@@ -1,0 +1,28 @@
+{
+  "verificaciones": [
+    {
+      "url": "https://missing.csail.mit.edu/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200; contenido y lecciones confirmados además con WebFetch",
+      "status": "verified"
+    },
+    {
+      "url": "https://git-scm.com/book/es/v2",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200; capítulos en español confirmados además con WebFetch",
+      "status": "verified"
+    },
+    {
+      "url": "https://third-bit.com/py-rse/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200; índice de capítulos confirmado además con WebFetch",
+      "status": "verified"
+    },
+    {
+      "url": "https://third-bit.com/sdxpy/",
+      "verificadoEn": "2026-12-04",
+      "metodo": "curl -sIL HTTP 200; índice de capítulos confirmado además con WebFetch",
+      "status": "verified"
+    }
+  ]
+}
