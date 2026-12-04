@@ -23,6 +23,7 @@ import {
   type ModoColor,
 } from '@/progress/ColorModeContext';
 import {useEstudio} from '@/progress/StudyContext';
+import {useSocratico} from '@/progress/SocraticContext';
 import {parsearProgreso, progresoVacio, serializarProgreso} from '@/progress/model';
 import {pluralizar} from '@/content/formato';
 import type {ThemeSlug} from '../../astryx-themes';
@@ -49,6 +50,7 @@ export function PanelProgresoPreferencias({
 
   const {progress, importarProgreso, reiniciarProgreso} = useProgreso();
   const {reiniciarEstudio} = useEstudio();
+  const {reiniciarSocratico} = useSocratico();
   const {modo, sistemaActual, tema, cambiarModo, cambiarTema} = useModoColor();
   const toast = useToast();
 
@@ -252,6 +254,7 @@ export function PanelProgresoPreferencias({
         onAction={() => {
           reiniciarProgreso();
           reiniciarEstudio();
+          reiniciarSocratico();
           setConfirmandoReinicio(false);
           setAviso({
             tipo: 'success',

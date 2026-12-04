@@ -24,7 +24,7 @@ import {formatearDuracion} from '@/content/formato';
 import {extraerCriteriosDeLogro} from '@/progress/estudio';
 import {BotonTemaCompletado} from '@/components/BotonTemaCompletado';
 import {MarkdownContenido} from '@/components/MarkdownContenido';
-import {IdeasClaveInteractivas} from '@/components/IdeasClaveInteractivas';
+import {TutorSocraticoTema} from '@/components/TutorSocraticoTema';
 import {PracticaInteractiva} from '@/components/PracticaInteractiva';
 import {NotasPersonalesTema} from '@/components/NotasPersonalesTema';
 import {
@@ -143,7 +143,7 @@ export default async function PaginaTema({params}: Props) {
               <Text type="supporting">Resumen</Text>
             </Link>
             <Link href="#ideas-clave" hasUnderline>
-              <Text type="supporting">Ideas clave</Text>
+              <Text type="supporting">Estudio socrático (0–5)</Text>
             </Link>
             <Link href="#practica" hasUnderline>
               <Text type="supporting">Práctica</Text>
@@ -170,9 +170,15 @@ export default async function PaginaTema({params}: Props) {
 
         <VStack gap={3}>
           <Heading level={2} id="ideas-clave">
-            Ideas clave
+            Ideas clave y dominio socrático (0–5)
           </Heading>
-          <IdeasClaveInteractivas temaId={tema.id} ideas={tema.ideasClave} />
+          <TutorSocraticoTema
+            temaId={tema.id}
+            temaTitulo={tema.titulo}
+            rutaNombre={ruta.nombre}
+            moduloNombre={modulo.nombre}
+            ideas={tema.ideasClave}
+          />
         </VStack>
 
         <Divider />

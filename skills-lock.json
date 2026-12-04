@@ -13,6 +13,13 @@
       "skillPath": "skills/security-audit/SKILL.md",
       "source": "cloudflare/security-audit-skill",
       "sourceType": "github"
+    },
+    "socratic-tutor": {
+      "commit": "45a7e47ad18b692e0df94df5619bc38b482f3d51",
+      "computedHash": "9190b68440ad99be4d865c63b87939f23a362efac0776c5a67c93d1498bb5e37",
+      "skillPath": "socratic-tutor/SKILL.md",
+      "source": "janestreet/agent_skills",
+      "sourceType": "github"
     }
   },
   "version": 2

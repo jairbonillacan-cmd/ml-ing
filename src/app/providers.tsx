@@ -11,6 +11,7 @@ import {themes} from '../../astryx-themes';
 import {ColorModeProvider, useModoColor} from '@/progress/ColorModeContext';
 import {ProgressProvider, AnuncioProgreso} from '@/progress/ProgressContext';
 import {StudyProvider} from '@/progress/StudyContext';
+import {SocraticProvider} from '@/progress/SocraticContext';
 
 function TemaConPreferencia({children}: {children: React.ReactNode}) {
   const {modo, tema} = useModoColor();
@@ -28,8 +29,10 @@ export function Providers({children}: {children: React.ReactNode}) {
         <LinkProvider component={Link}>
           <ProgressProvider>
             <StudyProvider>
-              {children}
-              <AnuncioProgreso />
+              <SocraticProvider>
+                {children}
+                <AnuncioProgreso />
+              </SocraticProvider>
             </StudyProvider>
           </ProgressProvider>
         </LinkProvider>

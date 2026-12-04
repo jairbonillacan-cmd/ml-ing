@@ -86,6 +86,11 @@ export function AppFrame({
             <SideNavSection title="Panorama">
               <SideNavItem label="Inicio" href="/" isSelected={pathname === '/'} />
               <SideNavItem
+                label="Estudiar (0–5)"
+                href="/estudiar"
+                isSelected={pathname === '/estudiar' || pathname.startsWith('/estudiar/')}
+              />
+              <SideNavItem
                 label="Buscar"
                 href="/buscar"
                 icon="search"

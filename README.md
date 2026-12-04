@@ -31,9 +31,11 @@ Cada tema está estructurado en tres capas —funciona por sí solo incluso sin 
 
 - **Paleta de comandos global (`Ctrl+K` / `⌘K`):** salta desde el teclado a cualquiera de los 188 temas, las 4 rutas, `/buscar`, `/recursos` o cambia de tema visual y modo claro/oscuro al instante.
 - **4 temas oficiales de Astryx:** cambia en vivo entre **Stone** (editorial cálido por defecto), **Matcha**, **Butter** y **Neutral**, cada uno con soporte para **Sistema / Claro / Oscuro**.
-- **Espacio de estudio interactivo en cada tema:**
+- **Espacio de estudio socrático (`/estudiar` y en cada tema, basado en [`socratic-tutor`](.agents/skills/socratic-tutor/SKILL.md) de Jane Street):**
+  - Diagnóstico inicial y **mapa de dominio estricto 0–5** por subhabilidad (`Sin iniciar → Independiente 4/5 → Puedo enseñarlo 5/5`).
+  - Bucle socrático de una pregunta a la vez (*Predicción*, *Explica el porqué*, *Aplicación*, *Abogado del diablo*, *Solo dímelo*), cola global de **repaso espaciado intercalado** y **evaluación final mixta**.
+  - Mapa ASCII (`█`/`░`) y puente bidireccional `save state` / `resume from:` para continuar la tutoría con un agente IA usando la skill instalada y reimportar los niveles actualizados.
   - Síntesis en Markdown seguro (`react-markdown`, lista blanca estricta sin HTML crudo) con bloques de código resaltados y botón de copiar (`CodeBlock`).
-  - **Tarjetas de repaso activo** en *Ideas clave* (alterna entre lista de lectura y flashcards interactivas marcando cuáles ya dominas).
   - **Práctica comprobable paso a paso:** los pasos sugeridos y los *Criterios de logro* se convierten en casillas interactivas guardadas localmente con barra de avance y notificación Toast al completar.
   - **Cuaderno personal por tema:** notas locales autoguardadas por tema y filtro de fuentes por rol (*Fuente del resumen / Ejercicios / Profundizar*).
 - **Mapa interactivo de rutas:** módulos desplegables (`Collapsible`), buscador interno dentro de la ruta, filtro *Solo temas pendientes* y casillas rápidas para marcar temas que ya dominas (con Toast y *Deshacer*).

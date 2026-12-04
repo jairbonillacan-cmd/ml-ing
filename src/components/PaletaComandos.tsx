@@ -112,6 +112,16 @@ export function PaletaComandosProvider({
         },
       },
       {
+        id: 'nav:estudiar',
+        label: 'Centro de estudio socrático (0–5)',
+        auxiliaryData: {
+          group: 'Navegación',
+          subtitulo: 'Repaso espaciado, mapa de dominio y puente socratic-tutor',
+          textoBusqueda: normalizarTexto('estudiar socratico tutor repaso espaciado quiz diagnostico 0 5'),
+          accion: {tipo: 'navegar', href: '/estudiar'},
+        },
+      },
+      {
         id: 'nav:buscar',
         label: 'Búsqueda avanzada en el catálogo',
         auxiliaryData: {

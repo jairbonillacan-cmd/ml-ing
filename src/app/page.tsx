@@ -94,6 +94,7 @@ export default function PaginaInicio() {
               variant="primary"
               size="md"
             />
+            <Button label="Estudio socrático (0–5)" variant="secondary" size="md" href="/estudiar" />
             <Button label="Búsqueda completa" variant="secondary" size="md" href="/buscar" />
             <Button
               label={`Biblioteca de recursos (${totalRecursosUnicos})`}

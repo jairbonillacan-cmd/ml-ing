@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const paginas: MetadataRoute.Sitemap = [
     {url: `${baseUrl}/`, lastModified: ahora, priority: 1},
+    {url: `${baseUrl}/estudiar`, lastModified: ahora, priority: 0.9},
     {url: `${baseUrl}/buscar`, lastModified: ahora, priority: 0.7},
     {url: `${baseUrl}/recursos`, lastModified: ahora, priority: 0.8},
   ];
