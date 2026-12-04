@@ -1,6 +1,7 @@
-// Diálogo de progreso local y preferencias: respaldar/importar progreso JSON
-// con FileInput de Astryx, reiniciar con confirmación explícita (AlertDialog)
-// y elegir esquema de color (tres estados en superficie de ajustes).
+// Diálogo de progreso local y preferencias:
+// - Selector en vivo de tema visual oficial de Astryx (Stone, Matcha, Butter, Neutral)
+// - Selector de esquema de color (Sistema / Claro / Oscuro)
+// - Exportación, importación combinable (FileInput) y reinicio con AlertDialog
 'use client';
 
 import {useState} from 'react';
@@ -14,10 +15,17 @@ import {Icon} from '@astryxdesign/core/Icon';
 import {VStack, HStack} from '@astryxdesign/core/Layout';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {RadioList, RadioListItem} from '@astryxdesign/core/RadioList';
+import {useToast} from '@astryxdesign/core/Toast';
 import {useProgreso} from '@/progress/ProgressContext';
-import {useModoColor, type ModoColor} from '@/progress/ColorModeContext';
+import {
+  OPCIONES_TEMA_VISUAL,
+  useModoColor,
+  type ModoColor,
+} from '@/progress/ColorModeContext';
+import {useEstudio} from '@/progress/StudyContext';
 import {parsearProgreso, progresoVacio, serializarProgreso} from '@/progress/model';
 import {pluralizar} from '@/content/formato';
+import type {ThemeSlug} from '../../astryx-themes';
 
 interface EstadoImportacion {
   tipo: 'success' | 'error';
@@ -40,7 +48,9 @@ export function PanelProgresoPreferencias({
   const [aviso, setAviso] = useState<EstadoImportacion | null>(null);
 
   const {progress, importarProgreso, reiniciarProgreso} = useProgreso();
-  const {modo, sistemaActual, cambiarModo} = useModoColor();
+  const {reiniciarEstudio} = useEstudio();
+  const {modo, sistemaActual, tema, cambiarModo, cambiarTema} = useModoColor();
+  const toast = useToast();
 
   const completadosCount = Object.keys(progress?.completados ?? {}).length;
 
@@ -60,6 +70,7 @@ export function PanelProgresoPreferencias({
       titulo: 'Respaldo descargado',
       descripcion: `Se exportó tu avance (${pluralizar(completadosCount, 'tema completado', 'temas completados')}).`,
     });
+    toast({body: 'Respaldo JSON descargado', uniqueID: 'respaldo-json'});
   };
 
   const alCambiarArchivo = async (entrada: File | File[] | null) => {
@@ -87,6 +98,10 @@ export function PanelProgresoPreferencias({
         tipo: 'success',
         titulo: 'Progreso combinado',
         descripcion: `Se importaron ${pluralizar(importados, 'tema', 'temas')} y se combinaron con tu avance actual sin perder registros.`,
+      });
+      toast({
+        body: `Progreso combinado (${pluralizar(importados, 'tema', 'temas')})`,
+        uniqueID: 'importar-json',
       });
       setArchivoImportado(null);
     } catch {
@@ -123,11 +138,11 @@ export function PanelProgresoPreferencias({
           }
         }}
         purpose="form"
-        width={480}
+        width={520}
         maxHeight="85dvh"
         padding={4}
       >
-        <VStack gap={3}>
+        <VStack gap={4}>
           <DialogHeader
             title="Progreso y preferencias"
             subtitle="Todo se guarda solo en este navegador; nada sale de tu dispositivo."
@@ -146,11 +161,53 @@ export function PanelProgresoPreferencias({
           )}
 
           <VStack gap={3}>
+            <Heading level={3}>Apariencia</Heading>
+            <RadioList
+              label="Tema visual"
+              description="Cambia la paleta y tipografía al instante en toda la app."
+              value={tema}
+              onChange={(valor) => {
+                const slug = valor as ThemeSlug;
+                cambiarTema(slug);
+                const opcion = OPCIONES_TEMA_VISUAL.find((o) => o.slug === slug);
+                if (opcion) {
+                  toast({body: `Tema: ${opcion.nombre}`, uniqueID: 'cambio-tema'});
+                }
+              }}
+            >
+              {OPCIONES_TEMA_VISUAL.map((opcion) => (
+                <RadioListItem
+                  key={opcion.slug}
+                  value={opcion.slug}
+                  label={opcion.nombre}
+                  description={opcion.descripcion}
+                />
+              ))}
+            </RadioList>
+
+            <RadioList
+              label="Esquema de color"
+              orientation="horizontal"
+              value={modo}
+              onChange={(valor) => cambiarModo(valor as ModoColor)}
+            >
+              <RadioListItem
+                value="system"
+                label={`Sistema (${sistemaActual === 'dark' ? 'oscuro' : 'claro'})`}
+              />
+              <RadioListItem value="light" label="Claro" />
+              <RadioListItem value="dark" label="Oscuro" />
+            </RadioList>
+          </VStack>
+
+          <Divider />
+
+          <VStack gap={3}>
             <Heading level={3}>Respaldo de progreso local</Heading>
             <Text type="supporting" color="secondary">
               Llevas {pluralizar(completadosCount, 'tema completado', 'temas completados')} en este
-              navegador. Puedes exportar un respaldo JSON para mover tu avance a otro dispositivo o
-              combinarlo después sin perder datos.
+              navegador. Exporta un archivo JSON para mover tu avance a otro equipo o restaurarlo
+              después.
             </Text>
 
             <HStack gap={2} wrap="wrap">
@@ -171,7 +228,7 @@ export function PanelProgresoPreferencias({
 
             <FileInput
               label="Importar y combinar respaldo (.json)"
-              description="Selecciona un archivo exportado desde ML-ING para sumar su avance al tuyo."
+              description="Selecciona un respaldo exportado desde ML-ING para sumar su avance al tuyo."
               accept="application/json,.json"
               placeholder="Elegir archivo JSON"
               value={archivoImportado}
@@ -181,24 +238,6 @@ export function PanelProgresoPreferencias({
               width="100%"
             />
           </VStack>
-
-          <Divider />
-
-          <VStack gap={2}>
-            <RadioList
-              label="Esquema de color"
-              description="Por defecto ML-ING sigue la preferencia de tu sistema operativo."
-              value={modo}
-              onChange={(valor) => cambiarModo(valor as ModoColor)}
-            >
-              <RadioListItem
-                value="system"
-                label={`Seguir al sistema (actualmente ${sistemaActual === 'dark' ? 'oscuro' : 'claro'})`}
-              />
-              <RadioListItem value="light" label="Claro" />
-              <RadioListItem value="dark" label="Oscuro" />
-            </RadioList>
-          </VStack>
         </VStack>
       </Dialog>
 
@@ -206,18 +245,20 @@ export function PanelProgresoPreferencias({
         isOpen={confirmandoReinicio}
         onOpenChange={setConfirmandoReinicio}
         title="¿Reiniciar todo tu progreso local?"
-        description={`Se desmarcarán ${pluralizar(completadosCount, 'tema completado', 'temas completados')} en este navegador. Si quieres conservarlos, exporta un respaldo antes.`}
+        description={`Se desmarcarán ${pluralizar(completadosCount, 'tema completado', 'temas completados')}, además de las casillas de práctica y notas locales. Si quieres conservar tu avance, exporta un respaldo antes.`}
         cancelLabel="Cancelar"
         actionLabel="Sí, reiniciar"
         actionVariant="destructive"
         onAction={() => {
           reiniciarProgreso();
+          reiniciarEstudio();
           setConfirmandoReinicio(false);
           setAviso({
             tipo: 'success',
             titulo: 'Progreso reiniciado',
             descripcion: 'Todos los temas volvieron a estado pendiente.',
           });
+          toast({body: 'Progreso local reiniciado', uniqueID: 'reinicio-progreso'});
         }}
       />
     </>

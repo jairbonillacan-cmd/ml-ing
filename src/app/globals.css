@@ -1,6 +1,4 @@
-/* Estilos globales: capas base de Astryx + tema neutral.
-   Los componentes Astryx salen precompilados; aquí no hay CSS propio. */
+/* Estilos globales: capas base de Astryx.
+   Los temas añadidos y sus fuentes se importan vía astryx-themes.ts. */
 @import "@astryxdesign/core/reset.css";
 @import "@astryxdesign/core/astryx.css";
-@import "@astryxdesign/theme-neutral/theme.css";
-@import "@astryxdesign/theme-neutral/fonts.css";

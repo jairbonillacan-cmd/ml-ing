@@ -29,11 +29,16 @@ Cada tema está estructurado en tres capas —funciona por sí solo incluso sin 
 
 ## Funcionalidades principales
 
-- **Síntesis en Markdown seguro:** renderizado con `react-markdown` (lista blanca estricta de elementos, sin HTML crudo) y bloques de código con resaltado de sintaxis y botón de copiar (`CodeBlock` de Astryx).
-- **Búsqueda global (`/buscar`):** índice generado en build, búsqueda instantánea 100% local insensible a tildes y mayúsculas, pestañas *Todos / Temas / Recursos* y fragmentos contextuales.
-- **Biblioteca de recursos (`/recursos`):** exploración deduplicada por URL con filtros facetados (área, tipo, rol, acceso e idioma) y enlaces directos a los temas donde aparece cada recurso.
-- **Progreso local-first sin cuentas:** guardado en `localStorage` (`ml-ing.progress.v1`) con sincronización entre pestañas, barra de avance por módulo/ruta/global, acceso rápido *Continuar donde lo dejaste*, filtro *Mostrar solo temas pendientes*, índice rápido de módulos y navegación al siguiente tema pendiente.
-- **Respaldo y preferencias:** exportación e importación JSON (combinando avances sin perder progreso), reinicio con confirmación y preferencia de esquema de color (*Sistema / Claro / Oscuro*).
+- **Paleta de comandos global (`Ctrl+K` / `⌘K`):** salta desde el teclado a cualquiera de los 188 temas, las 4 rutas, `/buscar`, `/recursos` o cambia de tema visual y modo claro/oscuro al instante.
+- **4 temas oficiales de Astryx:** cambia en vivo entre **Stone** (editorial cálido por defecto), **Matcha**, **Butter** y **Neutral**, cada uno con soporte para **Sistema / Claro / Oscuro**.
+- **Espacio de estudio interactivo en cada tema:**
+  - Síntesis en Markdown seguro (`react-markdown`, lista blanca estricta sin HTML crudo) con bloques de código resaltados y botón de copiar (`CodeBlock`).
+  - **Tarjetas de repaso activo** en *Ideas clave* (alterna entre lista de lectura y flashcards interactivas marcando cuáles ya dominas).
+  - **Práctica comprobable paso a paso:** los pasos sugeridos y los *Criterios de logro* se convierten en casillas interactivas guardadas localmente con barra de avance y notificación Toast al completar.
+  - **Cuaderno personal por tema:** notas locales autoguardadas por tema y filtro de fuentes por rol (*Fuente del resumen / Ejercicios / Profundizar*).
+- **Mapa interactivo de rutas:** módulos desplegables (`Collapsible`), buscador interno dentro de la ruta, filtro *Solo temas pendientes* y casillas rápidas para marcar temas que ya dominas (con Toast y *Deshacer*).
+- **Búsqueda global (`/buscar`) y Biblioteca facetada (`/recursos`):** búsqueda 100% local insensible a tildes y filtros por área, tipo, rol, acceso e idioma sobre las 124 fuentes únicas verificadas.
+- **Progreso local-first sin cuentas:** guardado en `localStorage` (`ml-ing.progress.v1` y `ml-ing.study.v1`), racha de días y completados recientes, sincronización entre pestañas y respaldo/importación JSON.
 - **Exportación estática:** todas las páginas, `sitemap.xml` y `robots.txt` se prerrenderizan en `out/` sin backend ni cookies de seguimiento.
 
 ---

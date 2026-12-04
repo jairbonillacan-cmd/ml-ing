@@ -1,15 +1,13 @@
-// Página de un tema: síntesis en español renderizada desde Markdown seguro
-// (resumen, ideas clave, práctica autoevaluable) y recursos verificados para
-// profundizar. Estática (SSG).
+// Página de un tema: espacio de estudio interactivo en español con síntesis
+// Markdown, tarjetas de repaso activo, práctica comprobable paso a paso,
+// notas personales locales y fuentes verificadas con filtro por rol.
 import type {Metadata} from 'next';
 import {notFound} from 'next/navigation';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {VStack, HStack} from '@astryxdesign/core/Layout';
 import {Section} from '@astryxdesign/core/Section';
-import {List, ListItem} from '@astryxdesign/core/List';
 import {Divider} from '@astryxdesign/core/Divider';
 import {Badge} from '@astryxdesign/core/Badge';
-import {StatusDot} from '@astryxdesign/core/StatusDot';
 import {Link} from '@astryxdesign/core/Link';
 import {Breadcrumbs, BreadcrumbItem} from '@astryxdesign/core/Breadcrumbs';
 import {
@@ -23,8 +21,16 @@ import {
 import {getCatalogo} from '@/content/load';
 import {limpiarMarkdownSimple} from '@/content/busqueda';
 import {formatearDuracion} from '@/content/formato';
+import {extraerCriteriosDeLogro} from '@/progress/estudio';
 import {BotonTemaCompletado} from '@/components/BotonTemaCompletado';
 import {MarkdownContenido} from '@/components/MarkdownContenido';
+import {IdeasClaveInteractivas} from '@/components/IdeasClaveInteractivas';
+import {PracticaInteractiva} from '@/components/PracticaInteractiva';
+import {NotasPersonalesTema} from '@/components/NotasPersonalesTema';
+import {
+  RecursosTemaInteractivos,
+  type RecursoVista,
+} from '@/components/RecursosTemaInteractivos';
 import {NavegacionTema} from '@/components/SiguientePendienteRuta';
 
 interface Props {
@@ -46,28 +52,7 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
   };
 }
 
-function estadoVerificacionInfo(recurso: Recurso): {
-  variante: 'success' | 'accent' | 'warning';
-  etiqueta: string;
-} {
-  const estado = estadoVerificacion(recurso);
-  const fecha = recurso.verification?.lastVerified;
-  if (estado === 'verified') {
-    return {
-      variante: 'success',
-      etiqueta: fecha ? `Verificado (${fecha})` : 'Enlace verificado',
-    };
-  }
-  if (estado === 'partial') {
-    return {
-      variante: 'accent',
-      etiqueta: fecha ? `Verificación parcial (${fecha})` : 'Verificación parcial',
-    };
-  }
-  return {variante: 'warning', etiqueta: 'Sin verificar'};
-}
-
-function FilaRecurso({recurso}: {recurso: Recurso}) {
+function prepararRecursoVista(recurso: Recurso): RecursoVista {
   const detalles: string[] = [];
   if (recurso.provider) detalles.push(recurso.provider);
   if (recurso.kind) detalles.push(KIND_ETIQUETAS[recurso.kind]);
@@ -76,62 +61,42 @@ function FilaRecurso({recurso}: {recurso: Recurso}) {
     detalles.push(`Licencia: ${recurso.license.spdx}`);
   }
 
-  const verif = estadoVerificacionInfo(recurso);
+  const estado = estadoVerificacion(recurso);
+  const fecha = recurso.verification?.lastVerified;
+  const verifVariante =
+    estado === 'verified' ? 'success' : estado === 'partial' ? 'accent' : 'warning';
+  const verifEtiqueta =
+    estado === 'verified'
+      ? fecha
+        ? `Verificado (${fecha})`
+        : 'Enlace verificado'
+      : estado === 'partial'
+        ? fecha
+          ? `Verificación parcial (${fecha})`
+          : 'Verificación parcial'
+        : 'Sin verificar';
 
-  return (
-    <ListItem
-      itemKey={recurso.url}
-      label={
-        <Link href={recurso.url} isExternalLink hasUnderline>
-          {recurso.titulo}
-        </Link>
-      }
-      description={
-        <VStack gap={1.5}>
-          {detalles.length > 0 && (
-            <Text type="supporting" color="secondary">
-              {detalles.join(' · ')}
-            </Text>
-          )}
-          {recurso.descripcion && (
-            <Text type="supporting" textWrap="pretty">
-              {recurso.descripcion}
-            </Text>
-          )}
-          {recurso.entryPoints && (
-            <Text type="supporting" color="secondary">
-              Por dónde entrar: {recurso.entryPoints}
-            </Text>
-          )}
-          {recurso.notes && (
-            <Text type="supporting" color="secondary">
-              Nota: {recurso.notes}
-            </Text>
-          )}
-          <HStack gap={2} wrap="wrap" vAlign="center">
-            <HStack gap={1.5} vAlign="center">
-              <StatusDot variant={verif.variante} label={verif.etiqueta} />
-              <Text type="supporting" color="secondary">
-                {verif.etiqueta}
-              </Text>
-            </HStack>
-            {recurso.roles?.map((rol) => (
-              <Badge key={rol} variant="info" label={ROLE_ETIQUETAS[rol]} />
-            ))}
-            {esLicenciaNoDeclarada(recurso.license) && (
-              <Badge variant="neutral" label="Solo enlace (sin licencia para copiar)" />
-            )}
-            {recurso.idioma && recurso.idioma !== 'es' && (
-              <Badge
-                variant="neutral"
-                label={recurso.idioma === 'en' ? 'En inglés' : 'Otro idioma'}
-              />
-            )}
-          </HStack>
-        </VStack>
-      }
-    />
-  );
+  const roles = recurso.roles ?? [];
+
+  return {
+    url: recurso.url,
+    titulo: recurso.titulo,
+    detalles,
+    descripcion: recurso.descripcion,
+    entryPoints: recurso.entryPoints,
+    notes: recurso.notes,
+    roles,
+    rolesEtiquetas: roles.map((r) => ROLE_ETIQUETAS[r]),
+    verifVariante,
+    verifEtiqueta,
+    soloEnlace: esLicenciaNoDeclarada(recurso.license),
+    idiomaEtiqueta:
+      recurso.idioma && recurso.idioma !== 'es'
+        ? recurso.idioma === 'en'
+          ? 'En inglés'
+          : 'Otro idioma'
+        : undefined,
+  };
 }
 
 export default async function PaginaTema({params}: Props) {
@@ -147,6 +112,9 @@ export default async function PaginaTema({params}: Props) {
     moduloNombre: u.modulo.nombre,
   }));
 
+  const {introduccion, criterios} = extraerCriteriosDeLogro(tema.practica.enunciado);
+  const recursosVista = tema.recursos.map(prepararRecursoVista);
+
   return (
     <Section variant="transparent" padding={6} maxWidth={960}>
       <VStack gap={5}>
@@ -156,12 +124,12 @@ export default async function PaginaTema({params}: Props) {
           <BreadcrumbItem isCurrent>{tema.titulo}</BreadcrumbItem>
         </Breadcrumbs>
 
-        <VStack gap={2}>
+        <VStack gap={3}>
           <HStack hAlign="between" vAlign="center" wrap="wrap" gap={3}>
             <Heading level={1} textWrap="balance">
               {tema.titulo}
             </Heading>
-            <BotonTemaCompletado temaId={tema.id} />
+            <BotonTemaCompletado temaId={tema.id} tituloTema={tema.titulo} />
           </HStack>
           <HStack gap={3} wrap="wrap" vAlign="center">
             <Text type="supporting" color="secondary">
@@ -170,59 +138,79 @@ export default async function PaginaTema({params}: Props) {
             </Text>
             {ruta.isProvisional && <Badge variant="warning" label="Ruta provisional" />}
           </HStack>
+          <HStack gap={3} wrap="wrap" vAlign="center">
+            <Link href="#resumen" hasUnderline>
+              <Text type="supporting">Resumen</Text>
+            </Link>
+            <Link href="#ideas-clave" hasUnderline>
+              <Text type="supporting">Ideas clave</Text>
+            </Link>
+            <Link href="#practica" hasUnderline>
+              <Text type="supporting">Práctica</Text>
+            </Link>
+            <Link href="#notas" hasUnderline>
+              <Text type="supporting">Notas</Text>
+            </Link>
+            <Link href="#profundizar" hasUnderline>
+              <Text type="supporting">Profundizar ({recursosVista.length})</Text>
+            </Link>
+          </HStack>
         </VStack>
 
+        <Divider />
+
         <VStack gap={3}>
-          <Heading level={2}>Resumen</Heading>
+          <Heading level={2} id="resumen">
+            Resumen
+          </Heading>
           <MarkdownContenido contenido={tema.resumen} />
         </VStack>
 
         <Divider />
 
-        <VStack gap={2}>
-          <Heading level={2}>Ideas clave</Heading>
-          <List listStyle="disc">
-            {tema.ideasClave.map((idea, i) => (
-              <ListItem key={i} align="first-line" label={<Text textWrap="pretty">{idea}</Text>} />
-            ))}
-          </List>
+        <VStack gap={3}>
+          <Heading level={2} id="ideas-clave">
+            Ideas clave
+          </Heading>
+          <IdeasClaveInteractivas temaId={tema.id} ideas={tema.ideasClave} />
         </VStack>
 
         <Divider />
 
         <VStack gap={3}>
-          <Heading level={2}>Ponlo en práctica</Heading>
-          <MarkdownContenido contenido={tema.practica.enunciado} />
-          {tema.practica.pasos && (
-            <VStack gap={2}>
-              <Heading level={3}>Pasos sugeridos</Heading>
-              <List listStyle="decimal">
-                {tema.practica.pasos.map((paso, i) => (
-                  <ListItem
-                    key={i}
-                    align="first-line"
-                    label={<Text textWrap="pretty">{paso}</Text>}
-                  />
-                ))}
-              </List>
-            </VStack>
-          )}
+          <Heading level={2} id="practica">
+            Ponlo en práctica
+          </Heading>
+          <PracticaInteractiva
+            temaId={tema.id}
+            criterios={criterios}
+            pasos={tema.practica.pasos ?? []}
+          >
+            <MarkdownContenido contenido={introduccion} />
+          </PracticaInteractiva>
         </VStack>
 
         <Divider />
 
         <VStack gap={2}>
-          <Heading level={2}>Para profundizar</Heading>
+          <Heading level={2} id="notas">
+            Cuaderno personal
+          </Heading>
+          <NotasPersonalesTema temaId={tema.id} />
+        </VStack>
+
+        <Divider />
+
+        <VStack gap={3}>
+          <Heading level={2} id="profundizar">
+            Para profundizar
+          </Heading>
           <Text color="secondary" textWrap="pretty">
             Fuentes originales (en su mayoría en inglés) elegidas para este tema. Los enlaces se
             marcan como verificados solo cuando se comprobó la URL; los recursos con licencia no
             declarada se enlazan, nunca se copian.
           </Text>
-          <List hasDividers edge="outset">
-            {tema.recursos.map((recurso) => (
-              <FilaRecurso key={recurso.url} recurso={recurso} />
-            ))}
-          </List>
+          <RecursosTemaInteractivos recursos={recursosVista} />
         </VStack>
 
         <Divider />

@@ -1,19 +1,22 @@
-// Proveedores globales: preferencia de color, tema Astryx, integración del
-// router de Next con los enlaces de Astryx y el provider de progreso.
+// Proveedores globales: tema visual y modo de color (Astryx Theme),
+// LayerProvider para toasts y capas, integración del router de Next,
+// progreso local y espacio de estudio interactivo.
 'use client';
 
 import Link from 'next/link';
 import {Theme} from '@astryxdesign/core/theme';
+import {LayerProvider} from '@astryxdesign/core/Layer';
 import {LinkProvider} from '@astryxdesign/core/Link';
-import {themes, defaultThemeSlug} from '../../astryx-themes';
+import {themes} from '../../astryx-themes';
 import {ColorModeProvider, useModoColor} from '@/progress/ColorModeContext';
 import {ProgressProvider, AnuncioProgreso} from '@/progress/ProgressContext';
+import {StudyProvider} from '@/progress/StudyContext';
 
 function TemaConPreferencia({children}: {children: React.ReactNode}) {
-  const {modo} = useModoColor();
+  const {modo, tema} = useModoColor();
   return (
-    <Theme theme={themes[defaultThemeSlug]} mode={modo}>
-      {children}
+    <Theme theme={themes[tema]} mode={modo}>
+      <LayerProvider>{children}</LayerProvider>
     </Theme>
   );
 }
@@ -24,8 +27,10 @@ export function Providers({children}: {children: React.ReactNode}) {
       <TemaConPreferencia>
         <LinkProvider component={Link}>
           <ProgressProvider>
-            {children}
-            <AnuncioProgreso />
+            <StudyProvider>
+              {children}
+              <AnuncioProgreso />
+            </StudyProvider>
           </ProgressProvider>
         </LinkProvider>
       </TemaConPreferencia>

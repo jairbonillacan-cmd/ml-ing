@@ -1,10 +1,11 @@
 // Layout raíz: HTML en español, estilos base de Astryx, carrier CSS de
-// StyleX (ruta webpack) y el marco de navegación con ruta activa en temas.
+// StyleX (ruta webpack), paleta de comandos global y marco de navegación.
 import type {Metadata, Viewport} from 'next';
 import './globals.css';
 import '@stylexswc/webpack-plugin/stylex.css';
 import {Providers} from './providers';
 import {AppFrame, type SeccionNav} from '@/components/AppFrame';
+import type {ComandoRutaResumen, ComandoTemaResumen} from '@/components/PaletaComandos';
 import {getCatalogo} from '@/content/load';
 
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL;
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
     siteName: 'ML-ING',
     title: 'ML-ING — Ingeniería de Software, ML e IA en español',
     description:
-      'Rutas estructuradas en español con síntesis propia, práctica y fuentes universitarias verificadas.',
+      'Rutas estructuradas en español con síntesis propia, práctica interactiva y fuentes universitarias verificadas.',
   },
 };
 
@@ -42,7 +43,14 @@ export default function RootLayout({children}: {children: React.ReactNode}) {
       rutas: area.pathIds.flatMap((pathId) => {
         const ruta = catalogo.rutaPorId.get(pathId);
         return ruta
-          ? [{id: ruta.id, nombre: ruta.nombre, href: `/rutas/${ruta.id}`}]
+          ? [
+              {
+                id: ruta.id,
+                nombre: ruta.nombre,
+                href: `/rutas/${ruta.id}`,
+                temaIds: ruta.modulos.flatMap((m) => m.temas.map((t) => t.id)),
+              },
+            ]
           : [];
       }),
     }))
@@ -53,11 +61,30 @@ export default function RootLayout({children}: {children: React.ReactNode}) {
     temaARuta[temaId] = ubicacion.ruta.id;
   }
 
+  const comandosRutas: ComandoRutaResumen[] = catalogo.rutas.map((ruta) => ({
+    id: ruta.id,
+    nombre: ruta.nombre,
+    areaNombre: catalogo.areaDeRuta.get(ruta.id)?.nombre ?? '',
+    totalTemas: ruta.modulos.reduce((n, m) => n + m.temas.length, 0),
+  }));
+
+  const comandosTemas: ComandoTemaResumen[] = catalogo.todosLosTemas().map(({tema, modulo, ruta}) => ({
+    id: tema.id,
+    titulo: tema.titulo,
+    rutaNombre: ruta.nombre,
+    moduloNombre: modulo.nombre,
+  }));
+
   return (
     <html lang="es">
       <body>
         <Providers>
-          <AppFrame secciones={secciones} temaARuta={temaARuta}>
+          <AppFrame
+            secciones={secciones}
+            temaARuta={temaARuta}
+            comandosRutas={comandosRutas}
+            comandosTemas={comandosTemas}
+          >
             {children}
           </AppFrame>
         </Providers>
