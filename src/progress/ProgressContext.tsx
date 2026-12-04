@@ -48,7 +48,15 @@ interface ValorContextoProgreso {
   anuncio: AccionAnuncio | null;
 }
 
-const ContextoProgreso = createContext<ValorContextoProgreso | null>(null);
+const SIMBOLO_CONTEXTO_PROGRESO = Symbol.for('ml-ing.ProgressContext.v1');
+const globalProgreso = globalThis as Record<
+  symbol,
+  ReturnType<typeof createContext<ValorContextoProgreso | null>> | undefined
+>;
+const ContextoProgreso =
+  globalProgreso[SIMBOLO_CONTEXTO_PROGRESO] ??
+  (globalProgreso[SIMBOLO_CONTEXTO_PROGRESO] =
+    createContext<ValorContextoProgreso | null>(null));
 
 export function ProgressProvider({children}: {children: ReactNode}) {
   const [progress, setProgress] = useState<ProgressState | null>(null);

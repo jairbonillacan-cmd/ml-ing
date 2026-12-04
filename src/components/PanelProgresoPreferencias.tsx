@@ -122,10 +122,12 @@ export function PanelProgresoPreferencias({
             setArchivoImportado(null);
           }
         }}
+        purpose="form"
         width={480}
-        padding={5}
+        maxHeight="85dvh"
+        padding={4}
       >
-        <VStack gap={4}>
+        <VStack gap={3}>
           <DialogHeader
             title="Progreso y preferencias"
             subtitle="Todo se guarda solo en este navegador; nada sale de tu dispositivo."

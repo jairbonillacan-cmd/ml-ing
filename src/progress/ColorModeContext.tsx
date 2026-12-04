@@ -25,7 +25,14 @@ interface ValorContextoColor {
   cambiarModo(nuevoModo: ModoColor): void;
 }
 
-const ContextoColor = createContext<ValorContextoColor | null>(null);
+const SIMBOLO_CONTEXTO_COLOR = Symbol.for('ml-ing.ColorModeContext.v1');
+const globalColor = globalThis as Record<
+  symbol,
+  ReturnType<typeof createContext<ValorContextoColor | null>> | undefined
+>;
+const ContextoColor =
+  globalColor[SIMBOLO_CONTEXTO_COLOR] ??
+  (globalColor[SIMBOLO_CONTEXTO_COLOR] = createContext<ValorContextoColor | null>(null));
 
 function leerModoGuardado(): ModoColor {
   try {
@@ -103,10 +110,24 @@ export function ColorModeProvider({children}: {children: ReactNode}) {
   return <ContextoColor.Provider value={valor}>{children}</ContextoColor.Provider>;
 }
 
+const VALOR_DEFECTO_COLOR: ValorContextoColor = {
+  modo: 'system',
+  sistemaActual: 'light',
+  cambiarModo(nuevoModo: ModoColor) {
+    if (typeof window === 'undefined') return;
+    sincronizarMetaColorScheme(nuevoModo);
+    try {
+      if (nuevoModo === 'system') {
+        window.localStorage.removeItem(CLAVE_COLOR);
+      } else {
+        window.localStorage.setItem(CLAVE_COLOR, nuevoModo);
+      }
+    } catch {
+      // Storage bloqueado.
+    }
+  },
+};
+
 export function useModoColor(): ValorContextoColor {
-  const contexto = useContext(ContextoColor);
-  if (!contexto) {
-    throw new Error('useModoColor debe usarse dentro de <ColorModeProvider>.');
-  }
-  return contexto;
+  return useContext(ContextoColor) ?? VALOR_DEFECTO_COLOR;
 }
